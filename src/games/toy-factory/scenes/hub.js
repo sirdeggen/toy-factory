@@ -27,7 +27,7 @@ export async function mountHub(app) {
   objs.append(mk('bench', 'Toy Bench', 'bench', objSvg.bench(), 'hub:bench'), mk('freeline', 'Free Line', 'freeline', objSvg.freeline(), 'hub:line'));
   if (story.done['two-routes']) objs.append(mk('garden', 'Gear Garden', 'garden', objSvg.garden(), 'hub:garden'));
   objs.append(mk('sleigh', 'Sleigh', 'sleigh', objSvg.sleigh(story), 'hub:sleigh'), mk('wall', 'Wall', 'wall', objSvg.wall(), 'hub:wall'));
-  kit.setFigures(['tott', 'ylva'], 'idle'); kit.figs.classList.add('hubfigs');
+  kit.setFigures(['tott', 'audrey', 'ylva'], 'idle'); kit.figs.classList.add('hubfigs');
   kit.el.append(strip, objs);
   app.setAt({ scene: 'hub', night: app.night() });
   if (S.note.oldShelf) { app.say('shelf.old'); S.note.oldShelf = false; app.save(); } else app.say('hub.say');

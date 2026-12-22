@@ -28,7 +28,7 @@ export async function mountTitle(app, params = {}) {
   let pressTimer = 0;
   sign.addEventListener('pointerdown', () => { clearTimeout(pressTimer); pressTimer = setTimeout(openNote, 1200); });
   for (const t of ['pointerup', 'pointerleave', 'pointercancel']) sign.addEventListener(t, () => clearTimeout(pressTimer));
-  const friends = h(doc, 'div', 'friends', `<div class="f audrey">${audreySvg(210, 'glad')}</div><div class="f tott">${tottSvg(190, 'idle')}</div>`);
+  const friends = h(doc, 'div', 'friends', `<div class="f audrey">${audreySvg(300, 'glad')}</div><div class="f tott">${tottSvg(210, 'idle')}</div>`);
   const row = h(doc, 'div', 'titlebtns');
   const begin = hasSave
     ? [tablet(doc, { label: 'New game', icon: 'free', kind: 'row', name: 'new', onPress: () => openConfirm() }), tablet(doc, { label: 'Continue', sub: label(), icon: 'next', kind: 'primary', name: 'continue', onPress: () => cont() }), tablet(doc, { label: 'Free play', icon: 'bench', kind: 'row', name: 'freeplay', onPress: () => app.go('hub') })]

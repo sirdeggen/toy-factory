@@ -1,7 +1,7 @@
 // The row of toys on the belt, the Order hung above it, and Tott's carriage on its rack (DESIGN.md 6.9 item 6).
 import { h, clamp } from './dom.js';
 import { toySvg } from '../art/svg.js';
-import { tottSvg } from '../art/people.js';
+import { tottSvg, audreySvg } from '../art/people.js';
 import { show, same } from '../machine.js';
 
 const KIND = { H: 'horse', R: 'rooster', D: 'doll' };
@@ -20,7 +20,8 @@ export function createRowView(app, { order = true, editable = false } = {}) {
   const gcells = h(doc, 'div', 'gcells'); ord.append(h(doc, 'span', 'otab', 'Order'), gcells);
   const toys = h(doc, 'div', 'toys');
   const belt = h(doc, 'div', 'belt');
-  el.append(rack, carriage, ord, toys, belt);
+  const aud = h(doc, 'div', 'audrey-peek', audreySvg(240, 'idle'));
+  el.append(rack, aud, carriage, ord, toys, belt);
   let count = 0; let shown = []; let ghostShown = []; let u = 1; let cell = 100; let p = 0; let tottState = 'idle';
   const view = {
     el, toys, carriage,
@@ -34,6 +35,7 @@ export function createRowView(app, { order = true, editable = false } = {}) {
       cell = Math.max(36, Math.min(104 * Math.max(1, u * 0.95), (W - 48) / Math.max(1, count)));
       const toy = Math.min(cell, 100 * u);
       el.style.setProperty('--u', u.toFixed(3)); el.style.setProperty('--cell', `${cell.toFixed(1)}px`); el.style.setProperty('--toy', `${toy.toFixed(1)}px`);
+      const A = Math.round(clamp(Hh * 0.62, 150, 250)); aud.style.setProperty('--aud', `${A}px`); aud.style.top = `${Math.max(6, 160 * u + toy - 4 + 34 * u - A)}px`;
       el.style.setProperty('--ghost', `${Math.min(cell * 0.78, 56 * u).toFixed(1)}px`); el.style.setProperty('--rowl', `${((W - count * cell) / 2).toFixed(1)}px`); el.style.setProperty('--rown', String(count));
       ord.classList.toggle('tight', (W - count * cell) / 2 < 92);
       view.setP(p, false);
@@ -78,7 +80,7 @@ export function createRowView(app, { order = true, editable = false } = {}) {
       if (state === tottState) return; tottState = state;
       carriage.querySelector('.tott').innerHTML = tottSvg(160, state);
     },
-    glad() { view.tott('glad'); carriage.classList.add('hop'); setTimeout(() => carriage.classList.remove('hop'), 260); },
+    glad() { aud.innerHTML = audreySvg(240, 'glad'); setTimeout(() => { aud.innerHTML = audreySvg(240, 'idle'); }, 1800); view.tott('glad'); carriage.classList.add('hop'); setTimeout(() => carriage.classList.remove('hop'), 260); },
     cogTurn() { carriage.classList.remove('cog'); void carriage.offsetWidth; carriage.classList.add('cog'); },
     paintStroke(i) { const c = toys.children[i]; if (!c) return; c.classList.remove('wipe'); void c.offsetWidth; c.classList.add('wipe'); },
     pulse(i, on = true) { const c = toys.children[i]; c?.classList.toggle('hintring', on); },

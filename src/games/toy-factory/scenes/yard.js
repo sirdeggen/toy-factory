@@ -30,7 +30,7 @@ export async function mountRun(app, params) {
 export async function mountChoice(app, params) {
   const { doc, S } = app; const story = S.story; const kind = params.kind; const night = params.night;
   const kit = talkKit(app, { pic: kind === 'seat' ? 'yard6' : `yard${night}`, night, title: kind === 'seat' ? 'The last seat' : kind === 'chip' ? 'A chipped horse' : 'The spare horse', cls: `choice ${kind === 'seat' ? 'seat' : ''}`, noPlaque: false, onNext: () => {} });
-  kit.next.hidden = true; kit.setFigures(kind === 'seat' ? ['ylva'] : ['tott'], 'idle');
+  kit.next.hidden = true; kit.setFigures(['audrey'], 'idle');
   const stage = h(doc, 'div', 'choicepic'); const tablets = h(doc, 'div', 'choicetabs'); kit.el.append(stage, tablets);
   let chosen = false; let picking = false;
   const T = (label, icon, name, fn) => { const b = tablet(doc, { label, icon, kind: 'big wide-big', name, onPress: () => { if (chosen) return; fn(); } }); return b; };
@@ -71,7 +71,7 @@ export async function mountLoad(app, params) {
   const list = puzzlesOfNight(night);
   let ribbon = 'r'; let flying = false; const tied = new Set();
   const table = h(doc, 'div', 'ptable'); const sleighHost = h(doc, 'div', 'sleighhost'); const spool = h(doc, 'div', 'spool');
-  kit.setFigures(['ylva', 'tott'], 'idle'); kit.figs.classList.add('loadfigs');
+  kit.setFigures(['ylva', 'audrey', 'tott'], 'idle'); kit.figs.classList.add('loadfigs');
   const items = list.map((p, i) => { const b = h(doc, 'button', 'pbox', '', { type: 'button', 'aria-label': `Parcel ${i + 1}: ${p.title}`, 'data-parcel': String(i) }); b.dataset.id = p.id; const isDone = story.loaded.includes(p.id); b.innerHTML = `<svg viewBox="-60 -110 120 120" width="132" height="132" overflow="visible">${parcelSvg(p.n, 'r', parcelRow(p)[0], { tied: false })}</svg>`; if (isDone) b.hidden = true; return b; });
   items.forEach((b) => table.append(b));
   ['r', 'b', 'g'].forEach((c) => { const b = tablet(doc, { label: '', kind: 'sm', name: `ribbon:${c}`, aria: `${{ r: 'Red', b: 'Blue', g: 'Gold' }[c]} ribbon`, onPress: () => { ribbon = c; spool.querySelectorAll('.tab').forEach((x) => x.classList.remove('on')); b.classList.add('on'); app.sfx.cue('tock'); } }); b.insertAdjacentHTML('beforeend', `<i class="spoolbead" style="background:${RIBBON[c][0]}"></i>`); if (c === 'r') b.classList.add('on'); spool.append(b); });

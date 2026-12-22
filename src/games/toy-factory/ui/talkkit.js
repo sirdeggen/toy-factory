@@ -37,9 +37,9 @@ export function talkKit(app, opts = {}) {
     el, plaque, next, speaker, hud: H, figs, text,
     setPic(key, n = night) { if (key === pic && n === night) return; pic = key; night = n; bd.redraw(); el.classList.remove('fadepic'); void el.offsetWidth; el.classList.add('fadepic'); },
     setFigures(list, state = 'idle') {
-      figs.replaceChildren(...list.map((id, i) => { const f = h(doc, 'div', `fig fig${i} n${list.length} ${id}`, figureSvg(id, 230, state)); f.dataset.who = id; return f; }));
+      figs.replaceChildren(...list.map((id, i) => { const f = h(doc, 'div', `fig fig${i} n${list.length} ${id}`, figureSvg(id, 260, state)); f.dataset.who = id; return f; }));
     },
-    setFigState(id, state) { const f = figs.querySelector(`[data-who="${id}"]`); if (f) f.innerHTML = figureSvg(id, 230, state); },
+    setFigState(id, state) { const f = figs.querySelector(`[data-who="${id}"]`); if (f) f.innerHTML = figureSvg(id, 260, state); },
     destroy() { bd.destroy(); },
     redraw: () => bd.redraw(),
   };

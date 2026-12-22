@@ -25,7 +25,8 @@ export async function mountTalk(app, params) {
     kit.setPic(picKey, night);
     letterEl?.remove(); letterEl = null; kit.el.classList.toggle('letterbeat', b.pic === 'letter');
     const who = LINES[b.line]?.who;
-    kit.setFigures(b.pic === 'letter' ? [b.who[0]] : b.who, 'idle');
+    const cast = b.pic === 'letter' ? [b.who[0]] : b.who;
+    kit.setFigures(key === 'prologue' || !cast.length ? cast : ['audrey', ...cast.filter((x) => x !== 'audrey')], 'idle');
     if (b.pic === 'letter') {
       const child = b.who[0]; const req = REQUEST[child];
       letterEl = h(doc, 'div', 'letter frame', `<div class="lhead">Dear Audrey</div><div class="lpic">${req ? toySvg(req, 120, {}) : child === 'bella' ? '<span class="gearpic"></span>' : '<span class="windowpic"></span>'}</div><div class="lfrom">${CAST[child].name}</div>`);
