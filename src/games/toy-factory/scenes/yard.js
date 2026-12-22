@@ -4,7 +4,7 @@ import { tablet } from '../ui/tablet.js';
 import { talkKit } from '../ui/talkkit.js';
 import { toySvg } from '../art/svg.js';
 import { sleighSvg, parcelSvg, loadedParcels, RIBBON } from '../art/sleigh.js';
-import { parseToy, toyText } from '../art/toytext.js';
+import { parseToy } from '../art/toytext.js';
 import { byId, puzzlesOfNight, parcelRow } from '../puzzles.js';
 import { afterRun, afterChoice, afterLoad, nextNightTalk, unloaded } from '../story.js';
 import { reducedMotion } from '../art/bake.js';
@@ -55,7 +55,7 @@ export async function mountChoice(app, params) {
     const row2 = h(doc, 'div', 'choicetabs2'); row2.append(T('Make one now', 'bench', 'choice:make', () => app.go('bench', { from: 'seat' })), T('Leave the seat empty', 'rest', 'choice:none', () => { chosen = true; story.choice.seat = 'none'; app.save(); app.sayLater(['c6.none']); setTimeout(() => app.goDest(afterChoice('seat', story, night)), 2800); }));
     tablets.append(row2);
     const pickToy = async (t) => { chosen = true; story.choice.seat = 'toy'; story.choice.seatToy = { ...t }; app.save(); stage.innerHTML = `<div class="hero seatpic">${sleighSvg(loadedParcels(story), { seat: t, extras: S.sleigh.extras, spare: story.choice.spare === 'gave', width: 440 })}</div>`; app.sfx.cue('match'); app.sayLater(['c6.gave']); await wait(3200); await app.goDest(afterChoice('seat', story, night)); };
-    void picking;
+
   }
   return { el: kit.el, state: () => ({ night, line: app.line?.id || null, busy: false, screen: 'choice' }), destroy() { kit.destroy(); } };
 }
@@ -88,7 +88,7 @@ export async function mountLoad(app, params) {
     const b = e.target.closest('.pbox'); if (b && !flying) { e.preventDefault(); drag = { id: e.pointerId, x: e.clientX, y: e.clientY, b, moved: false }; try { kit.el.setPointerCapture(e.pointerId); } catch { /* fake */ } return; }
     if (e.target.closest('.sleighbtn') && held && !flying) { e.preventDefault(); toSleigh(held); }
   });
-  kit.el.addEventListener('pointermove', (e) => { if (!drag) return; if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 10) { drag.moved = true; drag.b.classList.add('dragging'); tie(drag.b); } if (drag.moved) { const r = kit.el.getBoundingClientRect(); drag.b.style.transform = `translate(${e.clientX - drag.x}px, ${e.clientY - drag.y}px) scale(1.08)`; void r; } });
+  kit.el.addEventListener('pointermove', (e) => { if (!drag) return; if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 10) { drag.moved = true; drag.b.classList.add('dragging'); tie(drag.b); } if (drag.moved) { const r = kit.el.getBoundingClientRect(); drag.b.style.transform = `translate(${e.clientX - drag.x}px, ${e.clientY - drag.y}px) scale(1.08)`; } });
   const upH = (e) => { if (!drag) return; const d = drag; drag = null; d.b.classList.remove('dragging'); d.b.style.transform = ''; try { kit.el.releasePointerCapture(e.pointerId); } catch { /* ok */ } if (d.moved) { const s = sleighHost.getBoundingClientRect(); if (e.clientX >= s.left && e.clientX <= s.right && e.clientY >= s.top && e.clientY <= s.bottom) toSleigh(d.b); return; } if (!tied.has(d.b)) { tie(d.b); held = d.b; } else { held = d.b; d.b.classList.add('held'); } };
   kit.el.addEventListener('pointerup', upH); kit.el.addEventListener('pointercancel', upH);
   function tie(b) {
@@ -156,4 +156,4 @@ export async function mountRest(app, params) {
   }
   return { el: kit.el, state: () => ({ night, screen: pause ? 'pause' : 'rest', line: app.line?.id || null, busy: false }), destroy() { kit.destroy(); } };
 }
-void unloaded; void toyText;
+void unloaded;

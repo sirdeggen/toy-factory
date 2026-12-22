@@ -121,7 +121,7 @@ export function personSvg(id, size = 200, state = 'idle') {
   const hat = look.hat ? `<path d="M62 74 C58 30 142 30 138 74 C124 62 76 62 62 74Z" fill="${look.hat.col}" stroke="${ink}" stroke-width="3"/><rect x="60" y="68" width="80" height="11" rx="5" fill="${look.hat.band}" stroke="${ink}" stroke-width="2.4"/>${look.hat.fur ? `<path d="M60 68 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0" stroke="${ink}" stroke-width="2.6" fill="#d8d0c8"/>` : `<circle cx="100" cy="30" r="7" fill="${C.cream}" stroke="${ink}" stroke-width="2"/>`}` : '';
   const hairCol = cast.hair;
   const ty = cast.style === 'long' ? 0 : 0;
-  void ty;
+
   return wrap(`${shadow(48)}${HAIRSTYLES[cast.style]?.(hairCol) || ''}<g class="torso">${coat}${boots()}${arms}</g>
   <g class="head" transform="rotate(${state === 'thinking' ? 6 : 0} 100 120)">${faceSvg(100, 100, 62, 66)}${look.hat ? hat : hairTop(hairCol, cast.style)}
   ${eyesSvg(100, 100, 14, state)}${smile(100, 116, state === 'glad' ? 9 : 7, state === 'glad')}<path d="M72 54 C78 46 88 42 96 42" stroke="#fff" stroke-width="4" fill="none" opacity=".3" stroke-linecap="round"/></g>`, size, `kid ${id} ${state}`);

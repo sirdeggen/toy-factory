@@ -5,7 +5,6 @@ import { tablet } from './tablet.js';
 import { hud } from './hud.js';
 import { paintPicture, LIVE_OF } from '../art/pictures.js';
 import { figureSvg } from '../art/people.js';
-import { createLive } from '../art/bake.js';
 
 export const plaqueHeight = () => (innerHeight > innerWidth ? 274 : 176);
 
@@ -19,7 +18,7 @@ export function talkKit(app, opts = {}) {
   let pic = opts.pic; let night = opts.night || 1; let live = null; let liveKey = null;
   const area = () => Math.max(300, el.clientHeight - (opts.noPlaque ? 0 : plaqueHeight() + 32 + (parseFloat(getComputedStyle(el).paddingBottom) || 0)));
   const bd = backdrop(app, el, (g, W, Hh, layer) => paintPicture(pic, g, W, Hh, layer, { A: area(), night }), { live: LIVE_OF(pic) });
-  void live; void liveKey; void createLive;
+ 
   const H = hud(app, { title: opts.title || '', sub: opts.sub || '', hint: !!opts.hint, read: opts.read !== false, onHint: opts.onHint });
   const figs = h(doc, 'div', 'figs');
   const plaque = h(doc, 'div', 'plaque frame');

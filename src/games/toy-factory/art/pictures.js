@@ -2,7 +2,7 @@
 // ('back' = sky, 'fore' = land) of a W x H picture; A is the height of the part that stays visible above the plaque.
 import { PAL as C } from './palette.js';
 import { paintInterior } from './interiors.js';
-import { rng, vgrad, rrect, lacquer, LACQ, glow, lantern, sky, moon, pines, snowGround, footprints, house, sleighShape, rosette, cScroll, leaf, beads, grain, woodGrain, aurora, TAU, hexA } from './paint.js';
+import { rng, vgrad, rrect, lacquer, LACQ, glow, lantern, sky, moon, pines, snowGround, footprints, house, sleighShape, rosette, grain, woodGrain, aurora, TAU, hexA } from './paint.js';
 
 const unit = (W, H) => (W >= H ? Math.min(W / 1024, H / 768) : Math.min(W / 768, H / 1024));
 const SKIES = {
@@ -196,7 +196,7 @@ function ending(n, g, W, H, layer, A) {
 // ---------------------------------------------------------------------------------------------- the hub
 function hub(g, W, H, layer, night, A) {
   paintInterior(g, W, H, layer, night || 6, { props: false, lamp: false });
-  void A;
+
 }
 
 /** Paint picture `key` (see story.js) into W x H. */
@@ -219,4 +219,4 @@ export const LIVE_OF = (key) => {
   if (/^(open1|open3|yard[1235]|pr[13])$/.test(key)) return { aurora: false, snow: 36 };
   return null;
 };
-void hexA; void aurora; void beads; void cScroll; void leaf;
+void hexA;

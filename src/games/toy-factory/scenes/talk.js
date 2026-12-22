@@ -1,10 +1,10 @@
 // The picture-book scene: prologue, night openings and the ending (DESIGN.md 6.9 item 4 and 17).
 import { h } from '../ui/dom.js';
 import { talkKit } from '../ui/talkkit.js';
-import { beatsOf, afterTalk, CHILD } from '../story.js';
+import { beatsOf, afterTalk } from '../story.js';
 import { LINES } from '../lines.js';
 import { toySvg } from '../art/svg.js';
-import { audreySvg } from '../art/people.js';
+
 import { CAST } from '../../../cast.js';
 
 const REQUEST = { mia: { k: 'H', c: 'r', d: 0, f: 0 }, luke: { k: 'R', c: 'r', d: 0, f: 1 }, olivia: { k: 'H', c: 'r', d: 6, f: 0 }, hugh: { k: 'H', c: 'r', d: 0, f: 1 }, bella: null, tristan: null };

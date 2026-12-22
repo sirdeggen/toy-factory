@@ -67,4 +67,3 @@ export async function mountTitle(app, params = {}) {
   };
 }
 const rose = () => `<svg viewBox="0 0 60 60" width="44" height="44" aria-hidden="true">${goldFlower(30, 30, 26)}</svg>`;
-void hud;

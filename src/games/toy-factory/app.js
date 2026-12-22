@@ -1,6 +1,6 @@
 // The app: session, speech, sound, the painted doors, the scene router and the one line on screen.
 import { loadSession, saveSession, freshSession, newGame, nightOfStory, hasSave } from './save.js';
-import { LINES, respell } from './lines.js';
+import { LINES } from './lines.js';
 import { createSpeech } from './speech.js';
 import { createSfx } from './sound/sfx.js';
 import { createAmbient } from './sound/ambient.js';
@@ -70,7 +70,7 @@ export function createApp(root, { audio = null, onHome = () => {}, scenes, stora
 
   // ---- position in the story (for Continue)
   app.setAt = (at) => { const st = app.S.story; st.at = { scene: at.scene, night: nightOfStory(st), beat: at.beat || 0, puzzle: at.puzzle || null, key: at.key || null }; app.save(); };
-  app.finishNight = (night) => { app.sitting.nights += 1; void night; };
+  app.finishNight = (night) => { app.sitting.nights += 1; };
   app.pauseDue = () => shouldPause(app.sitting);
 
   // ---- the painted doors
@@ -121,7 +121,7 @@ export function createApp(root, { audio = null, onHome = () => {}, scenes, stora
   app.hasSave = () => hasSave(app.S);
   app.fresh = () => { app.S = freshSession(); app.save(); };
   app.puzzle = (id) => byId(id);
-  void respell;
+
   return app;
 }
 

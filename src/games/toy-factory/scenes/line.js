@@ -7,13 +7,13 @@ import { backdrop } from '../ui/backdrop.js';
 import { renderTree, tileEl, caretPoints, key } from '../ui/railview.js';
 import { createRowView } from '../ui/rowview.js';
 import { swatchSvg, lookName, tileIcon, WORD } from '../art/tiles.js';
-import { toySvg } from '../art/svg.js';
+
 import { paintInterior } from '../art/interiors.js';
 import { createRail, newNode, pickCaret, codeOf, listAt } from '../rail.js';
-import { parse, run, row as parseRow, same, show, look } from '../machine.js';
+import { run, row as parseRow, same, show, look } from '../machine.js';
 import { lineGuide, applyEdit, rung, firstDifferent } from '../hints.js';
-import { byId, nextPuzzle, boardOf, gearSolution, parcelRow } from '../puzzles.js';
-import { beltStep, analyse } from '../gears.js';
+import { byId, boardOf } from '../puzzles.js';
+import { beltStep } from '../gears.js';
 import { WORDS_OF_PUZZLE, afterSolve } from '../story.js';
 import { reducedMotion } from '../art/bake.js';
 import { ICONS } from '../ui/icons.js';
@@ -239,7 +239,7 @@ export async function mountLine(app, params = {}) {
     const at = code === 'n' ? liveP - step() : liveP;
     if (code === 'n') { rowv.cogTurn(); rowv.setP(liveP); } else { rowv.paintStroke(at); }
     renderRow({ animate: [at] });
-    void before; void idx;
+   
     drawRail(); save(); updateButtons();
     if (rail.size() === 1 && !story.cur.handSaid) { story.cur.handSaid = true; app.say('p01.hand'); }
     later(() => rowv.tott('idle'), 700);
@@ -409,7 +409,7 @@ export async function mountLine(app, params = {}) {
       app.sfx.cue({ paint: 'paint', dab: 'dab', flower: 'flower', cloth: 'cloth' }[tile.t]);
       if (ev.p >= 0 && ev.p < ev.after.length) { liveRow = ev.after.map((t) => ({ ...t })); if (tile.t === 'paint') rowv.paintStroke(ev.p); renderRow({ animate: [ev.p] }); }
     } else if (tile.t === 'stop') { /* paused by the caller */ }
-    void code;
+
     await wait(reducedMotion() ? Math.min(delayFor(ev), 160) : delayFor(ev));
     tEl?.classList.remove('glow', 'said-yes', 'said-no');
   }
@@ -468,12 +468,12 @@ export async function mountLine(app, params = {}) {
     if (res.tired) app.say('line.tired'), rowv.tott('dizzy'), later(() => rowv.tott('idle'), 1300);
     else if (bonusOn) app.say('bonus.differs');
     else if (!closeSaid) { closeSaid = true; app.say('line.close'); }
-    void cur0;
+
   }
   async function onMatch(tree) {
     matched = true; busyUntil = performance.now() + 500;
     const rows = renderRowRings();
-    void rows;
+
     const first = !story.done[P.id];
     app.sfx.cue('match'); rowv.glad();
     for (let i = 0; i < liveRow.length; i += 1) later(() => app.sfx.cue('ring', i), i * 80);
@@ -547,7 +547,7 @@ export async function mountLine(app, params = {}) {
     if (first.type === 'insert' && first.code) chestEl.querySelector(`[data-tile="${first.code === 'paint' ? `P${first.node.v}` : codeOf(first.node)}"]`)?.classList.add('pulsering');
     if (hintLevel === 2) ghostFor(first, 1);
     if (hintLevel >= 3) showAll(g);
-    void r;
+
   }
   function placeEl(e) {
     if (e.type === 'insert') { const c = carPts.findIndex((c0) => key(c0.path) === key(e.path) && c0.index === e.index); const n = caretLayer.children[c]; n?.classList.add('hintcaret'); return n; }
@@ -580,7 +580,7 @@ export async function mountLine(app, params = {}) {
     const preview = createRail({ budget: 99, text: rail.text() });
     const tagged = new Map(); let k = 0;
     for (const e of g.edits) { k += 1; if (e.type === 'insert') { const nn = JSON.parse(JSON.stringify(e.node)); nn._n = k; preview.insert(e.path, e.index, nn, { force: true }); } else { applyEdit(preview, e); } }
-    void tagged; void solText;
+   
     renderTree(doc, body, preview.tree, { lookWord: lookName });
     body.querySelectorAll('[data-tile]').forEach((n) => n.classList.add('ghostt'));
     const nodes = []; const collect = (list) => list.forEach((n) => { nodes.push(n); if (n.body) collect(n.body); if (n.yes) { collect(n.yes); collect(n.no); } }); collect(preview.tree);
@@ -670,6 +670,6 @@ export async function mountLine(app, params = {}) {
   if (hintLevel && P && !solved) later(showHint, 200);
   if (params.watch) { later(() => { if (!destroyed) doPlay(); }, 1100); }
   if (params.pattern) { freeRow = params.pattern.row; rail.load(params.pattern.rail); app.freeRow = freeRow; drawRail(); resetRow(); later(() => doPlay(), 1100); }
-  void bStop; void night6; void parcelRow; void nextPuzzle; void gearSolution; void analyse; void toySvg; void parse;
+ 
   return sc;
 }

@@ -4,11 +4,10 @@ import { tablet } from '../ui/tablet.js';
 import { talkKit } from '../ui/talkkit.js';
 import { toySvg } from '../art/svg.js';
 import { sleighSvg, loadedParcels } from '../art/sleigh.js';
-import { renderTree } from '../ui/railview.js';
-import { parse } from '../machine.js';
+
 import { PUZZLES, byId, crates } from '../puzzles.js';
 import { parseToy } from '../art/toytext.js';
-import { WORDS, LINES } from '../lines.js';
+import { WORDS } from '../lines.js';
 import { CHILD } from '../story.js';
 import { CAST } from '../../../cast.js';
 import { stripSvg, gearStripSvg } from '../art/strips.js';
@@ -26,7 +25,7 @@ export async function mountSleigh(app, params = {}) {
   function draw() {
     host.innerHTML = sleighSvg(parcels, { seat: story.choice.seat === 'toy' ? story.choice.seatToy : 'empty', extras: S.sleigh.extras, spare: story.choice.spare === 'gave', chipped: story.choice.chip === 'sent' && !story.done['returned-toys'], width: 640 });
     // invisible buttons over each parcel stack, the seat and the four hooks
-    const svg = host.querySelector('svg'); void svg;
+    const svg = host.querySelector('svg');
   }
   draw();
   const list = h(doc, 'div', 'parcellist');
@@ -77,4 +76,4 @@ export async function mountWall(app, params = {}) {
   kit.el.append(strip, frame, bar); app.say('wall.say');
   return { el: kit.el, state: () => ({ screen: 'wall', line: app.line?.id || null, busy: false }), destroy() { kit.destroy(); } };
 }
-void byId; void num2;
+void byId;

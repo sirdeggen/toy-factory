@@ -17,7 +17,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   const press = async (name) => {
     await idle(`before ${name}`);
     let p = await pt('button', name);
-    for (let i = 0; !p && i < 30; i += 1) { await page.waitForTimeout(100); p = await pt('button', name); }
+    for (let i = 0; !p && i < 50; i += 1) { await page.waitForTimeout(100); await idle(`before ${name}`); p = await pt('button', name); }
     assert(p, `no button ${name}`);
     await tap(p.x, p.y);
   };
@@ -31,7 +31,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   // 2. Begin, then through the prologue and night 1's opening (11 beats)
   await press('begin');
   for (let guard = 0; guard < 30; guard += 1) {
-    s = await waitFor((x) => x.screen === 'talk' || x.screen === 'line', 8000, 'a talk or the first puzzle');
+    s = await waitFor((x) => !x.busy && (x.screen === 'talk' || x.screen === 'line'), 10000, 'a talk or the first puzzle');
     if (s.screen === 'line') break;
     await press('talk-next');
     await page.waitForTimeout(120);

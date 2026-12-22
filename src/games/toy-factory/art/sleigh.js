@@ -34,7 +34,7 @@ export function sleighSvg(parcels = [], { seat = null, extras = [], spare = fals
   // back parcels (night 1 at the back, night 6 at the front)
   const px = (i, k, count) => 52 + i * 38 + k * 22;
   stacks.forEach((stack, i) => stack.forEach((p, k) => {
-    const x = 40 + i * 36 + (k % 2) * 6; const y = 152 - Math.floor(k / 1) * 0; void px;
+    const x = 40 + i * 36 + (k % 2) * 6; const y = 152 - Math.floor(k / 1) * 0;
     body += `<g transform="translate(${x + 30} ${y - (k % 2) * 4 - Math.floor(k / 2) * 18}) scale(.64)">${parcelSvg(p.num, p.ribbon, p.toy)}</g>`;
   }));
   // sleigh body

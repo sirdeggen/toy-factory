@@ -6,7 +6,6 @@ import { toySvg, gearSvg } from '../art/svg.js';
 import { sleighSvg, loadedParcels } from '../art/sleigh.js';
 import { tottSvg } from '../art/people.js';
 import { cleanToy } from '../save.js';
-import { toyText } from '../art/toytext.js';
 
 const objSvg = {
   bench: () => `<svg viewBox="0 0 240 200"><path d="M20 120 H220 V140 H20Z" fill="url(#g-redl)" stroke="#0E0B0F" stroke-width="4"/><path d="M36 140 V190 M204 140 V190" stroke="#0E0B0F" stroke-width="12"/><path d="M36 140 V190 M204 140 V190" stroke="#8E1B1F" stroke-width="6"/><rect x="60" y="100" width="120" height="20" rx="6" fill="url(#g-lacq)" stroke="#0E0B0F" stroke-width="3"/><g transform="translate(60 -10) scale(.95)">${toySvg({ k: 'H', c: 'b', d: 3, f: 1 }, 120).replace(/<svg[^>]*>|<\/svg>/g, '')}</g><circle cx="196" cy="108" r="12" fill="url(#g-gold)" stroke="#0E0B0F" stroke-width="3"/></svg>`,
@@ -83,6 +82,6 @@ export async function mountBench(app, params = {}) {
   }
   kit.el.append(strip, stage, ctl, shelfEl);
   render(); app.say('bench.say'); app.setAt({ scene: 'hub', night: app.night() });
-  void toyText;
+
   return { el: kit.el, state: () => ({ screen: 'bench', line: app.line?.id || null, busy: false, toy: { ...toy } }), destroy() { kit.destroy(); clearTimeout(removedTimer); } };
 }

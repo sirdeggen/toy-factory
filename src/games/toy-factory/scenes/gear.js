@@ -1,17 +1,16 @@
 // The Gearbox scene (DESIGN.md 3.4, 6.9 item 7): a brass plate with pegs, a crank that never stops, gears she places.
 // Also the Gear Garden (free play) and the gearbox of the last puzzle.
-import { h, clamp, wait } from '../ui/dom.js';
+import { h, wait } from '../ui/dom.js';
 import { tablet } from '../ui/tablet.js';
 import { hud, strip } from '../ui/hud.js';
 import { backdrop } from '../ui/backdrop.js';
 import { gearSvg } from '../art/svg.js';
 import { paintInterior } from '../art/interiors.js';
 import { reducedMotion } from '../art/bake.js';
-import { byId, boardOf, gearSolution, lastOfNight } from '../puzzles.js';
-import { analyse, metAll, meets, phases, phaseAt, pegMap, frac, beltStep, teethOf } from '../gears.js';
+import { byId, boardOf } from '../puzzles.js';
+import { analyse, metAll, meets, phases, phaseAt, frac, beltStep, teethOf } from '../gears.js';
 import { gearGuide, rung } from '../hints.js';
 import { WORDS_OF_PUZZLE, afterSolve } from '../story.js';
-import { ICONS } from '../ui/icons.js';
 
 const FACE = { 1: 'g-gold', 2: 'g-b', 3: 'g-redl' };
 const LOADS = { 'meet-the-teeth': ['Drum'], 'the-other-way': ['Drum'], 'two-routes': ['Drum', 'Brush wheel'], 'quicker-wheel': ['Brush wheel'], 'two-speeds': ['Drum', 'Quick brush'], 'nine-turns': ['Brush wheel'], 'last-sleigh': ['Carriage'] };
@@ -56,7 +55,7 @@ export async function mountGear(app, params = {}) {
   const bLink = tablet(doc, { label: 'Chain', icon: 'link', kind: 'sm', name: 'chain', onPress: () => { chainFrom = chainFrom === 'on' ? null : 'on'; bLink.classList.toggle('on', chainFrom === 'on'); } });
   const bBackGarden = tablet(doc, { label: 'Hub', icon: 'free', kind: 'sm', name: 'hub', onPress: () => app.go('hub') });
   btns.append(bUndo, bClear); if (garden) btns.append(bFlip, bLink); bNext.hidden = !back; btns.append(bNext);
-  void bBackGarden;
+
   side.append(goalCard, trayEl, btns);
   const hintInfo = h(doc, 'div', 'ghint'); plate.append(hintInfo);
   const fly = h(doc, 'div', 'gfly'); fly.hidden = true;
@@ -70,7 +69,7 @@ export async function mountGear(app, params = {}) {
   function computeGeo() {
     const W = plate.clientWidth, Hh = plate.clientHeight; if (W < 50 || Hh < 50) return null;
     const portrait = W < Hh * 0.95 && false; // the plate rotates when the screen is portrait
-    void portrait;
+
     const rot = innerHeight > innerWidth;
     const xs = board.pegs.map((p) => p[0]), ys = board.pegs.map((p) => p[1]);
     const ex = Math.max(...xs) - Math.min(...xs), ey = Math.max(...ys) - Math.min(...ys);
@@ -104,7 +103,7 @@ export async function mountGear(app, params = {}) {
     const ta = (cw ? a1 : a0) + (cw ? 0.5 : -0.5) * Math.PI;
     const hx = x1, hy = y1; const s = 8;
     const head = `<path d="M${hx} ${hy} L${hx - Math.cos(ta - 0.5) * s * -1} ${hy - Math.sin(ta - 0.5) * s * -1} M${hx} ${hy} L${hx + Math.cos(ta + 0.5) * s * -1} ${hy + Math.sin(ta + 0.5) * s * -1}" />`;
-    void head;
+
     const dir = cw ? 1 : -1; const tx = Math.cos(cw ? a1 : a0), ty = Math.sin(cw ? a1 : a0); const tang = [-ty * dir, tx * dir];
     const tipx = hx + tang[0] * 0, tipy = hy + tang[1] * 0;
     const px1 = tipx - tang[0] * s + tang[1] * s * 0.6, py1 = tipy - tang[1] * s - tang[0] * s * 0.6, px2 = tipx - tang[0] * s - tang[1] * s * 0.6, py2 = tipy - tang[1] * s + tang[0] * s * 0.6;
@@ -115,7 +114,7 @@ export async function mountGear(app, params = {}) {
   }
   function chainsSvg() {
     return (board.links || []).map(([a, b]) => { const [x1, y1] = posOf(a), [x2, y2] = posOf(b); const len = Math.hypot(x2 - x1, y2 - y1); const n = Math.max(2, Math.round(len / 14)); const ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
-      return `<g class="chain"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0E0B0F" stroke-width="12" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#E2B04A" stroke-width="7" stroke-linecap="round" stroke-dasharray="9 5"/>${[a, b].map((p) => { const [cx, cy] = posOf(p); return `<circle cx="${cx}" cy="${cy}" r="${Math.max(11, geo.u * 0.55)}" fill="url(#g-gold)" stroke="#0E0B0F" stroke-width="2"/>`; }).join('')}</g>`; void n; void ang; }).join('');
+      return `<g class="chain"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0E0B0F" stroke-width="12" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#E2B04A" stroke-width="7" stroke-linecap="round" stroke-dasharray="9 5"/>${[a, b].map((p) => { const [cx, cy] = posOf(p); return `<circle cx="${cx}" cy="${cy}" r="${Math.max(11, geo.u * 0.55)}" fill="url(#g-gold)" stroke="#0E0B0F" stroke-width="2"/>`; }).join('')}</g>`; }).join('');
   }
   function goalMarks(metList) {
     return board.goals.map((g, i) => {
@@ -199,7 +198,7 @@ export async function mountGear(app, params = {}) {
   const snap = () => { undo.push(JSON.stringify(placed)); if (undo.length > 100) undo.shift(); };
   function doUndo() { if (!undo.length) return; placed = JSON.parse(undo.pop()); app.sfx.cue('tock'); changed(false); }
   function changed(record = true) {
-    void record;
+
     if (P && !story.done[P.id] || (P && P.kind === 'both')) { if (story.cur?.id === P.id) { story.cur.gears = { ...placed }; story.cur.hint = hint; } }
     if (garden) { S.free.garden = { gears: { ...placed }, links: board.links || [], flip: board.driver.dir < 0 }; }
     if (P && !story.done[P.id]) app.setAt({ scene: 'gear', puzzle: P.id });
@@ -245,7 +244,7 @@ export async function mountGear(app, params = {}) {
     const ghost = (e, n) => { const [px, py] = posOf(e.peg); if (e.type === 'add') layer.insertAdjacentHTML('beforeend', `<g class="hintg" opacity=".55" transform="translate(${px} ${py})">${gearSvg(teethOf(e.r), e.r * geo.u, { face: FACE[e.r], tooth: Math.max(3.2, geo.u * 0.115) })}<circle r="13" cx="${e.r * geo.u * 0.6}" cy="${-e.r * geo.u * 0.6}" fill="#F6D77A" stroke="#0E0B0F" stroke-width="2"/><text x="${e.r * geo.u * 0.6}" y="${-e.r * geo.u * 0.6 + 5}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="14" fill="#0E0B0F">${n}</text></g>`); else ring(e.peg, true); };
     if (hint === 2) { ghost(first, 1); showTapHint(first); }
     if (hint >= 3) { hintEdits.forEach((e, i) => ghost(e, i + 1)); hintInfo.replaceChildren(tablet(doc, { label: 'Do it for me', icon: 'hand', kind: 'row', name: 'doit', onPress: () => doItForMe() })); }
-    void r;
+
   }
   function showTapHint(e) { const b = pegLayer.querySelector(`[data-peg="${e.peg}"]`); b?.classList.add('hint'); b?.setAttribute('data-hintedit', e.type); }
   function applyHintEdit(e) { if (e.type === 'remove') delete placed[e.peg]; else placed[e.peg] = e.r; }
@@ -266,7 +265,7 @@ export async function mountGear(app, params = {}) {
     test[peg] = size; const a = analyse(board, test); const bump = a.bumps.length > 0; const driven = !!a.at(peg);
     const [px, py] = posOf(peg); const R = size * geo.u;
     layer.innerHTML = `<g class="${bump ? 'wob' : ''}" opacity=".6" transform="translate(${px} ${py})">${gearSvg(teethOf(size), R, { face: FACE[size], tooth: Math.max(3.2, geo.u * 0.115) })}<circle r="${R + 6}" fill="none" stroke="${bump ? '#F4EBD9' : driven ? '#BFE0F0' : '#E2B04A'}" stroke-width="3" stroke-dasharray="${bump ? '3 5' : '0'}"/></g>`;
-    void x; void y;
+   
   }
   function tryPlace(size, peg, from = null) {
     if (!peg || pegBlocked(peg, from)) return false;
@@ -346,6 +345,6 @@ export async function mountGear(app, params = {}) {
     start() { layoutAll(); raf = requestAnimationFrame(frame); },
   };
   if (P) { app.setAt({ scene: 'gear', puzzle: P.id }); later(() => app.say(`p${num2(P.n)}.intro`), 250); } else later(() => app.say('garden.say'), 250);
-  void gearSolution; void lastOfNight; void pegMap; void ICONS; void clamp; void wait;
+ 
   return sc;
 }

@@ -1,7 +1,7 @@
 // Interior pictures: the workshop in six moods (DESIGN.md 6.4). Each painter draws in two layers so that live aurora and
 // snow can sit between them: 'back' is what is seen through the windows, 'fore' is the wall with the windows cut out.
 import { PAL as C } from './palette.js';
-import { rng, vgrad, rrect, archPath, lacquer, LACQ, beads, panel, glow, hangingLamp, lantern, sky, moon, pines, snowGround, grain, woodGrain, rosemalingBand, rosette, leaf, cScroll, aurora, lightTrap, gearShape, miniHorse, TAU } from './paint.js';
+import { rng, vgrad, rrect, archPath, lacquer, beads, panel, glow, hangingLamp, lantern, sky, moon, pines, snowGround, grain, woodGrain, rosemalingBand, rosette, leaf, cScroll, aurora, gearShape, miniHorse, TAU } from './paint.js';
 
 export const THEMES = {
   1: { name: 'bench', sky: 'snow', lamp: 0.16, windows: 'transom3', warm: 1, stars: 90, moon: false },
@@ -38,7 +38,7 @@ function skyThrough(g, th, wd, lw, lh) {
   pines(g, wd.x - 10, wd.x + wd.w + 10, base + 14, wd.h * 0.18, wd.h * 0.34, C.pine, C.pineHi, 30, 20, (wd.x | 0) + 9);
   snowGround(g, wd.x, wd.x + wd.w, base - 6, 40, 4);
   g.restore();
-  void r;
+
 }
 
 /** Wall of black lacquer planks with red-bead battens, a gold rail and a rosemaling band. */
@@ -86,7 +86,7 @@ function propsFor(g, n, lw, lh, wallBottom) {
     const x0 = lw * 0.62, sw = Math.min(330, lw * 0.34); shelf(x0, sw);
     for (let i = 0; i < 5; i += 1) { const px = x0 + 30 + (i * (sw - 60)) / 4; g.fillStyle = C.cream; g.fillRect(px, shelfY - 28, 10, 28); g.strokeStyle = C.ink; g.lineWidth = 2; g.strokeRect(px, shelfY - 28, 10, 28); glow(g, px + 5, shelfY - 36, 26, '246,215,122', 0.8); g.fillStyle = C.goldHi; g.beginPath(); g.ellipse(px + 5, shelfY - 34, 4, 7, 0, 0, TAU); g.fill(); }
   }
-  void r;
+
 }
 
 function floorAndBench(g, lw, lh, wallBottom, th) {
@@ -96,7 +96,7 @@ function floorAndBench(g, lw, lh, wallBottom, th) {
   g.fillStyle = C.ink; g.fillRect(0, wallBottom - 3, lw, 6);
   lacquer(g, -6, wallBottom - 10, lw + 12, 16, 3, [C.redHi, C.red, C.redLo], { line: 2.5, sheen: 0.4 });
   beads(g, 8, wallBottom - 2, lw - 8, wallBottom - 2, 2.6, 5, C.goldHi);
-  void th;
+
 }
 
 /** @param layer 'back' | 'fore' */
