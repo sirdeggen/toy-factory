@@ -18,7 +18,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
     await idle(`before ${name}`);
     let p = await pt('button', name);
     for (let i = 0; !p && i < 50; i += 1) { await page.waitForTimeout(100); await idle(`before ${name}`); p = await pt('button', name); }
-    assert(p, `no button ${name}`);
+    assert(p, `no button ${name}; state ${JSON.stringify(await st()).slice(0, 240)}`);
     await tap(p.x, p.y);
   };
 
@@ -30,11 +30,19 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
 
   // 2. Begin, then through the prologue and night 1's opening (11 beats)
   await press('begin');
-  for (let guard = 0; guard < 30; guard += 1) {
-    s = await waitFor((x) => !x.busy && (x.screen === 'talk' || x.screen === 'line'), 10000, 'a talk or the first puzzle');
+  for (let guard = 0; guard < 40; guard += 1) {
+    s = await waitFor((x) => !x.busy && (x.screen === 'talk' || x.screen === 'line'), 15000, 'a talk or the first puzzle');
     if (s.screen === 'line') break;
+    const before = { line: s.line, beat: JSON.stringify(s.beat) };
     await press('talk-next');
-    await page.waitForTimeout(120);
+    // wait for the press to take effect (the next line, or the doors) before reading the screen again, so that a slow
+    // machine never makes the script press the same beat twice
+    for (let t = 0; t < 40; t += 1) {
+      await page.waitForTimeout(100);
+      const n = await st();
+      if (n.busy || n.screen !== 'talk' || n.line !== before.line || JSON.stringify(n.beat) !== before.beat) break;
+      if (t === 20) await press('talk-next');
+    }
   }
   s = await waitFor((x) => x.screen === 'line' && x.puzzleId === 'by-hand' && !x.busy, 8000, 'puzzle 1');
 
