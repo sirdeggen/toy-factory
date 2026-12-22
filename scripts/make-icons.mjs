@@ -21,12 +21,19 @@ function blend(img, x, y, r, g, b, a) {
   img.data[i + 3] = out * 255;
 }
 
-const PAPER = [245, 239, 228, 255];
-const BIRCH = [230, 213, 184, 255];
-const OAK = [201, 167, 124, 255];
-const WALNUT = [94, 70, 50, 255];
-const SAGE = [157, 176, 143, 255];
-const OCHRE = [212, 168, 87, 255];
+// The Toy Factory palette (docs/DESIGN.md 6.1)
+const INK = [14, 11, 15, 255];
+const LACQ = [26, 20, 28, 255];
+const RED = [142, 27, 31, 255];
+const RED_HI = [194, 58, 52, 255];
+const CREAM = [244, 235, 217, 255];
+const SKY = [127, 180, 214, 255];
+const GOLD = [226, 176, 74, 255];
+const GOLD_HI = [246, 215, 122, 255];
+const GOLD_LO = [154, 106, 30, 255];
+const PINE = [15, 42, 42, 255];
+const NIGHT_TOP = [6, 13, 30];
+const NIGHT_HI = [22, 48, 90];
 
 function fillSolid(img, color) {
   const [r, g, b, a] = color;
@@ -69,8 +76,8 @@ function fillEllipse(img, cx, cy, rx, ry, color, rot = 0) {
       const lx = dx * cos + dy * sin;
       const ly = -dx * sin + dy * cos;
       const d = Math.hypot(lx / rx, ly / ry);
-      const cov = Math.max(0, Math.min(1, 1.08 - d));
-      if (cov > 0) blend(img, x, y, r, g, b, a * cov * 0.92 + (d < 1 ? a * 0.08 : 0));
+      const cov = Math.max(0, Math.min(1, (1 - d) * Math.min(rx, ry) + 0.5));
+      if (cov > 0) blend(img, x, y, r, g, b, a * cov);
     }
   }
 }
@@ -115,35 +122,115 @@ function fillPoly(img, pts, color) {
   }
 }
 
+function fillGradient(img) {
+  for (let y = 0; y < img.h; y += 1) {
+    const t = y / (img.h - 1);
+    const k = Math.min(1, t * 1.4);
+    for (let x = 0; x < img.w; x += 1) {
+      const i = (y * img.w + x) * 4;
+      img.data[i] = NIGHT_TOP[0] + (NIGHT_HI[0] - NIGHT_TOP[0]) * k;
+      img.data[i + 1] = NIGHT_TOP[1] + (NIGHT_HI[1] - NIGHT_TOP[1]) * k;
+      img.data[i + 2] = NIGHT_TOP[2] + (NIGHT_HI[2] - NIGHT_TOP[2]) * k;
+      img.data[i + 3] = 255;
+    }
+  }
+}
+
+function rectPoly(x0, y0, x1, y1) { return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
+function band(img, u, span, base, amp, phase, thick, deep, edge) {
+  const top = []; const bottom = [];
+  for (let i = 0; i <= 40; i += 1) {
+    const t = i / 40;
+    const y = base + Math.sin(t * 6.3 + phase) * amp;
+    top.push([u(t * 100), u(y - thick)]);
+    bottom.push([u(t * 100), u(y)]);
+  }
+  const pts = [...top, ...bottom.reverse()];
+  for (const [dx, dy] of [[-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [2, 2], [-2, 2], [2, -2]]) fillPoly(img, pts.map(([x, y]) => [x + dx * (span / 512), y + dy * (span / 512)]), INK);
+  fillPoly(img, pts, deep);
+  const line = bottom.map(([x, y]) => [x, y]);
+  const edgePts = [...line.map(([x, y]) => [x, y - span * 0.02]), ...line.reverse().map(([x, y]) => [x, y + 0.0])];
+  fillPoly(img, edgePts, edge);
+}
+
+// each part is [kind, args]; all outlines are drawn first, then all colours, so the horse has one clean keyline
+function drawParts(img, parts, ink) {
+  for (const pass of ['ink', 'fill']) {
+    for (const [kind, a, color] of parts) {
+      const grow = pass === 'ink' ? ink : 0;
+      const col = pass === 'ink' ? INK : color;
+      if (kind === 'ellipse') fillEllipse(img, a[0], a[1], a[2] + grow, a[3] + grow, col, a[4] || 0);
+      else if (kind === 'rect') fillPoly(img, rectPoly(a[0] - grow, a[1] - grow, a[2] + grow, a[3] + grow), col);
+      else if (kind === 'circle') fillCircle(img, a[0], a[1], a[2] + grow, col);
+      else if (kind === 'poly') fillPoly(img, grow ? a.map(([x, y], i) => { const cx = a.reduce((s2, p) => s2 + p[0], 0) / a.length; const cy = a.reduce((s2, p) => s2 + p[1], 0) / a.length; const l = Math.hypot(x - cx, y - cy) || 1; return [x + ((x - cx) / l) * grow, y + ((y - cy) / l) * grow]; }) : a, col);
+    }
+  }
+}
+
 function drawScene(img, pad) {
   const s = img.w;
-  const u = (n) => pad + (n / 100) * (s - pad * 2);
   const span = s - pad * 2;
-  fillCircle(img, u(68), u(28), span * 0.1, OCHRE);
-  fillEllipse(img, u(50), u(74), span * 0.4, span * 0.14, SAGE);
-  fillPoly(img, [
-    [u(30), u(58)],
-    [u(70), u(58)],
-    [u(70), u(82)],
-    [u(30), u(82)],
-  ], PAPER);
-  fillPoly(img, [
-    [u(24), u(60)],
-    [u(50), u(36)],
-    [u(76), u(60)],
-  ], OAK);
-  fillPoly(img, [
-    [u(45), u(68)],
-    [u(55), u(68)],
-    [u(55), u(82)],
-    [u(45), u(82)],
-  ], WALNUT);
+  const u = (n) => pad + (n / 100) * span;
+  const r = (n) => (n / 100) * span;
+  const ink = Math.max(2, span * 0.006);
+  fillGradient(img);
+  // stars
+  for (let i = 0; i < 26; i += 1) { const x = (i * 37 + 11) % 100; const y = (i * 53 + 7) % 60; fillCircle(img, u(x), u(y), Math.max(0.8, span * 0.0035), [255, 255, 255, 120 + (i % 3) * 40]); }
+  // two aurora bands
+  band(img, u, span, 24, 3.2, 0.4, 7, [14, 122, 106, 255], [107, 240, 190, 255]);
+  band(img, u, span, 36, 3, 2.2, 6, [74, 47, 154, 255], [183, 160, 255, 255]);
+  // pines along the bottom, a lit window beside them
+  for (const [x, h] of [[10, 22], [20, 28], [82, 26], [92, 20]]) {
+    fillPoly(img, [[u(x), u(96 - h)], [u(x + 8), u(96)], [u(x - 8), u(96)]], INK);
+    fillPoly(img, [[u(x), u(97 - h)], [u(x + 6.4), u(95)], [u(x - 6.4), u(95)]], PINE);
+  }
+  // the disc: a gold ring round black lacquer
+  fillCircle(img, u(50), u(52), r(33.6), INK);
+  fillCircle(img, u(50), u(52), r(32.6), GOLD);
+  fillCircle(img, u(50), u(52), r(30), INK);
+  fillCircle(img, u(50), u(52), r(29), LACQ);
+  // the red lacquer horse, facing right
+  const P = [];
+  const horse = [
+    ['ellipse', [u(47), u(60), r(17.5), r(9.8)], RED],
+    ['ellipse', [u(62), u(49.5), r(6.6), r(10.8), 0.5], RED],
+    ['ellipse', [u(68.5), u(40.5), r(8.4), r(4.7), 0.55], RED],
+    ['rect', [u(32), u(63), u(37.5), u(78)], RED], ['rect', [u(41), u(65), u(46.5), u(79)], RED], ['rect', [u(50), u(65), u(55.5), u(79)], RED], ['rect', [u(57), u(63), u(62.5), u(78)], RED],
+    ['poly', [[u(31), u(54)], [u(24), u(60)], [u(24), u(72)], [u(30), u(63)]], RED],
+    ['poly', [[u(63), u(36)], [u(64.5), u(29.5)], [u(68), u(36.5)]], RED],
+  ];
+  drawParts(img, horse, ink);
+  fillEllipse(img, u(44), u(55.2), r(12), r(2.2), [255, 255, 255, 80]);
+  fillEllipse(img, u(65), u(46), r(1.8), r(6), [255, 255, 255, 60], 0.5);
+  for (const [x, y] of [[58.5, 38.5], [60.2, 43], [62.4, 47.5]]) { fillCircle(img, u(x), u(y), r(2.9), INK); fillCircle(img, u(x), u(y), r(2.3), CREAM); }
+  fillPoly(img, rectPoly(u(41), u(54), u(53), u(66)), CREAM);
+  fillPoly(img, rectPoly(u(42), u(55), u(52), u(65)), [255, 248, 234, 255]);
+  for (const [x, y] of [[44.5, 58], [49.5, 58], [47, 61.5]]) fillCircle(img, u(x), u(y), r(1.4), RED);
+  // a gold rosemaling flower on the haunch
+  for (let k = 0; k < 5; k += 1) { const a = (k * 72 - 90) * Math.PI / 180; fillEllipse(img, u(35.5) + Math.cos(a) * r(3.2), u(59) + Math.sin(a) * r(3.2), r(2.2), r(2.9), GOLD_HI, a + Math.PI / 2); }
+  fillCircle(img, u(35.5), u(59), r(1.8), RED_HI);
+  fillCircle(img, u(71), u(39), r(1.1), INK);
+  fillEllipse(img, u(73.5), u(43), r(2), r(0.9), SKY, 0.5);
+  void P;
+}
+
+function drawBorder(img) {
+  const w = Math.max(3, Math.round(img.w * 0.012)); const s = img.w;
+  for (let k = 0; k < w; k += 1) for (let i = 0; i < s; i += 1) for (const [x, y] of [[i, k], [i, s - 1 - k], [k, i], [s - 1 - k, i]]) { const j = (y * s + x) * 4; img.data[j] = GOLD[0]; img.data[j + 1] = GOLD[1]; img.data[j + 2] = GOLD[2]; img.data[j + 3] = 255; }
 }
 
 function render(size, maskable) {
+  // drawn at twice the size and averaged down, so every edge is smooth
+  const big = create(size * 2, size * 2);
+  fillGradient(big);
+  drawScene(big, maskable ? size * 0.4 : size * 0.08);
+  if (!maskable) drawBorder(big);
   const img = create(size, size);
-  fillSolid(img, BIRCH);
-  drawScene(img, maskable ? size * 0.18 : size * 0.08);
+  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) for (let c = 0; c < 4; c += 1) {
+    let t = 0;
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) t += big.data[((y * 2 + dy) * big.w + x * 2 + dx) * 4 + c];
+    img.data[(y * size + x) * 4 + c] = t / 4;
+  }
   return img;
 }
 
