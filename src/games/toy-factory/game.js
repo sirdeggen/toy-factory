@@ -1,11 +1,5 @@
-import './game.css';
-import { mountGame } from './play.js';
-
-export function mount(root, api) {
-  let dev = null;
-  if (import.meta.env.DEV) {
-    const params = new URLSearchParams(location.search);
-    dev = params.get('factory') || params.get('toy');
-  }
-  return mountGame(root, { ...api, dev });
+// Placeholder until the scenes land (DESIGN.md section 10, step 1).
+export function mount(root) {
+  root.textContent = 'Toy Factory';
+  return () => {};
 }
