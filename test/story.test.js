@@ -66,3 +66,31 @@ test('the line scene stack fits every iPad view and the squeeze never goes under
   assert.equal(PUZZLES.length, 19);
   assert.ok(PHONE_VIEWS.length === 2);
 });
+
+import { resumeTarget } from '../src/games/toy-factory/story.js';
+test('Continue goes where the story was, and free play never moves the story', () => {
+  const s = freshSession().story;
+  assert.deepEqual(resumeTarget(s), { scene: 'talk', key: 'prologue' });
+  s.at = { scene: 'talk', night: 1, beat: 3, puzzle: null, key: 'open1' };
+  assert.deepEqual(resumeTarget(s), { scene: 'talk', key: 'open1', beat: 3 });
+  s.at = { scene: 'talk', night: 1, beat: 0, puzzle: null, key: 'nonsense' };
+  assert.equal(resumeTarget(s).key, 'open1');
+  s.at = { scene: 'line', night: 1, beat: 0, puzzle: 'two-horses', key: null };
+  assert.deepEqual(resumeTarget(s), { scene: 'line', puzzle: 'two-horses' });
+  for (const p of PUZZLES.filter((q) => q.ch === 1)) s.done[p.id] = { rail: null, gears: null, ribbon: null, shown: false };
+  s.at = { scene: 'run', night: 2, beat: 0, puzzle: null, key: null };
+  assert.deepEqual(resumeTarget(s), { scene: 'run', night: 1 });
+  s.at = { scene: 'rest', night: 2, beat: 0, puzzle: null, key: null };
+  assert.deepEqual(resumeTarget(s), { scene: 'rest', night: 1 });
+  s.at = { scene: 'choice', night: 2, beat: 0, puzzle: null, key: 'chip' };
+  assert.deepEqual(resumeTarget(s), { scene: 'choice', night: 1, kind: 'chip' });
+  s.ended = true;
+  assert.deepEqual(resumeTarget(s), { scene: 'hub' });
+});
+test('a saved run scene survives a reload (the save keeps it and falls back to the night opening)', async () => {
+  const { parseSave } = await import('../src/games/toy-factory/save.js');
+  const doc = freshSession(); doc.story.started = true; doc.story.at = { scene: 'run', night: 1, beat: 0, puzzle: null, key: null };
+  assert.equal(parseSave(JSON.stringify(doc)).story.at.scene, 'run');
+  doc.story.at = { scene: 'bogus' };
+  assert.equal(parseSave(JSON.stringify(doc)).story.at.key, 'open1');
+});

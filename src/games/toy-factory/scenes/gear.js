@@ -28,20 +28,25 @@ export async function mountGear(app, params = {}) {
   const { doc, S } = app; const story = S.story;
   const P = params.puzzle ? byId(params.puzzle) : null; const garden = !P;
   const back = params.from === 'line' || !!params.watch;
+  const replay = !!(P && story.done[P.id]);
   let board = P ? boardOf(P) : gardenBoard();
   if (garden) { const g = S.free.garden; board.links = g?.links ? [...g.links] : []; if (g?.flip) board.driver = { ...board.driver, dir: -1 }; }
   let placed = {};
-  if (P) { const cur = story.cur?.id === P.id ? story.cur : null; placed = P.kind === 'both' ? { ...(params.gearsFrom || cur?.gears || story.done[P.id]?.gears || {}) } : { ...(cur?.gears || {}) }; if (!cur && !story.done[P.id]) story.cur = { id: P.id, rail: '', gears: {}, hint: 0, hand: false, crate: 0 }; if (P.kind === 'gear' && story.done[P.id]?.gears && !cur) placed = params.watch ? { ...story.done[P.id].gears } : {}; }
+  if (P) {
+    const rec = replay ? story.done[P.id] : null; const cur = !replay && story.cur?.id === P.id ? story.cur : null;
+    placed = P.kind === 'both' ? { ...(params.gearsFrom || (replay ? rec.gears : cur?.gears) || {}) } : replay ? { ...(rec.gears || {}) } : { ...(cur?.gears || {}) };
+    if (!replay && !cur) story.cur = { id: P.id, rail: '', gears: {}, hint: 0, hand: false, crate: 0 };
+  }
   else if (S.free.garden?.gears) placed = { ...S.free.garden.gears };
   const names = P ? LOADS[P.id] || [] : [];
   const night = P ? P.ch : 2;
-  const undo = []; let selected = null; let drag = null; let met = false; let solvedAt = 0; let solved = !!(P && story.done[P.id] && !(story.cur?.id === P.id)); let hint = P && story.cur?.id === P.id ? story.cur.hint : 0;
+  const undo = []; let selected = null; let drag = null; let met = false; let solvedAt = 0; let solved = !!(replay && P.kind !== 'both'); let hint = P && !replay && story.cur?.id === P.id ? story.cur.hint : 0;
   let crankAngle = 0; let lastT = 0; let raf = 0; let destroyed = false; let jamSaid = false; let chainFrom = null; let shaking = false; let lastTick = 0; let lastTeeth = 0;
   const timers = new Set(); const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
 
   // ---- DOM
   const el = h(doc, 'div', `scene gearscene night${night}`);
-  const H = hud(app, { title: garden ? 'Gear Garden' : `Night ${P.ch}`, sub: garden ? '' : P.title, hint: !garden && P.kind !== 'both' || (P?.kind === 'both'), onHint: () => pressHint() });
+  const H = hud(app, { title: garden ? 'Gear Garden' : `Night ${P.ch}`, sub: garden ? '' : P.title, hint: !garden && !replay, onHint: () => pressHint(), back: garden ? () => app.go('hub') : null });
   const plate = h(doc, 'div', 'plate frame'); const svgHost = h(doc, 'div', 'svghost'); plate.append(svgHost);
   const pegLayer = h(doc, 'div', 'peglayer'); plate.append(pegLayer);
   const side = h(doc, 'div', 'gside');
@@ -54,7 +59,7 @@ export async function mountGear(app, params = {}) {
   const bFlip = tablet(doc, { label: 'Flip crank', icon: 'flip', kind: 'big', name: 'flip', onPress: () => { board.driver = { ...board.driver, dir: -board.driver.dir }; changed(); } });
   const bLink = tablet(doc, { label: 'Chain', icon: 'link', kind: 'sm', name: 'chain', onPress: () => { chainFrom = chainFrom === 'on' ? null : 'on'; bLink.classList.toggle('on', chainFrom === 'on'); } });
   const bBackGarden = tablet(doc, { label: 'Hub', icon: 'free', kind: 'sm', name: 'hub', onPress: () => app.go('hub') });
-  btns.append(bUndo, bClear); if (garden) btns.append(bFlip, bLink); bNext.hidden = !back; btns.append(bNext);
+  btns.append(bUndo, bClear); if (garden) btns.append(bFlip, bLink); bNext.hidden = !(back || solved); btns.append(bNext);
 
   side.append(goalCard, trayEl, btns);
   const hintInfo = h(doc, 'div', 'ghint'); plate.append(hintInfo);
@@ -221,7 +226,7 @@ export async function mountGear(app, params = {}) {
   async function goNext(toLine = false) {
     if (app.busy) return;
     app.sfx.cue('tock');
-    if (params.watch) return app.go(params.from === 'wall' ? 'wall' : 'sleigh');
+    if (params.watch) return app.go(params.ret.scene, params.ret.params);
     if (back || toLine) { story.cur = story.cur?.id === P.id ? story.cur : { id: P.id, rail: '', gears: {}, hint: 0, hand: false, crate: 0 }; story.cur.gears = { ...placed }; app.save(); return app.go('line', { puzzle: P.id }); }
     return app.goDest(afterSolve(story, P));
   }
@@ -344,7 +349,7 @@ export async function mountGear(app, params = {}) {
     destroy() { destroyed = true; cancelAnimationFrame(raf); bd.destroy(); timers.forEach(clearTimeout); },
     start() { layoutAll(); raf = requestAnimationFrame(frame); },
   };
-  if (P) { app.setAt({ scene: 'gear', puzzle: P.id }); later(() => app.say(`p${num2(P.n)}.intro`), 250); } else later(() => app.say('garden.say'), 250);
+  if (P) { if (!replay) app.setAt({ scene: 'gear', puzzle: P.id }); later(() => app.say(`p${num2(P.n)}.intro`), 250); } else later(() => app.say('garden.say'), 250);
  
   return sc;
 }

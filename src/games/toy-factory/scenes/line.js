@@ -39,15 +39,19 @@ export async function mountLine(app, params = {}) {
   const gearbox = P?.kind === 'both';
 
   // ---- session of this puzzle
-  let cur = story.cur?.id === P?.id ? story.cur : null;
-  if (P && !cur) cur = story.cur = { id: P.id, rail: '', gears: {}, hint: 0, hand: P.hand === true, crate: 0 };
-  const rail = createRail({ budget, text: free ? (app.freeRail || '') : (cur.rail || (P.given && !story.done[P.id] ? P.given : '')) });
-  if (P && !cur.rail && P.given && !story.done[P.id]) cur.rail = P.given;
-  let hand = P ? cur.hand : false;
-  let hintLevel = P ? cur.hint : 0;
-  let crateIdx = P ? cur.crate : 0;
+  // a solved puzzle is read-only: watching or playing it again never changes the story or her saved rail
+  const replay = !!(P && story.done[P.id]);
+  const rec = replay ? story.done[P.id] : null;
+  let cur = !replay && story.cur?.id === P?.id ? story.cur : null;
+  if (P && !replay && !cur) cur = story.cur = { id: P.id, rail: '', gears: {}, hint: 0, hand: P.hand === true, crate: 0 };
+  const mine = cur || { rail: '', gears: {}, hint: 0, hand: false, crate: 0 };
+  const rail = createRail({ budget, text: free ? (app.freeRail || '') : replay ? (rec.rail || P.solutions[0]) : (mine.rail || P.given || '') });
+  if (P && cur && !cur.rail && P.given) cur.rail = P.given;
+  let hand = P ? mine.hand : false;
+  let hintLevel = P ? mine.hint : 0;
+  let crateIdx = P ? mine.crate : 0;
   let bonusOn = false;
-  let gears = P?.kind === 'both' ? { ...(cur.gears || {}) } : {};
+  let gears = P?.kind === 'both' ? { ...((replay ? rec.gears : mine.gears) || {}) } : {};
   const crateList = () => (P ? (bonusOn && P.bonus ? [P.bonus] : P.crates) : [{ row: freeRowText(), want: null }]);
   let freeRow = free ? (app.freeRow || 'Hr0- Rb0- Dk0- Hb0- Rr0- D.0-') : '';
   function freeRowText() { return freeRow; }
@@ -58,7 +62,7 @@ export async function mountLine(app, params = {}) {
 
   let liveRow = startRow(); let liveP = step() < 0 ? liveRow.length - 1 : 0;
   let running = false, abort = false, paused = false, resume = null, stepSession = null;
-  let matched = false, solved = !!(P && story.done[P.id] && !cur);
+  let matched = false, solved = false;
   let fast = false; let closeSaid = false; let busyUntil = 0; let selected = null; let dragging = null; let railEls = null; let carPts = [];
   let hintEdits = []; let rungNow = 0; let lastActivity = performance.now(); let idleCount = 0; let popup = null; let destroyed = false;
   const timers = new Set();
@@ -66,7 +70,7 @@ export async function mountLine(app, params = {}) {
 
   // ---- DOM
   const el = h(doc, 'div', `scene line night${night}${free ? ' free' : ''}`);
-  const H = hud(app, { title: free ? 'Free Line' : `Night ${P.ch}`, sub: free ? '' : P.title, hint: !free, onHint: () => pressHint() });
+  const H = hud(app, { title: free ? 'Free Line' : `Night ${P.ch}`, sub: free ? '' : P.title, hint: !free && !replay, onHint: () => pressHint(), back: free ? () => { const r = params.ret || { scene: 'hub', params: {} }; app.go(r.scene, r.params); } : null });
   const win = h(doc, 'div', 'win');
   const rowv = createRowView(app, { order: !free, editable: free });
   win.append(rowv.el);
@@ -99,8 +103,8 @@ export async function mountLine(app, params = {}) {
   } else shelfB.hidden = true;
 
   // controls
-  const bUndo = tablet(doc, { label: 'Undo', icon: 'undo', name: 'undo', repeat: true, onPress: () => { if (busy()) return; if (rail.undo()) { app.sfx.cue('tock'); changed(); } } });
-  const bClear = tablet(doc, { label: 'Clear', icon: 'clear', name: 'clear', onPress: () => { if (busy()) return; if (rail.clear()) { app.sfx.cue('tock'); changed(); } } });
+  const bUndo = tablet(doc, { label: 'Undo', icon: 'undo', name: 'undo', repeat: true, onPress: () => { if (paused) stopRun(); if (busy()) return; if (rail.undo()) { app.sfx.cue('tock'); changed(); } } });
+  const bClear = tablet(doc, { label: 'Clear', icon: 'clear', name: 'clear', onPress: () => { if (paused) stopRun(); if (busy()) return; if (rail.clear()) { app.sfx.cue('tock'); changed(); } } });
   const bHand = tablet(doc, { label: 'Hand', icon: 'hand', name: 'hand', onPress: () => toggleHand() });
   const bFast = tablet(doc, { label: 'Fast', icon: 'fast', name: 'fast', onPress: () => { fast = !fast; bFast.classList.toggle('on', fast); app.sfx.cue('tock'); } });
   const bStep = tablet(doc, { label: 'Step', icon: 'step', name: 'step', onPress: () => doStep() });
@@ -130,7 +134,7 @@ export async function mountLine(app, params = {}) {
   const bd = backdrop(app, el, (g, W, Hh, layer) => paintInterior(g, W, Hh, layer, night6, {}), { live: { aurora: [4, 6].includes(night6), snow: [1, 3, 6].includes(night6) ? 40 : 0, top: 330 }, onSize: () => layoutAll() });
 
   // ---------------------------------------------------------------------------------------------- helpers
-  const busy = () => running || performance.now() < busyUntil || app.busy;
+  const busy = () => (running && !paused) || performance.now() < busyUntil || app.busy;
   const crateWant = () => wantRow();
   function save() {
     if (P && cur && !story.done[P.id]) { cur.rail = rail.text(); cur.hint = hintLevel; cur.hand = hand; cur.crate = crateIdx; cur.gears = gears; story.cur = cur; }
@@ -165,7 +169,7 @@ export async function mountLine(app, params = {}) {
     const free = railin.firstElementChild; if (!free) { railbox.style.removeProperty('--rh'); return; }
     const nat = free.scrollWidth, natH = free.scrollHeight;
     let k = Math.min(1, box / Math.max(1, nat));
-    const phone = innerWidth < 600; const room = (el.clientHeight || 700) - (phone ? 80 : 92) - (phone ? 150 : 200) - (ln.el.offsetHeight || 46) - (lower.offsetHeight || 170) - 28 - (phone ? 30 : 60);
+    const phone = innerWidth < 600; const room = (el.clientHeight || 700) - (phone ? 80 : 92) - (phone ? 150 : 160) - (ln.el.offsetHeight || 46) - (lower.offsetHeight || 170) - 28 - (phone ? 30 : 60);
     const maxH = Math.max(90, Math.min(230, room));
     k = Math.min(k, maxH / Math.max(1, natH));
     k = clamp(k, rail.tree.some((n) => n.body || n.yes) ? 0.5 : 0.84, 1);
@@ -206,7 +210,7 @@ export async function mountLine(app, params = {}) {
     bHand.classList.toggle('on', hand);
     bTeach.hidden = !(hand && matched && !solved && P && P.hand);
     bAnother.hidden = !(P && P.bonus && matched && !bonusOn && !(running));
-    bNext.hidden = !(solved && P && matched);
+    bNext.hidden = params.watch ? false : !(solved && P && matched);
     bPlay.hidden = free ? false : false;
     bStep.classList.toggle('off', false);
     controls.classList.toggle('has-next', !bNext.hidden);
@@ -284,6 +288,7 @@ export async function mountLine(app, params = {}) {
   let down = null;
   el.addEventListener('pointerdown', (e) => {
     lastActivity = performance.now();
+    if (paused && e.target.closest('[data-tile],.rod,.socket')) stopRun();
     if (popup && !e.target.closest('.pop')) closePopup();
     const t = e.target.closest('[data-tile]');
     const rod = e.target.closest('.rod'); const sock = e.target.closest('.socket');
@@ -508,9 +513,10 @@ export async function mountLine(app, params = {}) {
     bonusOn = true; crateIdx = 0; hand = false; app.say('bonus.intro'); resetRow(); matched = false; updateButtons(); bAnother.hidden = true; bNext.hidden = true; tabs.replaceChildren();
   }
   async function goNext() {
-    if (app.busy) return; if (busy()) return;
+    if (app.busy) return;
+    if (params.watch) { app.sfx.cue('tock'); abort = true; resume?.(); return app.go(params.ret.scene, params.ret.params); }
+    if (busy()) return;
     app.sfx.cue('tock');
-    if (params.watch) return app.go(params.from === 'wall' ? 'wall' : 'sleigh');
     const dest = afterSolve(story, P);
     app.setAt({ scene: 'talk' });
     await app.goDest(dest);
@@ -523,7 +529,8 @@ export async function mountLine(app, params = {}) {
 
   // ---------------------------------------------------------------------------------------------------- hints
   function pressHint() {
-    if (!P || busy() || solved) return;
+    if (paused) stopRun();
+    if (!P || busy() || solved || replay) return;
     hintLevel = Math.min(3, hintLevel + 1); rungNow = hintLevel; lastActivity = performance.now(); idleCount = 2;
     app.say(`hint.${hintLevel}`); showHint(); save();
   }
@@ -661,10 +668,10 @@ export async function mountLine(app, params = {}) {
   chestEl.classList.toggle('no-b', shelfB.hidden); chestEl.classList.toggle('two', !shelfB.hidden);
   drawRail(); resetRow(); updateButtons();
   setPlayState();
-  if (P && story.done[P.id] && !cur) { /* replaying a solved puzzle: show her saved rail */ rail.load(story.done[P.id].rail || P.solutions[0]); drawRail(); solved = false; }
+  if (replay && !params.watch) { const res = run(rail.tree, startRow(), { step: step() }); liveRow = res.row; renderRow({ rings: true }); rowv.ringAll(true); rowv.setP(res.p); matched = true; solved = true; updateButtons(); }
   if (P) {
     app.prepare([`p${num2(P.n)}.done`, 'hint.1', 'hint.2', 'hint.3', 'line.close', 'rail.full']);
-    app.setAt({ scene: 'line', puzzle: P.id });
+    if (!replay) app.setAt({ scene: 'line', puzzle: P.id });
     if (!app.params.silentIntro) later(() => { app.say(`p${num2(P.n)}.intro`); if (P.n === 17 && story.choice.chip === 'sent') app.sayLater([`p17.intro`, 'p17.chip']); }, 250);
   } else app.say('freeline.say');
   if (hintLevel && P && !solved) later(showHint, 200);

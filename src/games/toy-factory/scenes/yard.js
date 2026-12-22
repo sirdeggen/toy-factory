@@ -134,7 +134,7 @@ export async function mountRest(app, params) {
   app.setSink((l) => { strip.querySelector('.sname').textContent = l?.name || ''; strip.querySelector('.stext').textContent = l?.text || ''; });
   const sleighHost = h(doc, 'div', 'sleighhost big'); sleighHost.innerHTML = sleighSvg(loadedParcels(story), { seat: story.choice.seat === 'toy' ? story.choice.seatToy : 'empty', extras: S.sleigh.extras, spare: story.choice.spare === 'gave', width: 560, chipped: story.choice.chip === 'sent' && !story.done['returned-toys'] });
   const tabs = h(doc, 'div', 'resttabs');
-  const stay = tablet(doc, { label: 'Stay and look', icon: 'watch', kind: 'big rest', name: 'rest-stay', onPress: () => app.go('sleigh', { from: 'rest', night, ending }) });
+  const stay = tablet(doc, { label: 'Stay and look', icon: 'watch', kind: 'big rest', name: 'rest-stay', onPress: () => app.go('sleigh', { ret: { scene: 'rest', params: { night, ending, noPause: true } }, night, ending }) });
   const nextN = ending ? tablet(doc, { label: 'Begin the story again', icon: 'next', kind: 'big rest', name: 'rest-next', onPress: () => app.go('title').then(() => {}) }) : night < 6 ? tablet(doc, { label: 'Next night', icon: 'next', kind: 'big rest', name: 'rest-next', onPress: () => { app.goDest(nextNightTalk(night)); } }) : null;
   const free = tablet(doc, { label: 'Free play', icon: 'bench', kind: 'big rest', name: 'rest-free', onPress: () => app.go('hub') });
   tabs.append(stay, ...(nextN ? [nextN] : []), free);

@@ -36,7 +36,7 @@ export async function mountTitle(app, params = {}) {
   row.append(...begin);
   el.append(sign, friends, top, row);
   function label() { const p = S.story.at?.puzzle ? byId(S.story.at.puzzle) : null; return continueLabel(S.story, p?.title); }
-  async function start() { if (app.busy) return; app.sfx.cue('tock'); app.ambient.sync(); app.fresh(); app.S.story.started = true; app.S.story.at = { scene: 'talk', night: 1, beat: 0, puzzle: null, key: 'prologue' }; app.save(); await app.go('talk', { key: 'prologue' }); }
+  async function start() { if (app.busy) return; app.sfx.cue('tock'); app.ambient.sync(); app.reset(); app.S.story.started = true; app.S.story.at = { scene: 'talk', night: 1, beat: 0, puzzle: null, key: 'prologue' }; app.save(); await app.go('talk', { key: 'prologue' }); }
   async function cont() { if (app.busy) return; app.sfx.cue('tock'); app.ambient.sync(); await app.resume(); }
   let overlay = null; let screen = 'title';
   function openConfirm() {

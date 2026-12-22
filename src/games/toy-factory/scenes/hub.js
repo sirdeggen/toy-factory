@@ -22,13 +22,12 @@ export async function mountHub(app) {
   strip.querySelector('.stext').addEventListener('pointerdown', (e) => { e.preventDefault(); app.readAgain(); });
   app.setSink((l) => { strip.querySelector('.sname').textContent = l?.name || ''; strip.querySelector('.stext').textContent = l?.text || ''; });
   const objs = h(doc, 'div', 'hubobjs');
-  const mk = (id, label, scene, svg, name, extra = {}) => { const b = h(doc, 'button', `hubobj ${id}`, `<span class="pic">${svg}</span><span class="hlabel">${label}</span>`, { type: 'button', 'aria-label': label, 'data-btn': name }); b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (app.busy) return; app.sfx.cue('tock'); app.go(scene, { from: 'hub', ...extra }); }); return b; };
+  const mk = (id, label, scene, svg, name, extra = {}) => { const b = h(doc, 'button', `hubobj ${id}`, `<span class="pic">${svg}</span><span class="hlabel">${label}</span>`, { type: 'button', 'aria-label': label, 'data-btn': name }); b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (app.busy) return; app.sfx.cue('tock'); app.go(scene, { from: 'hub', ret: { scene: 'hub', params: {} }, ...extra }); }); return b; };
   objs.append(mk('bench', 'Toy Bench', 'bench', objSvg.bench(), 'hub:bench'), mk('freeline', 'Free Line', 'freeline', objSvg.freeline(), 'hub:line'));
   if (story.done['two-routes']) objs.append(mk('garden', 'Gear Garden', 'garden', objSvg.garden(), 'hub:garden'));
   objs.append(mk('sleigh', 'Sleigh', 'sleigh', objSvg.sleigh(story), 'hub:sleigh'), mk('wall', 'Wall', 'wall', objSvg.wall(), 'hub:wall'));
   kit.setFigures(['tott', 'audrey', 'ylva'], 'idle'); kit.figs.classList.add('hubfigs');
   kit.el.append(strip, objs);
-  app.setAt({ scene: 'hub', night: app.night() });
   if (S.note.oldShelf) { app.say('shelf.old'); S.note.oldShelf = false; app.save(); } else app.say('hub.say');
   return { el: kit.el, state: () => ({ screen: 'hub', line: app.line?.id || null, busy: false }), destroy() { kit.destroy(); } };
 }
@@ -59,9 +58,9 @@ export async function mountBench(app, params = {}) {
   const put = tablet(doc, { label: 'Put on my shelf', icon: 'bench', kind: 'primary', name: 'putshelf', onPress: () => putOn() });
   const bUndo = tablet(doc, { label: 'Undo', icon: 'undo', kind: 'sm', name: 'undo', repeat: true, onPress: () => { const t = undo.pop(); if (t) { toy = t; S.free.bench = { ...toy }; app.save(); render(); } } });
   const bRemove = tablet(doc, { label: 'Take off shelf', icon: 'trash', kind: 'sm', name: 'removeshelf', onPress: () => removeShelf() }); bRemove.hidden = true;
-  const bBack = params.from === 'seat' ? tablet(doc, { label: 'Back', icon: 'back', kind: 'sm', name: 'back', onPress: () => app.go('choice', { kind: 'seat', night: 6 }) }) : null;
+  const bBack = tablet(doc, { label: 'Back', icon: 'back', kind: 'sm', name: 'back', onPress: () => (params.from === 'seat' ? app.go('choice', { kind: 'seat', night: 6 }) : app.go('hub')) });
   ctl.append(kindRow, colRow, dotRow, motifRow, h(doc, 'div', 'crow acts'));
-  ctl.lastChild.append(bUndo, bRemove, ...(bBack ? [bBack] : []), put);
+  ctl.lastChild.append(bUndo, bRemove, bBack, put);
   let sel = -1;
   function putOn() {
     if (S.free.shelf.length >= 12) { put.classList.add('shake'); setTimeout(() => put.classList.remove('shake'), 400); return; }
@@ -81,7 +80,7 @@ export async function mountBench(app, params = {}) {
     if (removed) { const b = tablet(doc, { label: 'Put back', icon: 'undo', kind: 'sm', name: 'putback', onPress: () => { if (removed) { S.free.shelf.splice(removed.at, 0, removed.toy); removed = null; app.save(); render(); } } }); shelfEl.append(b); }
   }
   kit.el.append(strip, stage, ctl, shelfEl);
-  render(); app.say('bench.say'); app.setAt({ scene: 'hub', night: app.night() });
+  render(); app.say('bench.say');
 
   return { el: kit.el, state: () => ({ screen: 'bench', line: app.line?.id || null, busy: false, toy: { ...toy } }), destroy() { kit.destroy(); clearTimeout(removedTimer); } };
 }

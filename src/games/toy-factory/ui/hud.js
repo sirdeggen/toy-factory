@@ -5,13 +5,14 @@ import { tablet } from './tablet.js';
  * The HUD (DESIGN.md 6.9): Home first at the top left, the banner plaque, then Hint, Read again, Voice, Sound at the right.
  * opts: { title, sub, hint, read }.
  */
-export function hud(app, { title = '', sub = '', hint = false, read = true, onHint } = {}) {
+export function hud(app, { title = '', sub = '', hint = false, read = true, onHint, back = null } = {}) {
   const { doc } = app;
   const el = h(doc, 'div', 'hud');
   el.append(tablet(doc, { label: 'Home', icon: 'home', name: 'home', onPress: () => { app.sfx.cue('tock'); app.onHome(); } }));
   const banner = h(doc, 'div', 'banner frame plank-less', `<span class="bt">${title}</span>${sub ? `<small>${sub}</small>` : ''}`);
   el.append(banner);
   const right = h(doc, 'div', 'right');
+  if (back) right.append(tablet(doc, { label: 'Back', icon: 'back', name: 'back', onPress: () => { app.sfx.cue('tock'); back(); } }));
   if (hint) right.append(tablet(doc, { label: 'Hint', icon: 'hint', name: 'hint', onPress: () => { app.sfx.cue('hint'); onHint?.(); } }));
   if (read) right.append(tablet(doc, { label: 'Read again', icon: 'read', name: 'read', onPress: () => app.readAgain() }));
   const voice = tablet(doc, { label: 'Voice', icon: 'voice', name: 'voice', onPress: () => { app.toggle('voice'); sync(); } });

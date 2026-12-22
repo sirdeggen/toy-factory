@@ -64,6 +64,23 @@ export const unloaded = (story, night) => puzzlesOfNight(night).filter((p) => st
 export const nightComplete = (story, night) => puzzlesOfNight(night).every((p) => story.done[p.id]);
 export const nightsDone = (story) => [1, 2, 3, 4, 5, 6].filter((n) => nightComplete(story, n) && puzzlesOfNight(n).every((p) => story.loaded.includes(p.id)));
 
+/**
+ * Where Continue goes, from the saved story alone (pure): a { scene, ...params } destination for app.go.
+ * Free play never moves the story, so the hub is only ever the target of a finished story.
+ */
+export function resumeTarget(story) {
+  const at = story.at;
+  if (!at) return { scene: 'talk', key: 'prologue' };
+  if (story.ended || at.scene === 'ending') return { scene: 'hub' };
+  const night = Math.max(1, lastNightDone(story) || at.night || 1);
+  if (at.scene === 'line' || at.scene === 'gear') return { scene: at.scene, puzzle: at.puzzle };
+  if (at.scene === 'talk') return { scene: 'talk', key: at.key && talkExists(at.key) ? at.key : openKey(at.night || 1), beat: at.beat };
+  if (at.scene === 'choice') return { scene: 'choice', night, kind: at.key || 'spare' };
+  if (at.scene === 'rest' && !lastNightDone(story)) return { scene: 'talk', key: openKey(at.night || 1) };
+  if (at.scene === 'chip') return { scene: 'chip', night: 4 };
+  return { scene: at.scene, night };
+}
+
 /** The last night whose puzzles are all solved (0 when none). */
 export const lastNightDone = (story) => [1, 2, 3, 4, 5, 6].filter((n) => nightComplete(story, n)).pop() || 0;
 

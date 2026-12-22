@@ -1,5 +1,4 @@
 import './game.css';
-import './scenes.css';
 import { createApp } from './app.js';
 import { SCENES } from './scenes/index.js';
 import { installHook } from './test-hook.js';

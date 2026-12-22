@@ -7,7 +7,7 @@ import { WORDS } from './lines.js';
 
 export const SAVE_KEY = 'sparkle-toy-factory';
 export const VERSION = 2;
-export const SCENES = ['talk', 'line', 'gear', 'load', 'rest', 'choice', 'hub', 'ending', 'chip'];
+export const SCENES = ['talk', 'line', 'gear', 'load', 'run', 'rest', 'choice', 'ending', 'chip'];
 const KINDS = 'HRD', COLOURS = '.rbk';
 
 const plain = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
@@ -112,7 +112,7 @@ function cleanStory(raw) {
   }
   if (!s.at && s.started) {
     const p = s.cur ? byId(s.cur.id) : null;
-    s.at = p ? { scene: p.kind === 'gear' ? 'gear' : 'line', night: p.ch, beat: 0, puzzle: p.id, key: null } : { scene: 'talk', night: nightOfStory(s), beat: 0, puzzle: null, key: 'open' };
+    s.at = p ? { scene: p.kind === 'gear' ? 'gear' : 'line', night: p.ch, beat: 0, puzzle: p.id, key: null } : { scene: 'talk', night: nightOfStory(s), beat: 0, puzzle: null, key: `open${nightOfStory(s)}` };
   }
   if (s.at) s.at.night = nightOfStory(s);
   return s;

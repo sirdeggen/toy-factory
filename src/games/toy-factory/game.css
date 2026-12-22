@@ -104,7 +104,7 @@
 /* ================================================================ the Line scene */
 .line { display: flex; flex-direction: column; padding: var(--si-t) var(--si-r) var(--si-b) var(--si-l); }
 .line .hudspace { flex: none; height: 92px; }
-.line .win { flex: 1 1 0; min-height: 200px; position: relative; margin: 0 12px; }
+.line .win { flex: 1 1 0; min-height: 160px; position: relative; margin: 0 12px; }
 .line .strip { flex: none; margin: 6px 12px 0; }
 .line .railbox { flex: none; margin: 6px 12px 0; padding: 10px 14px 6px; min-height: 96px; position: relative; overflow: hidden; }
 .line .railin { position: relative; min-height: 80px; }
@@ -408,9 +408,9 @@
 }
 
 /* ---- visits and mending */
-.sleighhost.visit { top: 150px; width: min(640px, 66%); } .parcellist { position: absolute; z-index: 9; left: 12px; right: 12px; top: 98px; display: none; }
+.sleighhost.visit { top: 150px; width: min(540px, 54%); } .parcellist { position: absolute; z-index: 9; left: 12px; right: 12px; bottom: calc(184px + var(--si-b)); display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; padding: 4px 2px; } .parcellist .tab { flex: none; }
 .hooks { position: absolute; z-index: 9; right: 24px; top: 170px; display: flex; flex-direction: column; gap: 8px; } .hooks .tab { --w: 64px; --h: 64px; padding: 2px; } .hooks .tab svg { width: 44px; height: 44px; } .hookdot { width: 14px; height: 14px; border-radius: 50%; background: var(--gold); border: 2px solid var(--ink); display: block; } .hooks.placing .tab, .shelftray.placing .tab.on { outline: 3px dotted var(--gold-hi); outline-offset: 3px; }
-.shelftray { position: absolute; z-index: 9; left: 12px; right: 12px; bottom: calc(118px + var(--si-b)); display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.shelftray { position: absolute; z-index: 9; left: 12px; right: 12px; bottom: calc(112px + var(--si-b)); display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .visitbar { position: absolute; z-index: 16; left: 24px; right: 24px; bottom: calc(20px + var(--si-b)); display: flex; justify-content: space-between; }
 .parcelcard { width: min(560px, calc(100% - 24px)); padding: 34px 30px 26px; display: flex; flex-direction: column; align-items: center; gap: 10px; } .parcelcard h2 { margin: 0; font: 400 30px var(--display); color: var(--gold-hi); text-shadow: var(--txt-ink); } .parcelcard .who { margin: 0; font: 700 18px Andika; color: var(--sky-hi); } .parcelcard .trow { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; } .parcelcard .btnrow { display: flex; gap: 12px; } .parcelcard .tab.row { --w: 170px; --h: 64px; }
 .patstrip.mini, .pat.mini { transform-origin: left top; }
@@ -531,3 +531,8 @@
   .chest.two .tile { --tw: 66px; --th: 66px; padding-top: 3px; } .chest.two .tile .tico { width: 34px; height: 29px; } .chest.two { padding: 4px 6px; gap: 2px; }
   .line .railin .tile { --th: 80px; --tw: 68px; }
 }
+/* the running line: the belt behind Audrey and Tott, who stand in front of it */
+.run .runbelt { bottom: calc(250px + var(--si-b)); height: 56px; z-index: 2; }
+.run .figs { z-index: 5; bottom: calc(190px + var(--si-b)); }
+.run .rtoy { bottom: 40px; width: 96px; height: 96px; }
+@media (max-aspect-ratio: 1/1) { .run .runbelt { bottom: calc(320px + var(--si-b)); } .run .figs { bottom: calc(296px + var(--si-b)); } .runfigs .fig { width: 200px !important; height: 200px !important; } }

@@ -18,6 +18,7 @@ export function installHook(app) {
         hasSave: !!st.started, canContinue: !!st.started, started: !!st.started, ended: !!st.ended,
         voiceOn: S.set.voice, soundOn: S.set.sound, reduced: reducedMotion(),
         ...sc,
+        busy: !!(app.busy || sc.busy),
       };
     },
     solution(i = 0) { const p = byId(app.scene?.state?.().puzzleId || app.params?.puzzle); return p ? (p.kind === 'gear' ? p.solutions[i] : p.kind === 'both' && app.screen === 'gear' ? p.gearSolution : p.solutions[i]) : null; },

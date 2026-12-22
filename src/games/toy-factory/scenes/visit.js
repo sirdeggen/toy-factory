@@ -33,8 +33,8 @@ export async function mountSleigh(app, params = {}) {
   const hooks = h(doc, 'div', 'hooks'); [0, 1, 2, 3].forEach((i) => { const ex = S.sleigh.extras.find((e) => e.hook === i); const b = tablet(doc, { label: '', kind: 'sm', name: `hook:${i}`, aria: `Hook ${i + 1}${ex ? ', a toy hangs here' : ''}`, onPress: () => { if (placing) { S.sleigh.extras = S.sleigh.extras.filter((e) => e.hook !== i).concat([{ hook: i, toy: { ...placing } }]).slice(0, 4); app.save(); placing = null; app.sfx.cue('drop'); render(); } else if (ex) { S.sleigh.extras = S.sleigh.extras.filter((e) => e.hook !== i); app.save(); render(); } } }); b.insertAdjacentHTML('beforeend', ex ? toySvg(ex.toy, 44) : '<i class="hookdot"></i>'); hooks.append(b); });
   const tray = h(doc, 'div', 'shelftray');
   S.free.shelf.forEach((t, i) => { const b = tablet(doc, { label: '', kind: 'sm toytab', name: `shelf:${i}`, aria: 'A toy of mine', onPress: () => { placing = { ...t }; render(); } }); b.insertAdjacentHTML('beforeend', toySvg(t, 52)); tray.append(b); });
-  const back = tablet(doc, { label: 'Back', icon: 'back', kind: 'big', name: 'back', onPress: () => app.go(params.from === 'hub' ? 'hub' : 'rest', { night: params.night || app.night(), ending: params.ending, noPause: true }) });
-  const wall = tablet(doc, { label: 'Wall', icon: 'wall', kind: 'big', name: 'hub:wall', onPress: () => app.go('wall', { from: 'sleigh', night: params.night, ending: params.ending }) });
+  const back = tablet(doc, { label: 'Back', icon: 'back', kind: 'big', name: 'back', onPress: () => { const r = params.ret || { scene: 'rest', params: { night: params.night || app.night(), ending: params.ending, noPause: true } }; app.go(r.scene, r.params); } });
+  const wall = tablet(doc, { label: 'Wall', icon: 'wall', kind: 'big', name: 'hub:wall', onPress: () => app.go('wall', { ret: params.ret, night: params.night, ending: params.ending }) });
   const bar = h(doc, 'div', 'visitbar'); bar.append(back, wall);
   kit.el.append(strip, host, list, hooks, tray, bar);
   function render() { draw(); tray.classList.toggle('placing', !!placing); hooks.classList.toggle('placing', !!placing); }
@@ -45,11 +45,11 @@ export async function mountSleigh(app, params = {}) {
     const done = story.done[p.id]; const pat = h(doc, 'div', 'patstrip');
     pat.innerHTML = p.kind === 'gear' ? gearStripSvg(p.id, done?.gears) : stripSvg(done?.rail || p.solutions[0]);
     f.append(pat);
-    const watch = tablet(doc, { label: 'Watch', icon: 'watch', kind: 'row', name: 'watch', onPress: () => app.go(p.kind === 'gear' ? 'gear' : 'line', { puzzle: p.id, watch: true, from: 'sleigh' }) });
+    const watch = tablet(doc, { label: 'Watch', icon: 'watch', kind: 'row', name: 'watch', onPress: () => app.go(p.kind === 'gear' ? 'gear' : 'line', { puzzle: p.id, watch: true, ret: { scene: 'sleigh', params } }) });
     const close = tablet(doc, { label: 'Close', icon: 'close', kind: 'row', name: 'close', onPress: () => { card.remove(); card = null; } });
     const bt = h(doc, 'div', 'btnrow'); bt.append(watch, close); f.append(bt); card.append(f); kit.el.append(card);
   }
-  app.say('sleigh.say'); app.setAt({ scene: 'rest', night: app.night() });
+  app.say('sleigh.say');
   return { el: kit.el, state: () => ({ screen: 'sleigh', line: app.line?.id || null, busy: false }), parcel: (i) => centre(list.children[i]), destroy() { kit.destroy(); } };
 }
 
@@ -65,13 +65,13 @@ export async function mountWall(app, params = {}) {
     const d = story.done[p.id]; const b = h(doc, 'button', 'pstrip', '', { type: 'button', 'aria-label': `Pattern: ${p.title}`, 'data-pattern': p.id });
     const art = h(doc, 'div', 'pat'); art.innerHTML = p.kind === 'gear' ? gearStripSvg(p.id, d.gears) : stripSvg(d.rail || p.solutions[0]);
     b.append(art, h(doc, 'span', 'ptag', p.title));
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); app.sfx.cue('tock'); app.go(p.kind === 'gear' ? 'gear' : 'line', { puzzle: p.id, watch: true, from: 'wall' }); });
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); app.sfx.cue('tock'); app.go(p.kind === 'gear' ? 'gear' : 'line', { puzzle: p.id, watch: true, ret: { scene: 'wall', params } }); });
     grid.append(b);
   });
-  S.free.patterns.forEach((pt, i) => { const b = h(doc, 'button', 'pstrip mine', '', { type: 'button', 'aria-label': `My pattern ${i + 1}` }); const art = h(doc, 'div', 'pat'); art.innerHTML = stripSvg(pt.rail); b.append(art, h(doc, 'span', 'ptag', 'Mine')); b.addEventListener('pointerdown', (e) => { e.preventDefault(); app.go('freeline', { pattern: pt, from: 'wall' }); }); grid.append(b); });
+  S.free.patterns.forEach((pt, i) => { const b = h(doc, 'button', 'pstrip mine', '', { type: 'button', 'aria-label': `My pattern ${i + 1}` }); const art = h(doc, 'div', 'pat'); art.innerHTML = stripSvg(pt.rail); b.append(art, h(doc, 'span', 'ptag', 'Mine')); b.addEventListener('pointerdown', (e) => { e.preventDefault(); app.go('freeline', { pattern: pt, ret: { scene: 'wall', params } }); }); grid.append(b); });
   frame.append(seals, grid);
-  const back = tablet(doc, { label: 'Back', icon: 'back', kind: 'big', name: 'back', onPress: () => app.go(params.from === 'sleigh' ? 'sleigh' : 'hub', { night: params.night, ending: params.ending }) });
-  const toSleigh = tablet(doc, { label: 'Sleigh', icon: 'sleigh', kind: 'big', name: 'hub:sleigh', onPress: () => app.go('sleigh', { from: 'wall', night: params.night, ending: params.ending }) });
+  const back = tablet(doc, { label: 'Back', icon: 'back', kind: 'big', name: 'back', onPress: () => { const r = params.ret || { scene: 'hub', params: {} }; app.go(r.scene, r.params); } });
+  const toSleigh = tablet(doc, { label: 'Sleigh', icon: 'sleigh', kind: 'big', name: 'hub:sleigh', onPress: () => app.go('sleigh', { ret: params.ret, night: params.night, ending: params.ending }) });
   const bar = h(doc, 'div', 'visitbar'); bar.append(back, toSleigh);
   kit.el.append(strip, frame, bar); app.say('wall.say');
   return { el: kit.el, state: () => ({ screen: 'wall', line: app.line?.id || null, busy: false }), destroy() { kit.destroy(); } };

@@ -7,7 +7,7 @@ import { createAmbient } from './sound/ambient.js';
 import { h, wait } from './ui/dom.js';
 import { goldFlower, defs } from './art/svg.js';
 import { reducedMotion } from './art/bake.js';
-import { earnWord, shouldPause, lastNightDone } from './story.js';
+import { earnWord, shouldPause, resumeTarget } from './story.js';
 import { byId } from './puzzles.js';
 
 export function createApp(root, { audio = null, onHome = () => {}, scenes, storage } = {}) {
@@ -99,22 +99,12 @@ export function createApp(root, { audio = null, onHome = () => {}, scenes, stora
   app.goDest = (d) => {
     switch (d.scene) {
       case 'line': case 'gear': return app.go(d.scene, { puzzle: d.puzzle });
-      case 'talk': return app.go('talk', { key: d.key });
+      case 'talk': return app.go('talk', { key: d.key, beat: d.beat });
       default: return app.go(d.scene, d);
     }
   };
   /** Continue from the saved position. */
-  app.resume = () => {
-    const st = app.S.story; const at = st.at;
-    if (!at) return app.go('talk', { key: 'prologue' });
-    if (at.scene === 'line' || at.scene === 'gear') return app.go(at.scene, { puzzle: at.puzzle });
-    if (at.scene === 'talk') return app.go('talk', { key: at.key || 'open1', beat: at.beat });
-    if (at.scene === 'ending' || st.ended) return app.go('hub');
-    const done = Math.max(1, lastNightDone(st) || at.night || 1);
-    if (at.scene === 'choice') return app.go('choice', { night: done, kind: at.key || 'spare' });
-    if (at.scene === 'rest' && !lastNightDone(st)) return app.go('hub');
-    return app.go(at.scene, { night: done });
-  };
+  app.resume = () => app.goDest(resumeTarget(app.S.story));
 
   app.doors = doors;
   app.destroy = () => { app.scene?.destroy?.(); app.ambient.stop(); app.speech.destroy(); host.remove(); };

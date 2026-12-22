@@ -101,6 +101,15 @@ const chippedFlower = (x, y, s, body) => `${goldFlower(x, y, s)}<path d="M${x + 
  * A toy: { k: H|R|D, c: .|r|b|k, d: 0..8, f: 0|1 }. Options: ghost (the chalk picture of the Order), ring (a match),
  * want (a toy to compare with: faint chalk marks show only what is missing), chipped (the chipped flower).
  */
+const MOTIF_AT = { H: [56, 54], R: [66, 63], D: [60, 79] };
+/** The cosmetic motif the child chose at the Toy Bench (0 rose, 1 tulip, 2 leaf), drawn small on the saddle, wing or apron. */
+function motifSvg(kind, m) {
+  const [x, y] = MOTIF_AT[kind];
+  if (m === 1) return `<g transform="translate(${x} ${y})"><path d="M-4 -4 C-4 3 4 3 4 -4 L2 -1 L0 -5 L-2 -1Z" fill="${C.redHi}" stroke="${C.ink}" stroke-width=".9" stroke-linejoin="round"/><path d="M0 2 V6" stroke="${C.skyLo}" stroke-width="1.4"/></g>`;
+  if (m === 2) return `<g transform="translate(${x} ${y})"><path d="M-5 3 Q0 -7 5 -3 Q2 5 -5 3Z" fill="${C.skyLo}" stroke="${C.ink}" stroke-width=".9" stroke-linejoin="round"/><path d="M-4 2 L3 -2" stroke="${C.skyHi}" stroke-width=".8"/></g>`;
+  return rosette(x, y, 4.6, C.cream, C.sky, C.redHi);
+}
+
 export function toySvg(t, size = 120, { ghost = false, ring = false, want = null, chipped = false } = {}) {
   const fill = t.c === '.' ? 'url(#g-.)' : `url(#g-${t.c})`;
   const parts = SILHOUETTE[t.k];
@@ -117,12 +126,13 @@ export function toySvg(t, size = 120, { ghost = false, ring = false, want = null
   const flowerAt = FLOWER_AT[t.k];
   const flower = t.f ? (chipped ? chippedFlower(...flowerAt, (FILL[t.c] || FILL['.'])[1]) : goldFlower(...flowerAt)) : '';
   const dots = SLOTS[t.k].slice(0, t.d).map(([x, y]) => dotAt(x, y, DOT_R[t.k])).join('');
+  const motif = Number.isInteger(t.m) ? motifSvg(t.k, t.m) : '';
   const emblem = t.c !== '.' ? EMBLEM[t.c](...({ H: [78, 66, 5], R: [42, 70, 5], D: [60, 76, 3.4] }[t.k])) : '';
   if (t.k === 'H') {
     body = out(HORSE) + paint(HORSE, fill);
     body += gloss('M26 56 C30 48 70 48 86 52 C70 54 40 54 26 62Z');
     body += `<rect x="43" y="50" width="26" height="38" fill="${C.cream}" opacity=".95"/><rect x="43" y="50" width="26" height="38" fill="none" stroke="${C.gold}" stroke-width="2.4"/><rect x="47" y="54" width="18" height="30" fill="none" stroke="${C.sky}" stroke-width="1.4" stroke-dasharray="3 2"/>`;
-    body += dots + flower;
+    body += motif + dots + flower;
     body += `<path d="M78 40 q10 -2 18 -10" stroke="${C.gold}" stroke-width="2.4" fill="none"/><circle cx="106" cy="24" r="2.8" fill="${C.ink}"/><circle cx="105" cy="23" r=".9" fill="#fff"/>`;
     body += emblem;
     body += `<path d="M82 14 C72 8 66 16 70 22 C62 22 60 32 68 34 C60 38 62 48 70 48 C64 54 68 62 76 60 L84 54 L86 20Z" fill="${C.cream}" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/><path d="M72 20 q4 -3 8 -1 M68 32 q4 -3 9 0 M69 46 q4 -3 8 0" stroke="${C.sky}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
@@ -132,7 +142,7 @@ export function toySvg(t, size = 120, { ghost = false, ring = false, want = null
     body += `<path d="M10 32 C24 38 34 50 42 62" stroke="${C.cream}" stroke-width="2" fill="none"/><path d="M4 56 C18 58 28 66 36 72" stroke="${C.cream}" stroke-width="2" fill="none"/>`;
     body += `<path d="M96 32 L116 40 L97 48Z" fill="url(#g-gold)"/><circle cx="82" cy="16" r="5" fill="${C.redHi}"/><circle cx="91" cy="14" r="5" fill="${C.redHi}"/><circle cx="76" cy="21" r="4" fill="${C.redHi}"/>`;
     body += `<path d="M52 78 C52 62 76 60 84 70 C80 90 56 92 52 78Z" fill="${C.cream}" opacity=".95" stroke="${C.gold}" stroke-width="2"/>`;
-    body += dots + flower + gloss('M34 60 C40 50 70 46 86 56 C66 56 46 60 34 70Z');
+    body += motif + dots + flower + gloss('M34 60 C40 50 70 46 86 56 C66 56 46 60 34 70Z');
     body += `<circle cx="90" cy="34" r="2.8" fill="${C.ink}"/><circle cx="89" cy="33" r=".9" fill="#fff"/>` + emblem;
   } else {
     body = out(DOLL, 8) + paint(DOLL, fill);
@@ -141,7 +151,7 @@ export function toySvg(t, size = 120, { ghost = false, ring = false, want = null
     body += `<path d="M36 48 C36 28 84 28 84 48 C84 66 36 66 36 48Z" fill="${C.skin}" stroke="${C.ink}" stroke-width="2.2"/>`;
     body += `<circle cx="50" cy="48" r="2.7" fill="${C.ink}"/><circle cx="70" cy="48" r="2.7" fill="${C.ink}"/><circle cx="49" cy="47" r=".9" fill="#fff"/><circle cx="69" cy="47" r=".9" fill="#fff"/><circle cx="44" cy="55" r="4.4" fill="${C.redHi}" opacity=".6"/><circle cx="76" cy="55" r="4.4" fill="${C.redHi}" opacity=".6"/><path d="M54 59 q6 4.6 12 0" stroke="${C.red}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
     body += `<path d="M30 80 C42 70 78 70 90 80 C96 100 82 110 60 110 C38 110 24 100 30 80Z" fill="${C.cream}" stroke="${C.gold}" stroke-width="2.4"/>`;
-    body += dots + flower;
+    body += motif + dots + flower;
     body += `<path d="M28 40 C28 16 48 8 60 8 C44 20 36 40 36 74 C26 64 24 52 28 40Z" fill="#fff" opacity=".24"/>` + emblem;
   }
   let marks = '';
