@@ -107,7 +107,7 @@ export async function mountLine(app, params = {}) {
   const bAnother = tablet(doc, { label: 'Another crate', icon: 'crate', kind: 'big', name: 'another', onPress: () => anotherCrate() });
   const bTeach = tablet(doc, { label: 'Teach Tott', icon: 'teach', kind: 'big primary', name: 'teach', onPress: () => teach() });
   const bGear = tablet(doc, { label: 'Gearbox', icon: 'gearbox', kind: 'big', name: 'gearbox', onPress: () => openGearbox() });
-  const bPlay = tablet(doc, { label: 'Play', icon: 'play', kind: 'primary', name: 'play', onPress: () => (running ? stopRun() : doPlay()) });
+  const bPlay = tablet(doc, { label: 'Play', icon: 'play', kind: 'primary', name: 'play', onPress: () => (paused ? resume?.() : running ? stopRun() : doPlay()) });
   const bStop = bPlay;
   const bNext = tablet(doc, { label: params.watch ? 'Back' : 'Next', icon: params.watch ? 'back' : 'next', kind: 'primary', name: 'next', onPress: () => goNext() });
   const bWall = tablet(doc, { label: 'Hang on the wall', icon: 'wall', kind: 'primary', name: 'hang', onPress: () => hangOnWall() });

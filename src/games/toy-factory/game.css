@@ -511,3 +511,8 @@
   .shelfstrip { bottom: calc(12px + var(--si-b)); }
 }
 @media (max-width: 600px) { .lathe.frame { top: 84px; height: 210px; } .benchctl.frame { top: 302px; bottom: calc(80px + var(--si-b)); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  .doors .leaf { transition-duration: 180ms !important; } .carriage { transition-duration: 120ms !important; }
+  .swing { animation: none !important; } .tab.pulse { animation: none !important; }
+}
