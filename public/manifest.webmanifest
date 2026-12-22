@@ -1,14 +1,14 @@
 {
   "id": "/",
   "name": "Toy Factory",
-  "short_name": "Toys",
-  "description": "Toy Factory — standalone iPad web game.",
+  "short_name": "Toy Factory",
+  "description": "Toy Factory: a lacquer-and-aurora workshop game about careful work, gears and first programming. For one bright child.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F5EFE4",
-  "theme_color": "#E6D5B8",
+  "background_color": "#0A1428",
+  "theme_color": "#0A1428",
   "lang": "en",
   "icons": [
     {
