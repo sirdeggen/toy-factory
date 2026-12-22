@@ -165,7 +165,8 @@ export async function mountLine(app, params = {}) {
     const free = railin.firstElementChild; if (!free) { railbox.style.removeProperty('--rh'); return; }
     const nat = free.scrollWidth, natH = free.scrollHeight;
     let k = Math.min(1, box / Math.max(1, nat));
-    const maxH = Math.max(110, Math.min(200, (app.stage.clientHeight || 700) * 0.28));
+    const room = (el.clientHeight || 700) - 88 - 232 - (ln.el.offsetHeight || 46) - (lower.offsetHeight || 170) - 40 - 48 - 16;
+    const maxH = Math.max(100, Math.min(220, room));
     k = Math.min(k, maxH / Math.max(1, natH));
     k = clamp(k, rail.size() > 10 || rail.tree.some((n) => n.body || n.yes) ? 0.62 : 0.84, 1);
     railin.style.transformOrigin = 'left top'; railin.style.transform = k < 1 ? `scale(${k})` : '';
@@ -657,7 +658,7 @@ export async function mountLine(app, params = {}) {
   // initial state
   rowv.setCount(liveRow.length);
   rowv.setOrder(crateWant());
-  chestEl.classList.toggle('no-b', shelfB.hidden);
+  chestEl.classList.toggle('no-b', shelfB.hidden); chestEl.classList.toggle('two', !shelfB.hidden);
   drawRail(); resetRow(); updateButtons();
   setPlayState();
   if (P && story.done[P.id] && !cur) { /* replaying a solved puzzle: show her saved rail */ rail.load(story.done[P.id].rail || P.solutions[0]); drawRail(); solved = false; }

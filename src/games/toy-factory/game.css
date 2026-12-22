@@ -421,3 +421,13 @@
 .chiphero { position: absolute; z-index: 6; left: 0; right: 0; top: 110px; bottom: 260px; display: grid; place-items: center; filter: drop-shadow(0 8px 0 rgba(0,0,0,.3)); } .chiphero svg { max-height: 100%; width: auto; } .chiphero.wipe { animation: wiggle 340ms; } @keyframes wiggle { 30% { transform: translateX(-10px); } 70% { transform: translateX(10px); } }
 .chipchest { position: absolute; z-index: 9; left: 50%; bottom: calc(110px + var(--si-b)); transform: translateX(-50%); display: flex; flex-direction: row; gap: 14px; padding: 12px 20px; }
 .chipscene .loadstrip { top: calc(92px + var(--si-t)); }
+
+/* squeeze: two shelves of 70 px tiles in the chest, a calmer wall grid */
+.chest.two .tile { --tw: 68px; --th: 70px; padding-top: 6px; } .chest.two .tile .tico { width: 48px; height: 42px; } .chest.two .tile .word { font-size: 11px; margin-top: 1px; }
+.chest.two .tile.stoppeg { --tw: 56px; --th: 70px; }
+.chest.two { gap: 4px; padding: 8px 12px; }
+.strips { grid-template-columns: repeat(7, 1fr) !important; grid-auto-rows: 96px !important; }
+.pstrip .ptag { font-size: 12px; padding: 2px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wallframe { top: 100px !important; padding-top: 24px !important; }
+@media (max-aspect-ratio: 1/1) { .strips { grid-template-columns: repeat(5, 1fr) !important; } .wallframe { top: 96px !important; } }
+.controls .crow1 .tab, .controls .crow2 > .tab[data-btn=hand] { --w: 64px; --h: 64px; }
