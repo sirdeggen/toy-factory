@@ -51,13 +51,12 @@ export async function mountGear(app, params = {}) {
   const btns = h(doc, 'div', 'gbtns');
   const bUndo = tablet(doc, { label: 'Undo', icon: 'undo', name: 'undo', repeat: true, onPress: () => doUndo() });
   const bClear = tablet(doc, { label: 'Clear', icon: 'clear', name: 'clear', onPress: () => { if (!Object.keys(placed).length) return; snap(); placed = {}; app.sfx.cue('tock'); changed(); } });
-  const bNext = tablet(doc, { label: back ? 'Back' : 'Next', icon: back ? 'back' : 'next', kind: 'primary', name: back ? 'back' : 'next', onPress: () => goNext() });
+  const bNext = tablet(doc, { label: back ? 'Back' : 'Next', icon: back ? 'back' : 'next', kind: 'primary', name: back ? 'backline' : 'next', onPress: () => goNext(back) });
   const bFlip = tablet(doc, { label: 'Flip crank', icon: 'flip', kind: 'big', name: 'flip', onPress: () => { board.driver = { ...board.driver, dir: -board.driver.dir }; changed(); } });
   const bLink = tablet(doc, { label: 'Chain', icon: 'link', kind: 'sm', name: 'chain', onPress: () => { chainFrom = chainFrom === 'on' ? null : 'on'; bLink.classList.toggle('on', chainFrom === 'on'); } });
   const bBackGarden = tablet(doc, { label: 'Hub', icon: 'free', kind: 'sm', name: 'hub', onPress: () => app.go('hub') });
-  btns.append(bUndo, bClear); if (garden) btns.append(bFlip, bLink); bNext.hidden = true; btns.append(bNext);
+  btns.append(bUndo, bClear); if (garden) btns.append(bFlip, bLink); bNext.hidden = !back; btns.append(bNext);
   void bBackGarden;
-  if (back) { const bb = tablet(doc, { label: 'Back', icon: 'back', kind: 'big', name: 'backline', onPress: () => goNext(true) }); btns.append(bb); }
   side.append(goalCard, trayEl, btns);
   const hintInfo = h(doc, 'div', 'ghint'); plate.append(hintInfo);
   const fly = h(doc, 'div', 'gfly'); fly.hidden = true;

@@ -20,9 +20,7 @@ export async function mountRun(app, params) {
   toys.forEach((t, i) => { const d = make(t); d.style.animationDelay = `${i * 1.6}s`; lane.append(d); });
   if (night === 2) { const d = make('Hr3f', 'shiny'); d.style.animationDelay = '5.2s'; lane.append(d); }
   kit.el.append(belt);
-  kit.next.hidden = true;
   app.sayLater(night === 2 ? ['c2.run', 'spare.1', 'spare.2'] : ['c5.run']);
-  setTimeout(() => { kit.next.hidden = false; }, reducedMotion() ? 800 : 6500);
   async function go() { if (app.busy) return; app.sfx.cue('tock'); await app.goDest(afterRun(S.story, night)); }
   app.setAt({ scene: 'run', night });
   return { el: kit.el, state: () => ({ night, line: app.line?.id || null, busy: false }), destroy() { kit.destroy(); } };

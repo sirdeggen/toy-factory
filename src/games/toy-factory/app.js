@@ -84,8 +84,8 @@ export function createApp(root, { audio = null, onHome = () => {}, scenes, stora
       app.scene?.destroy?.(); app.scene = null; app.sink = null; stage.replaceChildren();
       const mod = scenes[name];
       if (!mod) throw new Error(`no scene ${name}`);
-      app.screen = name; app.params = params;
-      app.scene = await mod(app, params);
+      app.params = params;
+      app.scene = await mod(app, params); app.screen = name;
       stage.append(app.scene.el);
       app.scene.start?.();
       if (door && doors.classList.contains('shut')) { await wait(80); await doorsOpen(); }

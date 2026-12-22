@@ -97,7 +97,7 @@
 .strip.empty { visibility: hidden; }
 .strip .sname { flex: none; font: 400 18px/1 var(--display); color: var(--gold-hi); text-shadow: var(--txt-ink); padding-right: 12px; border-right: 2px solid var(--gold-lo); }
 .strip .stext { flex: 1; min-width: 0; text-align: left; font: 700 22px/1.12 Andika, sans-serif; color: var(--cream); cursor: pointer; }
-.seal-toast { position: absolute; z-index: 90; left: 50%; top: calc(86px + var(--si-t)); transform: translateX(-50%); animation: sealdrop 3.2s ease both; pointer-events: none; }
+.seal-toast { position: absolute; z-index: 90; left: 50%; top: calc(152px + var(--si-t)); transform: translateX(-50%); animation: sealdrop 3.2s ease both; pointer-events: none; }
 .seal-toast span { display: block; padding: 14px 28px; border-radius: 40px; background: radial-gradient(circle at 35% 30%, var(--gold-hi), var(--gold) 55%, var(--gold-lo)); border: 3px solid var(--ink); box-shadow: inset 0 0 0 3px var(--gold-lo), 0 6px 0 rgba(0,0,0,.5); color: var(--ink); font: 400 24px/1 var(--display); }
 @keyframes sealdrop { 0% { transform: translate(-50%, -60px) rotate(-8deg); opacity: 0; } 14% { transform: translate(-50%, 6px) rotate(3deg); opacity: 1; } 22%, 84% { transform: translate(-50%, 0) rotate(0); opacity: 1; } 100% { transform: translate(-50%, -20px); opacity: 0; } }
 
@@ -354,18 +354,18 @@
 .choice .plaque, .load .plaque { }
 .loadstrip { position: absolute; z-index: 16; left: 12px; right: 12px; top: calc(92px + var(--si-t)); display: flex; align-items: center; gap: 12px; padding: 6px 18px; min-height: 52px; color: var(--cream); }
 .loadstrip .sname { font: 400 18px var(--display); color: var(--gold-hi); text-shadow: var(--txt-ink); } .loadstrip .sname:empty { display: none; } .loadstrip .stext { flex: 1; text-align: left; font: 700 22px/1.12 Andika; color: var(--cream); }
-.ptable { position: absolute; z-index: 8; left: 30px; bottom: calc(44px + var(--si-b)); width: min(600px, 58%); display: flex; flex-wrap: wrap; gap: 6px 8px; padding: 14px 16px 12px; background: linear-gradient(180deg, #3a1218, #240a10); border: 3px solid var(--ink); border-radius: 12px; box-shadow: inset 0 0 0 3px var(--red-lo), inset 0 0 0 4.6px var(--gold), 0 6px 0 rgba(0,0,0,.5); min-height: 150px; align-content: flex-start; }
+.ptable { position: absolute; z-index: 8; left: 30px; bottom: calc(44px + var(--si-b)); width: min(560px, 54%); display: flex; flex-wrap: wrap; gap: 6px 8px; padding: 14px 16px 12px; background: linear-gradient(180deg, #3a1218, #240a10); border: 3px solid var(--ink); border-radius: 12px; box-shadow: inset 0 0 0 3px var(--red-lo), inset 0 0 0 4.6px var(--gold), 0 6px 0 rgba(0,0,0,.5); min-height: 170px; align-content: flex-start; }
 .pbox { position: relative; width: 140px; height: 134px; touch-action: none; border-radius: 12px; transition: transform 160ms; }
 .pbox svg { overflow: visible; margin-top: 4px; } .pbox.held { transform: translateY(-6px) scale(1.06); filter: drop-shadow(0 0 8px var(--gold-hi)); } .pbox.dragging { z-index: 30; transition: none; } .pbox.tying { animation: tiewobble 700ms ease-in-out; }
 @keyframes tiewobble { 20% { transform: rotate(-4deg) scale(1.05); } 60% { transform: rotate(3deg) scale(1.08); } 100% { transform: none; } }
-.spool { position: absolute; z-index: 9; left: 36px; bottom: calc(220px + var(--si-b)); display: flex; gap: 8px; }
+.spool { position: absolute; z-index: 9; right: calc(24px + var(--si-r)); bottom: calc(150px + var(--si-b)); display: flex; gap: 8px; }
 .spoolbead { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--ink); display: block; box-shadow: inset 0 3px 0 rgba(255,255,255,.4); }
-.sleighhost { position: absolute; z-index: 7; right: calc(12px + var(--si-r)); top: 160px; width: min(440px, 46%); }
+.sleighhost { position: absolute; z-index: 7; right: calc(12px + var(--si-r)); top: 170px; width: min(430px, 42%); }
 .sleighhost.big { left: 3%; right: auto; top: 190px; width: min(560px, 60%); }
 .sleighhost svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 8px 0 rgba(0,0,0,.3)); }
 .sleighhost.thump { animation: thump 300ms ease-out; } @keyframes thump { 30% { transform: translateY(4px); } }
 .sleighbtn { position: absolute; inset: 0; border-radius: 20px; }
-.loadfigs { left: 22px; right: auto; justify-content: flex-start; bottom: calc(180px + var(--si-b)) !important; width: 360px; }
+.loadfigs { left: 22px; right: auto; top: auto !important; justify-content: flex-start; bottom: calc(330px + var(--si-b)) !important; width: 360px; padding: 0 !important; height: 160px; }
 .loadfigs .fig { margin: 0 !important; width: 150px !important; height: 150px !important; }
 .loadnext { position: absolute; right: calc(16px + var(--si-r)); bottom: calc(20px + var(--si-b)); z-index: 18; }
 .restfigs { left: auto !important; right: 20px; width: 520px; justify-content: flex-end !important; bottom: calc(110px + var(--si-b)) !important; gap: 8px !important; }
@@ -375,8 +375,9 @@
 .pauseplaque { position: absolute; z-index: 20; left: 50%; bottom: 128px; width: min(560px, calc(100% - 24px)); transform: translateX(-50%); padding: 28px 30px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; } .pauseplaque p { margin: 0; font: 700 24px/1.2 Andika; text-align: center; } .pauseplaque .btnrow { display: flex; gap: 14px; } .pauseplaque .tab.row { --w: 200px; --h: 64px; }
 @media (max-aspect-ratio: 1/1) {
   .sleighhost { left: 12px; right: 12px; top: 160px; width: auto; } .sleighhost.big { top: 170px; width: auto; left: 2%; right: 2%; }
-  .ptable { left: 12px; right: 12px; width: auto; bottom: calc(110px + var(--si-b)); }
-  .loadfigs { display: none; } .restfigs { right: 4px; bottom: calc(110px + var(--si-b)) !important; width: 100%; }
+  .ptable { left: 12px; right: 12px; width: auto; bottom: calc(120px + var(--si-b)); min-height: 160px; }
+  .spool { right: auto; left: 24px; bottom: calc(20px + var(--si-b)); } .loadfigs { bottom: calc(300px + var(--si-b)) !important; left: 12px; }
+  .restfigs { right: 4px; bottom: calc(110px + var(--si-b)) !important; width: 100%; }
   .resttabs { bottom: calc(14px + var(--si-b)); } .tab.rest { --w: 220px; }
   .choicepic { bottom: 420px; } .choicetabs { bottom: calc(300px + var(--si-b)); } .tab.wide-big { --w: 340px; }
 }
