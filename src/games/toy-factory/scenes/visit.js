@@ -11,7 +11,7 @@ import { parseToy } from '../art/toytext.js';
 import { WORDS, LINES } from '../lines.js';
 import { CHILD } from '../story.js';
 import { CAST } from '../../../cast.js';
-import { gearSvg } from '../art/svg.js';
+import { stripSvg, gearStripSvg } from '../art/strips.js';
 
 const num2 = (n) => String(n).padStart(2, '0');
 
@@ -44,7 +44,7 @@ export async function mountSleigh(app, params = {}) {
     card = h(doc, 'div', 'overlay'); const f = h(doc, 'div', 'parcelcard frame');
     f.innerHTML = `<h2>${p.title}</h2><p class="who">For ${child?.name || 'a child'} of Isby</p><div class="trow">${want.map((t) => toySvg(parseToy(t), 74)).join('')}</div>`;
     const done = story.done[p.id]; const pat = h(doc, 'div', 'patstrip');
-    if (done?.rail) { renderTree(doc, pat, parse(done.rail)); pat.classList.add('mini'); }
+    pat.innerHTML = p.kind === 'gear' ? gearStripSvg(p.id, done?.gears) : stripSvg(done?.rail || p.solutions[0]);
     f.append(pat);
     const watch = tablet(doc, { label: 'Watch', icon: 'watch', kind: 'row', name: 'watch', onPress: () => app.go(p.kind === 'gear' ? 'gear' : 'line', { puzzle: p.id, watch: true, from: 'sleigh' }) });
     const close = tablet(doc, { label: 'Close', icon: 'close', kind: 'row', name: 'close', onPress: () => { card.remove(); card = null; } });
@@ -64,14 +64,12 @@ export async function mountWall(app, params = {}) {
   WORDS.filter((w) => story.words.includes(w)).forEach((w) => { const b = h(doc, 'button', 'seal', `<span>${w}</span>`, { type: 'button', 'aria-label': `Word: ${w}`, 'data-seal': w }); b.addEventListener('pointerdown', (e) => { e.preventDefault(); app.sayText({ id: `w.${w}`, ...LINES[`w.${w}`] }); }); seals.append(b); });
   PUZZLES.filter((p) => story.done[p.id]).forEach((p) => {
     const d = story.done[p.id]; const b = h(doc, 'button', 'pstrip', '', { type: 'button', 'aria-label': `Pattern: ${p.title}`, 'data-pattern': p.id });
-    const art = h(doc, 'div', 'pat');
-    if (p.kind === 'gear' || !d.rail) art.innerHTML = `<svg viewBox="0 0 120 70">${gearSvg(24, 22, { face: 'g-redl', label: false }).replace(/^/, '<g transform="translate(30 36)">') + '</g>'}<g transform="translate(78 28)">${gearSvg(16, 15, { face: 'g-b', label: false })}</g></svg>`;
-    else { renderTree(doc, art, parse(d.rail)); art.classList.add('mini'); }
+    const art = h(doc, 'div', 'pat'); art.innerHTML = p.kind === 'gear' ? gearStripSvg(p.id, d.gears) : stripSvg(d.rail || p.solutions[0]);
     b.append(art, h(doc, 'span', 'ptag', p.title));
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); app.sfx.cue('tock'); app.go(p.kind === 'gear' ? 'gear' : 'line', { puzzle: p.id, watch: true, from: 'wall' }); });
     grid.append(b);
   });
-  S.free.patterns.forEach((pt, i) => { const b = h(doc, 'button', 'pstrip mine', '', { type: 'button', 'aria-label': `My pattern ${i + 1}` }); const art = h(doc, 'div', 'pat mini'); try { renderTree(doc, art, parse(pt.rail)); } catch { /* skip */ } b.append(art, h(doc, 'span', 'ptag', 'Mine')); b.addEventListener('pointerdown', (e) => { e.preventDefault(); app.go('freeline', { pattern: pt, from: 'wall' }); }); grid.append(b); });
+  S.free.patterns.forEach((pt, i) => { const b = h(doc, 'button', 'pstrip mine', '', { type: 'button', 'aria-label': `My pattern ${i + 1}` }); const art = h(doc, 'div', 'pat'); art.innerHTML = stripSvg(pt.rail); b.append(art, h(doc, 'span', 'ptag', 'Mine')); b.addEventListener('pointerdown', (e) => { e.preventDefault(); app.go('freeline', { pattern: pt, from: 'wall' }); }); grid.append(b); });
   frame.append(seals, grid);
   const back = tablet(doc, { label: 'Back', icon: 'back', kind: 'big', name: 'back', onPress: () => app.go(params.from === 'sleigh' ? 'sleigh' : 'hub', { night: params.night, ending: params.ending }) });
   const toSleigh = tablet(doc, { label: 'Sleigh', icon: 'sleigh', kind: 'big', name: 'hub:sleigh', onPress: () => app.go('sleigh', { from: 'wall', night: params.night, ending: params.ending }) });

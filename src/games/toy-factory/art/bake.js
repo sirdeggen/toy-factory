@@ -21,7 +21,7 @@ export function paintCanvas(doc, canvas, W, H, fn, dpr = dprFor()) {
  * opts: { aurora: bool, snow: number of flakes, top: aurora region height in css px, seed }
  */
 export function createLive(doc, canvas, opts = {}) {
-  const k = 0.25;
+  const k = 0.5;
   let W = 0, H = 0, raf = 0, last = 0, t0 = performance.now(), alive = true;
   const flakes = [];
   let seed = opts.seed || 5; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -35,7 +35,7 @@ export function createLive(doc, canvas, opts = {}) {
     const g = canvas.getContext('2d'); g.clearRect(0, 0, W, H);
     const still = reducedMotion();
     const ph = still ? 1 : ((performance.now() - t0) / 60000) * Math.PI * 2 * 2;
-    if (opts.aurora) { g.save(); g.beginPath(); g.rect(0, 0, W, (opts.top || H) * k); g.clip(); aurora(g, 0, 0, W, (opts.top || H * 4) * k, ph, { alphaK: opts.alphaK ?? 1 }); g.restore(); }
+    if (opts.aurora) { g.save(); g.beginPath(); g.rect(0, 0, W, (opts.top || H) * k); g.clip(); aurora(g, 0, 0, W, (opts.top || H * 2) * k, ph, { alphaK: opts.alphaK ?? 1 }); g.restore(); }
     if (opts.snow && !still) {
       g.fillStyle = 'rgba(221,232,242,.9)';
       for (const f of flakes) { f.y += f.v * dt * 0.04; f.x += Math.sin(f.p + f.y * 0.05) * 0.12; if (f.y > H) { f.y = -2; f.x = rnd() * W; } g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.3); g.fill(); }

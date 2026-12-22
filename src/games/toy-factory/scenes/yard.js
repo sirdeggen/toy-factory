@@ -29,7 +29,7 @@ export async function mountRun(app, params) {
 // --------------------------------------------------------------------------------------------- the choices
 export async function mountChoice(app, params) {
   const { doc, S } = app; const story = S.story; const kind = params.kind; const night = params.night;
-  const kit = talkKit(app, { pic: kind === 'seat' ? 'yard6' : `yard${night}`, night, title: kind === 'seat' ? 'The last seat' : kind === 'chip' ? 'A chipped horse' : 'The spare horse', cls: `choice ${kind}`, noPlaque: false, onNext: () => {} });
+  const kit = talkKit(app, { pic: kind === 'seat' ? 'yard6' : `yard${night}`, night, title: kind === 'seat' ? 'The last seat' : kind === 'chip' ? 'A chipped horse' : 'The spare horse', cls: `choice ${kind === 'seat' ? 'seat' : ''}`, noPlaque: false, onNext: () => {} });
   kit.next.hidden = true; kit.setFigures(kind === 'seat' ? ['ylva'] : ['tott'], 'idle');
   const stage = h(doc, 'div', 'choicepic'); const tablets = h(doc, 'div', 'choicetabs'); kit.el.append(stage, tablets);
   let chosen = false; let picking = false;

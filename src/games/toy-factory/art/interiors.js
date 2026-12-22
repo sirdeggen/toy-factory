@@ -105,7 +105,7 @@ export function paintInterior(g, W, H, layer, night = 1, opts = {}) {
     for (let x = 14, i = 0; x < lw - 30; x += 150, i += 1) {
       panel(g, x, py, 136, ph, { r: 8, bead: ph > 100 });
       const cx = x + 68, cy = py + ph / 2, k = Math.min(1, ph / 150);
-      g.save(); g.globalAlpha = 0.95;
+      g.save(); g.globalAlpha = 0.62;
       cScroll(g, cx - 30 * k, cy + 6 * k, 15 * k, 160, 7 * k, C.sky, C.ink); cScroll(g, cx + 30 * k, cy + 6 * k, 15 * k, 20, 7 * k, C.sky, C.ink);
       leaf(g, cx - 14 * k, cy + 18 * k, 26 * k, Math.PI * 0.85, C.skyLo); leaf(g, cx + 14 * k, cy + 18 * k, 26 * k, Math.PI * 0.15, C.skyLo);
       rosette(g, cx, cy, 24 * k, i % 2 ? C.cream : C.sky, i % 2 ? C.sky : C.cream, i % 3 === 0 ? C.redHi : C.gold);
@@ -132,6 +132,10 @@ export function paintInterior(g, W, H, layer, night = 1, opts = {}) {
     if (opts.lamp) hangingLamp(g, lampX, 0, 52, 1);
     glow(g, lampX, wallBottom * 0.5, lw * 0.4, th.sky === 'dawn' ? '200,224,245' : '246,215,122', 0.2 * th.warm);
     glow(g, lampX, wallBottom + 14, lw * 0.34, '246,215,122', 0.22 * th.warm);
+    // cold light falling from each window across the wall, a warm pool where the work happens, a soft vignette
+    for (const wd of wins) { const x0 = wd.x + wd.w * 0.12, x1 = wd.x + wd.w * 0.88, y0 = wd.y + wd.h; g.fillStyle = th.sky === 'dawn' ? 'rgba(200,224,245,.10)' : 'rgba(127,180,214,.07)'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y0); g.lineTo(x1 + wd.w * 0.5, wallBottom); g.lineTo(x0 - wd.w * 0.3, wallBottom); g.closePath(); g.fill(); }
+    glow(g, lw * 0.5, wallBottom * 0.82, lw * 0.55, '246,200,110', 0.22 * th.warm);
+    const vg = g.createRadialGradient(lw / 2, lh * 0.42, Math.min(lw, lh) * 0.35, lw / 2, lh * 0.42, Math.max(lw, lh) * 0.8); vg.addColorStop(0, 'rgba(5,3,8,0)'); vg.addColorStop(1, 'rgba(5,3,8,.55)'); g.fillStyle = vg; g.fillRect(0, 0, lw, lh);
     grain(g, 0, 0, lw, lh, 0.1);
   }
   g.restore();

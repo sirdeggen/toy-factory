@@ -23,7 +23,7 @@ export async function mountTalk(app, params) {
     const b = beats[idx]; if (!b) return;
     const picKey = b.pic === 'letter' ? `open${night}` : b.pic;
     kit.setPic(picKey, night);
-    letterEl?.remove(); letterEl = null;
+    letterEl?.remove(); letterEl = null; kit.el.classList.toggle('letterbeat', b.pic === 'letter');
     const who = LINES[b.line]?.who;
     kit.setFigures(b.pic === 'letter' ? [b.who[0]] : b.who, 'idle');
     if (b.pic === 'letter') {
@@ -35,6 +35,7 @@ export async function mountTalk(app, params) {
     else if (b.who.includes('tott') && (LINES[b.line].name === 'Tott')) kit.setFigState('tott', 'glad');
     else if (b.who.includes('ylva') && LINES[b.line].name === 'Ylva') kit.setFigState('ylva', 'idle');
     app.say(b.line);
+    app.prepare(beats.slice(idx + 1, idx + 9).map((x) => x.line));
     if (b.word && !spoken.has(b.word)) { spoken.add(b.word); setTimeout(() => app.earn(b.word), 1800); }
     app.setAt({ scene: 'talk', key, beat: idx });
     kit.hud.setTitle(ending ? 'Midwinter Eve' : key === 'prologue' ? 'Kallby' : `Night ${night}`, '');

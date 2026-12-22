@@ -64,6 +64,9 @@ export const unloaded = (story, night) => puzzlesOfNight(night).filter((p) => st
 export const nightComplete = (story, night) => puzzlesOfNight(night).every((p) => story.done[p.id]);
 export const nightsDone = (story) => [1, 2, 3, 4, 5, 6].filter((n) => nightComplete(story, n) && puzzlesOfNight(n).every((p) => story.loaded.includes(p.id)));
 
+/** The last night whose puzzles are all solved (0 when none). */
+export const lastNightDone = (story) => [1, 2, 3, 4, 5, 6].filter((n) => nightComplete(story, n)).pop() || 0;
+
 /** The soft pause: after about three nights in one sitting, once. */
 export function shouldPause(sitting) { return sitting.nights >= 3 && !sitting.paused; }
 

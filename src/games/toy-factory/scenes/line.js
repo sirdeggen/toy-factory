@@ -49,7 +49,7 @@ export async function mountLine(app, params = {}) {
   let bonusOn = false;
   let gears = P?.kind === 'both' ? { ...(cur.gears || {}) } : {};
   const crateList = () => (P ? (bonusOn && P.bonus ? [P.bonus] : P.crates) : [{ row: freeRowText(), want: null }]);
-  let freeRow = free ? (app.freeRow || 'H.0- H.0- H.0- H.0- H.0- H.0-') : '';
+  let freeRow = free ? (app.freeRow || 'Hr0- Rb0- Dk0- Hb0- Rr0- D.0-') : '';
   function freeRowText() { return freeRow; }
   const crate = () => crateList()[clamp(crateIdx, 0, crateList().length - 1)];
   const startRow = () => parseRow(crate().row);
@@ -663,6 +663,7 @@ export async function mountLine(app, params = {}) {
   setPlayState();
   if (P && story.done[P.id] && !cur) { /* replaying a solved puzzle: show her saved rail */ rail.load(story.done[P.id].rail || P.solutions[0]); drawRail(); solved = false; }
   if (P) {
+    app.prepare([`p${num2(P.n)}.done`, 'hint.1', 'hint.2', 'hint.3', 'line.close', 'rail.full']);
     app.setAt({ scene: 'line', puzzle: P.id });
     if (!app.params.silentIntro) later(() => { app.say(`p${num2(P.n)}.intro`); if (P.n === 17 && story.choice.chip === 'sent') app.sayLater([`p17.intro`, 'p17.chip']); }, 250);
   } else app.say('freeline.say');

@@ -7,7 +7,7 @@ import { createAmbient } from './sound/ambient.js';
 import { h, wait } from './ui/dom.js';
 import { goldFlower, defs } from './art/svg.js';
 import { reducedMotion } from './art/bake.js';
-import { earnWord, shouldPause } from './story.js';
+import { earnWord, shouldPause, lastNightDone } from './story.js';
 import { byId } from './puzzles.js';
 
 export function createApp(root, { audio = null, onHome = () => {}, scenes, storage } = {}) {
@@ -55,6 +55,8 @@ export function createApp(root, { audio = null, onHome = () => {}, scenes, stora
   };
   app.readAgain = () => { if (app.line) app.sayText(app.line); };
   app.setSink = (fn) => { app.sink = fn; };
+  /** Quietly get the next lines ready (at most 24). */
+  app.prepare = (ids) => app.speech.prepare(ids.slice(0, 24).map((id) => LINES[id]).filter(Boolean).map((l) => ({ text: l.text, who: l.who })));
   app.hearLine = (id) => { app.sayToken = (app.sayToken || 0) + 1; return app.say(id); };
 
   // ---- word seals
@@ -108,7 +110,10 @@ export function createApp(root, { audio = null, onHome = () => {}, scenes, stora
     if (at.scene === 'line' || at.scene === 'gear') return app.go(at.scene, { puzzle: at.puzzle });
     if (at.scene === 'talk') return app.go('talk', { key: at.key || 'open1', beat: at.beat });
     if (at.scene === 'ending' || st.ended) return app.go('hub');
-    return app.go(at.scene, { night: at.night });
+    const done = Math.max(1, lastNightDone(st) || at.night || 1);
+    if (at.scene === 'choice') return app.go('choice', { night: done, kind: at.key || 'spare' });
+    if (at.scene === 'rest' && !lastNightDone(st)) return app.go('hub');
+    return app.go(at.scene, { night: done });
   };
 
   app.doors = doors;

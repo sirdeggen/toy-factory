@@ -17,7 +17,7 @@ export function createRowView(app, { order = true, editable = false } = {}) {
   const rack = h(doc, 'div', 'rack');
   const carriage = h(doc, 'div', 'carriage', `<div class="tott">${tottSvg(160, 'idle')}</div><div class="brushline"></div><div class="brush"></div>`);
   const ord = h(doc, 'div', `order${order ? '' : ' none'}`);
-  const gcells = h(doc, 'div', 'gcells'); ord.append(gcells);
+  const gcells = h(doc, 'div', 'gcells'); ord.append(h(doc, 'span', 'otab', 'Order'), gcells);
   const toys = h(doc, 'div', 'toys');
   const belt = h(doc, 'div', 'belt');
   el.append(rack, carriage, ord, toys, belt);
@@ -35,6 +35,7 @@ export function createRowView(app, { order = true, editable = false } = {}) {
       const toy = Math.min(cell, 100 * u);
       el.style.setProperty('--u', u.toFixed(3)); el.style.setProperty('--cell', `${cell.toFixed(1)}px`); el.style.setProperty('--toy', `${toy.toFixed(1)}px`);
       el.style.setProperty('--ghost', `${Math.min(cell * 0.78, 56 * u).toFixed(1)}px`); el.style.setProperty('--rowl', `${((W - count * cell) / 2).toFixed(1)}px`); el.style.setProperty('--rown', String(count));
+      ord.classList.toggle('tight', (W - count * cell) / 2 < 92);
       view.setP(p, false);
     },
     setCount(n) {

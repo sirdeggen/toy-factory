@@ -195,7 +195,7 @@ function ending(n, g, W, H, layer, A) {
 
 // ---------------------------------------------------------------------------------------------- the hub
 function hub(g, W, H, layer, night, A) {
-  paintInterior(g, W, H, layer, night || 6, { props: true, lamp: false });
+  paintInterior(g, W, H, layer, night || 6, { props: false, lamp: false });
   void A;
 }
 
