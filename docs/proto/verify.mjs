@@ -100,6 +100,7 @@ function checkLine(p) {
     console.log(`  exhaustive up to ${d.max} tiles${d.step ? ` at belt step ${d.step}` : ''}: ${full.length ? 'solutions by size ' + fmt(full) : 'no solution'}  (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
     if (p.noLoop) { const flat = solutionsFor({ ...base, loops: {} }); console.log(`    without a repeat: ${flat.length ? fmt(flat) : 'none'}`); ok(!flat.length, 'a flat solution fits the budget'); }
     if (p.noIf) { const ni = solutionsFor({ ...base, loops: { rep: 1 } }); console.log(`    without an if: ${ni.length ? fmt(ni) : 'none'} up to ${d.max}`); ok(!ni.length, 'a solution without if fits'); }
+    if (p.needsEnd) { const ne = solutionsFor({ ...base, loops: { rep: 1, if: 1 } }); console.log(`    without Until the end: ${ne.length ? fmt(ne) : 'none'} up to ${d.max}`); ok(!ne.length, 'a solution without Until the end fits'); }
     if (p.needsNest) { const one = solutionsFor({ ...base, budget: d.max - 1 }); console.log(`    one tile fewer: ${one.length ? fmt(one) : 'none'}`); ok(!one.length, 'smaller solution exists'); const nested = full.every((s) => s.all.every((x) => /x\d+\([^)]*x\d+\(/.test(x))); console.log(`    every solution at the minimum has a repeat inside a repeat: ${nested}`); ok(nested, 'a non-nested minimum solution exists'); }
     const bestStored = Math.min(...p.solutions.map((x) => size(parse(x))));
     if (d.max < bestStored) ok(!full.length, 'a solution is shorter than the stored best'); else ok(full.length, 'exhaustive search found nothing');
@@ -110,10 +111,17 @@ function checkLine(p) {
     const sols = allSolutions(g); const ess = essential(g, sols);
     ok(metAll(g, p.gearSolution), 'stored gear solution does not meet the goal');
     console.log(`  gearbox: ${ess.length} essential solution(s); belt step it gives: ${step}`);
-    const t1 = size(parse('E(?k=D(Pb x3(d)|) n)'));
-    const atStep1 = solutionsFor({ crates, step: 1, atoms: ['paint:b', 'dab', 'next'], reps: [3, 8], conds: [['k', 'D']], loops: { rep: 1, if: 1, end: 1 }, budget: p.budget });
-    console.log(`  at belt step 1, up to ${p.budget} tiles: ${atStep1.length ? fmt(atStep1) : 'no solution'}; the question version needs ${t1} tiles`);
-    ok(!atStep1.length, 'step 1 solves within budget');
+    // every belt step she can reach: the carriage pinion undriven (step 1) or driven by some legal train
+    const reach = new Map([[1, 'no gear drives the pinion']]);
+    for (const sol of allSolutions({ ...g, goals: [{ peg: g.carriage }] })) { const st = stepOfGear(p, sol); if (st !== 0 && !reach.has(st)) reach.set(st, JSON.stringify(sol)); }
+    console.log(`  belt steps she can reach: ${[...reach.keys()].map((k) => (k > 0 ? '+' : '') + k).join(', ')}`);
+    const fitting = [];
+    for (const st of reach.keys()) {
+      const r = solutionsFor({ crates, step: st, atoms: ['paint:r', 'paint:b', 'paint:k', 'dab', 'flower', 'cloth', 'next'], reps: [3, 8], conds: [['k', 'D'], ['k', 'H'], ['k', 'R']], loops: { rep: 1, if: 1, end: 1 }, budget: p.budget });
+      console.log(`  at belt step ${st > 0 ? '+' : ''}${st}, up to ${p.budget} tiles: ${r.length ? fmt(r) : 'no solution'}`);
+      if (r.length) fitting.push(st);
+    }
+    ok(fitting.length === 1 && fitting[0] === step, `steps that fit the rail: ${fitting.join(',')}, expected only ${step}`);
   }
 }
 
@@ -158,6 +166,7 @@ if (lines) {
     n += 1;
     const words = l.text.trim().split(/\s+/).length; longest = Math.max(longest, words);
     ok(SPEAKERS.includes(l.who), `${id}: speaker ${l.who} is not in SPEAKERS`);
+    ok(typeof l.on === 'string' && l.on.length > 3, `${id}: no trigger ("on")`);
     ok(words <= (l.long ? 16 : 12), `${id}: ${words} words: ${l.text}`);
     ok(!banned.test(l.text), `${id}: banned word in "${l.text}"`);
     ok(/^[\x20-\x7E]+$/.test(l.text), `${id}: only plain ASCII in "${l.text}"`);

@@ -1,6 +1,6 @@
 // Reference rules for the gearbox (DESIGN.md 3.2). Promote to src/games/toy-factory/gears.js.
 // Lattice units: a gear of size r (1,2,3) has 8r teeth and pitch radius r. Two gears mesh when the
-// distance between their pegs equals r1 + r2, and bump when it is less. Linked pegs share one shaft.
+// distance between their pegs equals r1 + r2, and bump when it is less. Linked pegs are joined by a chain (equal sprockets): same direction, same speed.
 const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
 export const frac = (n, d = 1) => { const g = gcd(n, d) || 1; const s = d < 0 ? -1 : 1; return [(s * n) / g, (s * d) / g]; };
 const mul = (a, b) => frac(a[0] * b[0], a[1] * b[1]);

@@ -8,7 +8,7 @@ Status: design only. Nothing in `src/` has been changed yet. The old shop game s
 
 1. **Toy Factory.** Midwinter in Kallby, a village under the pines. The road to Isby, across the frozen fjord, is buried in snow, so no toys will come. Ylva the toymaker cannot paint any more; Audrey and the workshop tomte Tott make the toys, six nights before Midwinter Eve.
 2. **The pattern machine** teaches first programming. Tott paints a row of toys. Audrey lays carved tiles on a rail (Paint, Dab, Flower, Next, then Repeat dolls, If lamps, Cloth, Until the end) and Tott does exactly that, toy after toy. Everything is first done by hand, then written down as tiles.
-3. **The gearbox** teaches gear direction and speed. A crank turns with the wind; Audrey puts gears on brass pegs so a drum, a brush wheel or the carriage turns the right way at the right speed. Touching gears turn opposite ways; an odd ring jams; a shaft multiplies speeds.
+3. **The gearbox** teaches gear direction and speed. A crank turns with the wind; Audrey puts gears on brass pegs so a drum, a brush wheel or the carriage turns the right way at the right speed. Touching gears turn opposite ways; an odd ring jams; a chain multiplies speeds.
 4. **Six nights, 19 puzzles**: Order, Turning, Again, Either-or, Quick and slow, Mending. One new idea each, difficulty 1 to 10. The last two (the swap, the last sleigh) are meant to make an adult pause.
 5. **The virtue is done, not told.** Care: the toy itself shows what is missing (ghost marks), a bug is found by stepping, a chipped toy is mended by hand, old toys are mended and never thrown away. Giving: each night ends by wrapping parcels and setting them on the sleigh; three real choices (the spare horse, the chipped horse, one toy of her own).
 6. **What she builds:** the sleigh (19 parcels, a front seat, four extras) and the Pattern Wall (every machine program she wrote, replayable), plus a shelf of her own toys.
@@ -51,7 +51,7 @@ What did not work, concretely: the first screen is one house and a button; the s
 | One difficulty at a time | One new tile or one new gear idea per night (table in 2.3). The Line and the Gearbox are separate scenes until the final puzzle joins them. |
 | Concrete before abstract | Every idea is first done with the hands: she paints the toy by hand and the rail writes it down (night 1); gears are touched and turned before any goal asks for a speed; a loop is a doll she can open; a question is a lamp she can look into. |
 | Control of error in the material | Ghost marks show what the order wants; a toy that matches gets a gold ring; gears shudder (jam), knock (bump), or simply do not touch; Tott's pattern is run slowly and the tile being done glows. No buzzer, no red, no cross, no loss. |
-| Real words, true facts | sequence, attribute, gear, idler, loop, nested, bug, if, ratio, shaft, tomte, rosemaling, lacquer, aurora (section 2.9). Gear facts are computed by the same rules the game runs (section 3.2). |
+| Real words, true facts | sequence, attribute, gear, idler, loop, nested, bug, if, ratio, chain, tomte, rosemaling, lacquer, aurora (section 2.9). Gear facts are computed by the same rules the game runs (section 3.2). |
 | Virtue through action | Section 2.2. |
 | No grind, no streaks, no timers | None exist. The only repeated thing is the hint button, and it costs nothing. After about three nights in one sitting the story offers a pause once. |
 
@@ -95,11 +95,11 @@ Nothing is ever scored. There is no "perfect" and no counting how many hints she
 
 | Night | Child | Place, time, weather | New idea | Tiles in the chest (adds) | Puzzles | Word seals |
 |---|---|---|---|---|---|---|
-| 1 Order | Mia | The workshop bench. Evening. Soft snow at the window, lamplight. | Sequence: the order of tiles matters, paint covers what is under it. | Pr Pb Pk (paint), d (dab), f (flower), n (next) | 1 by-hand, 2 two-horses, 3 paint-covers | sequence, attribute, tomte |
+| 1 Order | Mia | The workshop bench. Evening. Soft snow at the window, lamplight. | Sequence: the order of tiles matters, paint covers what is under it. | Pr Pb Pk (paint), d (dab), f (flower), n (next) | 1 by-hand, 2 two-horses, 3 paint-covers | sequence, attribute, tomte, rosemaling |
 | 2 Turning | Luke | The gear cellar under the roof windmill. Night, high wind, stars. | Gears: touching gears turn opposite ways; an idler; an odd ring jams. | gearbox | 4 meet-the-teeth, 5 the-other-way, 6 two-routes | gear, idler |
 | 3 Again | Olivia | The painting loft. Deep night, snow tapping the window. | Loops: Repeat (a nesting doll with a bead rod), nested loops, stepping to find bugs. | rep, Step, stop peg | 7 six-dots, 8 whole-row, 9 sleepy-tott, 10 dolls-in-dolls | loop, nested, bug |
-| 4 Either-or | Hugh | The sorting hall, a long belt under lanterns. Midnight, clear sky with aurora in the high windows. | If: a lamp that looks at the toy (colour, kind, flower). | if (looks) | 11 flowers-for-red, 12 horse-or-rooster, 13 three-ways | if, rosemaling |
-| 5 Quick and slow | Bella | The crank tower. Dawn light, a fierce wind. | Gear speed: ratio, only the first and last gear set it; a shaft multiplies. | gearbox with speeds and shafts | 14 quicker-wheel, 15 two-speeds, 16 nine-turns | ratio, shaft |
+| 4 Either-or | Hugh | The sorting hall, a long belt under lanterns. Midnight, clear sky with aurora in the high windows. | If: a lamp that looks at the toy (colour, kind, flower). | if (looks) | 11 flowers-for-red, 12 horse-or-rooster, 13 three-ways | if |
+| 5 Quick and slow | Bella | The crank tower. Dawn light, a fierce wind. | Gear speed: ratio, only the first and last gear set it; a chain lets two stages multiply. | gearbox with speeds and chains | 14 quicker-wheel, 15 two-speeds, 16 nine-turns | ratio, chain |
 | 6 Mending | Tristan | The workshop again, midwinter eve, every lamp lit. | Mending and everything together: Cloth, Until the end, swap, the last sleigh (belt gearbox joins the line). | c (cloth), E (until the end) | 17 returned-toys, 18 the-swap, 19 last-sleigh | lacquer, aurora (ending) |
 
 Each night has its own place and weather (the BIBLE's "vary the set"): the compositions are in 6.9. After the last puzzle of a night the game goes to the **loading** scene (2.6), then the **rest** scene (2.7). It never goes on by itself.
@@ -118,173 +118,185 @@ All three can be answered either way, and either way the story goes on the same.
 
 ### 2.5 Every line, in final wording
 
-All spoken or shown lines live in one block so that the lint can check them. `who` is a speaker id from `SPEAKERS` in `src/voice/speakers.js` (`narrator` for Ylva and Tott, with `name` for the plaque, or a cast id for a child reading a letter). Each line is shown as short text and spoken with `speech.speak(text, { who })`; tapping the text or the speaker icon repeats it. `long: true` would allow up to 16 words and is not used. Respellings for the voice: `Ylva` as `Ill-vah`, `Tott` as `Tot`, `tomte` as `tom-tuh`, `Kallby` as `Kall-bee`, `Isby` as `Ees-bee`, `Midwinter` unchanged.
+All spoken or shown lines live in one block so that the lint can check them. `who` is a speaker id from `SPEAKERS` in `src/voice/speakers.js` (`narrator` for Ylva and Tott, with `name` for the plaque, or a cast id for a child reading a letter). Each line is shown as short text and spoken with `speech.speak(text, { who })`; tapping the text or the speaker icon repeats it. `long: true` would allow up to 16 words and is not used.
 
-Where each line plays:
-- `title.say` on the title (once, when the title appears and Continue is not chosen yet); `confirm.say` on the New-game question.
-- `pr.1` to `pr.5` the prologue panels; `c1.*` to `c6.*` the opening of each night (letter lines first, then Ylva and Tott); `p01.intro` to `p19.done` on entering a puzzle and when it first matches; `p01.hand`, `p01.teach`, `p17.chip`, `p19.hint` as noted in 3.
-- `c2.run` and `c5.run` while the line runs after a gear night; `load.1` and `load.done` in the loading scene; `c1.end`, `c2.end`, `c3.end`, `c5.end` as Ylva's or Tott's closing line of the night; `rest.1` to `rest.5` in the rest scene; `pause.1` once.
-- `spare.*`, `chip.*`, `c6.end.*`, `c6.gave`, `c6.none` in the three choices; `end.1` to `end.11` the ending in order (with `end.spare` after `end.5` and `end.seat` after `end.7` when they apply).
-- `w.*` when a word seal is earned and on the Wall.
-- `hub.say`, `bench.say`, `freeline.say`, `garden.say`, `wall.say`, `sleigh.say`, `shelf.old` on entering those scenes.
-- `hint.*`, `rail.full*`, `gear.*`, `line.*`, `bonus.*` from the machine (section 3).
+Every line carries an `on` field that says exactly when it plays; the lint rejects a line without one, so no line is an orphan. Two rules apply to all of them: a line is spoken the first time its trigger happens (puzzle lines are `pNN.intro` on entering and `pNN.done` on the first match; later matches of a solved puzzle use `line.match`), and tapping the plaque text or the speaker icon repeats the line shown. Word seals (`w.*`) are earned and spoken at these moments (the same text is in each line's `on`):
+
+| Word | Earned when |
+|---|---|
+| tomte | after `c1.3`, when Tott is introduced |
+| attribute | puzzle 1 matches for the first time |
+| rosemaling | the first Flower is placed (puzzle 3) |
+| sequence | puzzle 3 matches |
+| gear | puzzle 4 matches |
+| idler | puzzle 5 matches |
+| loop | puzzle 7 matches |
+| bug | puzzle 9 matches |
+| nested | puzzle 10 matches |
+| if | puzzle 11 matches |
+| ratio | puzzle 14 matches |
+| chain | puzzle 16 matches |
+| lacquer | `c6.end.1`, when the sleigh is complete |
+| aurora | `end.2` |
+
+Respellings for the voice: `Ylva` as `Ill-vah`, `Tott` as `Tot`, `tomte` as `tom-tuh`, `Kallby` as `Kall-bee`, `Isby` as `Ees-bee`.
 
 ```json lines
 {
 "lines": {
- "title.say": {"who": "narrator", "name": "", "text": "Toy Factory. Careful toys for Isby."},
- "confirm.say": {"who": "narrator", "name": "", "text": "Begin again? The old story will be put away."},
- "pr.1": {"who": "narrator", "name": "", "text": "In the far north, the winter sun may not rise for weeks."},
- "pr.2": {"who": "narrator", "name": "", "text": "Kallby is a small village under the pines."},
- "pr.3": {"who": "narrator", "name": "", "text": "Across the frozen fjord is Isby. Snow has buried its road."},
- "pr.4": {"who": "narrator", "name": "", "text": "No cart can cross. No toys will come this winter."},
- "pr.5": {"who": "narrator", "name": "", "text": "Unless someone makes them. Six nights remain until Midwinter Eve."},
- "c1.1": {"who": "narrator", "name": "", "text": "Ylva the toymaker lives in the old workshop."},
- "c1.2": {"who": "narrator", "name": "Ylva", "text": "My hands are too stiff to paint any more."},
- "c1.3": {"who": "narrator", "name": "", "text": "This is Tott. He is a tomte, a small helper."},
- "c1.4": {"who": "narrator", "name": "Tott", "text": "I paint what the tiles say. Nothing more, nothing less."},
- "c1.5": {"who": "mia", "name": "Mia", "text": "Dear Audrey. Our road is under snow. Could you send horses?"},
- "c1.6": {"who": "narrator", "name": "Ylva", "text": "Tonight, one horse. Paint it with your own hands."},
- "p01.intro": {"who": "narrator", "name": "Tott", "text": "Show me with your hands. Tap a paint pot."},
- "p01.hand": {"who": "narrator", "name": "Tott", "text": "Look. Each thing you do becomes a tile."},
- "p01.done": {"who": "narrator", "name": "Tott", "text": "Red! I wrote it down. Now I can do it too."},
- "p02.intro": {"who": "narrator", "name": "Tott", "text": "Two blue horses. Tap Next to move along."},
- "p02.done": {"who": "narrator", "name": "Tott", "text": "Two blue horses, one after the other."},
- "p03.intro": {"who": "narrator", "name": "Tott", "text": "Blue, two dots, a flower. Mind the old red dot."},
- "p03.done": {"who": "narrator", "name": "Tott", "text": "Paint covers what is under it. Order matters."},
- "load.1": {"who": "narrator", "name": "Ylva", "text": "Tie a ribbon on each parcel. Set it on the sleigh."},
- "c1.end": {"who": "narrator", "name": "Tott", "text": "Steps in the right order are called a sequence."},
- "rest.1": {"who": "narrator", "name": "", "text": "Night one is done. Mia's parcels are on the sleigh."},
- "c2.1": {"who": "narrator", "name": "", "text": "Second night. The wind is steady and strong."},
- "c2.2": {"who": "narrator", "name": "Ylva", "text": "The Great Crank turns with the wind. Gears carry it on."},
- "c2.3": {"who": "narrator", "name": "Tott", "text": "But the gears are loose. Nothing is touching."},
- "c2.4": {"who": "luke", "name": "Luke", "text": "Dear Audrey. Could we have some roosters, please?"},
- "p04.intro": {"who": "narrator", "name": "Tott", "text": "The drum must turn like the crank. Place the gear."},
- "p04.done": {"who": "narrator", "name": "Tott", "text": "Touching gears turn opposite ways. The middle one turns it back."},
- "p05.intro": {"who": "narrator", "name": "Tott", "text": "Now the drum must turn the other way."},
- "p05.done": {"who": "narrator", "name": "Tott", "text": "Two gears between. The last one turns the other way."},
- "p06.intro": {"who": "narrator", "name": "Tott", "text": "The drum turns like clock hands. The brush turns back."},
- "p06.done": {"who": "narrator", "name": "Tott", "text": "Two routes, one crank. Each wheel turns its own way."},
- "c2.run": {"who": "narrator", "name": "Tott", "text": "The line runs! Look at the roosters roll out."},
- "c2.end": {"who": "narrator", "name": "Tott", "text": "A gear in the middle is called an idler."},
- "rest.2": {"who": "narrator", "name": "", "text": "Night two is done. The wheels turn the right ways."},
- "spare.1": {"who": "narrator", "name": "", "text": "One horse rolled out last, shinier than all the rest."},
- "spare.2": {"who": "narrator", "name": "Tott", "text": "It is the best one yet. What shall we do with it?"},
- "spare.kept": {"who": "narrator", "name": "Tott", "text": "A horse for your shelf. It will look lovely there."},
- "spare.gave": {"who": "narrator", "name": "Tott", "text": "Into the sleigh it goes. Someone will love it."},
- "c3.1": {"who": "narrator", "name": "", "text": "Third night. Snow taps on the workshop window."},
- "c3.2": {"who": "olivia", "name": "Olivia", "text": "Dear Audrey. Our horses would like six dots each. Thank you."},
- "c3.3": {"who": "narrator", "name": "Tott", "text": "Six dots, one by one, is slow."},
- "c3.4": {"who": "narrator", "name": "Tott", "text": "Tiles can repeat. Look, a nesting doll with a bead rod."},
- "p07.intro": {"who": "narrator", "name": "Tott", "text": "Six dots on one horse. Put the dab inside the doll."},
- "p07.done": {"who": "narrator", "name": "Tott", "text": "Six dots from one tile. That is a loop."},
- "p08.intro": {"who": "narrator", "name": "Tott", "text": "Six horses in a row. Let the doll carry my brush along."},
- "p08.done": {"who": "narrator", "name": "Tott", "text": "Six horses, one pattern. The loop carried the brush."},
- "p09.intro": {"who": "narrator", "name": "Tott", "text": "I painted half asleep. Press Step and watch me."},
- "p09.done": {"who": "narrator", "name": "Tott", "text": "Two bugs found and mended. Debugging is careful looking."},
- "p10.intro": {"who": "narrator", "name": "Tott", "text": "Five dots on each doll. A doll can hold a doll."},
- "p10.done": {"who": "narrator", "name": "Tott", "text": "Dolls inside dolls. A loop inside a loop."},
- "c3.end": {"who": "narrator", "name": "Ylva", "text": "A careful hand makes a toy that lasts."},
- "rest.3": {"who": "narrator", "name": "", "text": "Night three is done. The sleigh is filling up."},
- "c4.1": {"who": "narrator", "name": "", "text": "Fourth night. The toys on the belt come in all colours."},
- "c4.2": {"who": "hugh", "name": "Hugh", "text": "Dear Audrey. Could the red ones have flowers, please?"},
- "c4.3": {"who": "narrator", "name": "Tott", "text": "I cannot tell red from blue. Unless you give me a question."},
- "c4.4": {"who": "narrator", "name": "Tott", "text": "A question tile looks at the toy. Yes, or otherwise."},
- "p11.intro": {"who": "narrator", "name": "Tott", "text": "Red toys get a flower. The blue ones stay as they are."},
- "p11.done": {"who": "narrator", "name": "Tott", "text": "I asked, and the toy answered. That is an if."},
- "p12.intro": {"who": "narrator", "name": "Tott", "text": "Horses want blue and dots. Roosters want red and a flower."},
- "p12.done": {"who": "narrator", "name": "Tott", "text": "Two answers, two ways. The pattern chose for itself."},
- "p13.intro": {"who": "narrator", "name": "Tott", "text": "Red gets one dot, blue two, black three. Share the dabs."},
- "p13.done": {"who": "narrator", "name": "Tott", "text": "Dabs shared, nothing repeated. Neat work."},
- "chip.1": {"who": "narrator", "name": "", "text": "A horse bumped the sleigh rail. Its flower has chipped."},
- "chip.2": {"who": "narrator", "name": "Tott", "text": "We can mend it now, or send it as it is."},
- "chip.mended": {"who": "narrator", "name": "Tott", "text": "Mended. You could not tell it from new."},
- "chip.sent": {"who": "narrator", "name": "Tott", "text": "Off it goes, chip and all. The night is short."},
- "chip.hand": {"who": "narrator", "name": "Tott", "text": "Wipe it with the cloth, then paint the flower."},
- "rest.4": {"who": "narrator", "name": "", "text": "Night four is done. Hugh's parcels are aboard."},
- "c5.1": {"who": "narrator", "name": "", "text": "Fifth night. A fierce wind turns the Great Crank faster."},
- "c5.2": {"who": "bella", "name": "Bella", "text": "Dear Audrey. We hear the factory is quick. Is it true?"},
- "c5.3": {"who": "narrator", "name": "Ylva", "text": "Fast or slow, the gears decide."},
- "c5.4": {"who": "narrator", "name": "Tott", "text": "A big gear turning a small gear? The small one spins faster."},
- "p14.intro": {"who": "narrator", "name": "Tott", "text": "The brush wheel must spin three times for each crank turn."},
- "p14.done": {"who": "narrator", "name": "Tott", "text": "Only the first and the last gear set the speed."},
- "p15.intro": {"who": "narrator", "name": "Tott", "text": "Drum like clock hands. Brush backwards, three times faster."},
- "p15.done": {"who": "narrator", "name": "Tott", "text": "One small gear, in the right place, does it."},
- "p16.intro": {"who": "narrator", "name": "Tott", "text": "Nine turns for every crank turn. No single pair can do that."},
- "p16.done": {"who": "narrator", "name": "Tott", "text": "A shaft joins two gears. Their speeds multiply."},
- "c5.run": {"who": "narrator", "name": "Tott", "text": "The brush spins swiftly. Parcels roll out."},
- "c5.end": {"who": "narrator", "name": "Ylva", "text": "Quick work is fine. Slow work is careful work too."},
- "rest.5": {"who": "narrator", "name": "", "text": "Night five is done. The brush wheel spins swiftly."},
- "c6.1": {"who": "narrator", "name": "", "text": "Sixth night. Midwinter Eve is tomorrow."},
- "c6.2": {"who": "tristan", "name": "Tristan", "text": "Dear Audrey. We are waiting by the window."},
- "c6.3": {"who": "narrator", "name": "Ylva", "text": "Old toys came back from the cold. We mend them."},
- "c6.3b": {"who": "narrator", "name": "Ylva", "text": "Nothing in this workshop is thrown away."},
- "c6.4": {"who": "narrator", "name": "Tott", "text": "I will only mend what is broken."},
- "p17.intro": {"who": "narrator", "name": "Tott", "text": "Horses: wipe, one dot, a flower. Dolls: just a flower."},
- "p17.chip": {"who": "narrator", "name": "Tott", "text": "There is the chipped horse. Let us mend it too."},
- "p17.done": {"who": "narrator", "name": "Tott", "text": "Every toy mended, none thrown away."},
- "p18.intro": {"who": "narrator", "name": "Tott", "text": "Swap red and blue. Black stays. My pattern made everything red."},
- "p18.done": {"who": "narrator", "name": "Tott", "text": "Two questions can undo each other. Nesting keeps them apart."},
- "p19.intro": {"who": "narrator", "name": "Tott", "text": "Blue dolls with three dots. Only the dolls need work."},
- "p19.hint": {"who": "narrator", "name": "Tott", "text": "The belt could jump three toys at once."},
- "p19.done": {"who": "narrator", "name": "Tott", "text": "The belt jumped, the brush followed. The sleigh is full."},
- "c6.end.1": {"who": "narrator", "name": "Ylva", "text": "The sleigh has one empty seat at the front."},
- "c6.end.2": {"who": "narrator", "name": "Ylva", "text": "You may fill it with something of your own."},
- "c6.gave": {"who": "narrator", "name": "Ylva", "text": "A toy you made yourself. That is the best gift."},
- "c6.none": {"who": "narrator", "name": "Ylva", "text": "The sleigh is full as it is. That is plenty."},
- "end.1": {"who": "narrator", "name": "", "text": "At blue noon, the sleigh slid onto the ice."},
- "end.2": {"who": "narrator", "name": "", "text": "Aurora danced above. The runners sang on the ice."},
- "end.3": {"who": "narrator", "name": "", "text": "On the far shore, lanterns waited in the snow."},
- "end.4": {"who": "mommy", "name": "Mommy", "text": "We lit them so you could find the shore."},
- "end.5": {"who": "mia", "name": "Mia", "text": "Horses! They have dots and flowers, just like the card."},
- "end.6": {"who": "luke", "name": "Luke", "text": "Roosters, with flowers on their wings."},
- "end.7": {"who": "olivia", "name": "Olivia", "text": "Look inside the dolls!"},
- "end.8": {"who": "narrator", "name": "", "text": "Hugh, Bella and Tristan carried the parcels home."},
- "end.9": {"who": "narrator", "name": "", "text": "Back at the workshop, Ylva's hands felt warm again."},
- "end.10": {"who": "narrator", "name": "Tott", "text": "A bowl of porridge, with butter, for the tomte? For me?"},
- "end.11": {"who": "narrator", "name": "", "text": "Somewhere across the ice, a child is opening a parcel."},
- "pause.1": {"who": "narrator", "name": "Ylva", "text": "The lamps are low. We could rest, and go on tomorrow."},
- "hint.1": {"who": "narrator", "name": "Tott", "text": "Look here."},
- "hint.2": {"who": "narrator", "name": "Tott", "text": "Try this one."},
- "hint.3": {"who": "narrator", "name": "Tott", "text": "Let me show you."},
- "rail.full": {"who": "narrator", "name": "Tott", "text": "The rail is full. Take a tile off, or use a doll."},
- "rail.full2": {"who": "narrator", "name": "Tott", "text": "The rail is full. Take a tile off first."},
- "gear.jam": {"who": "narrator", "name": "Tott", "text": "Stuck! Gears that all touch each other cannot turn."},
- "gear.bump": {"who": "narrator", "name": "Tott", "text": "These two bump. They need more room."},
- "gear.idle": {"who": "narrator", "name": "Tott", "text": "That gear touches nothing yet."},
- "gear.met": {"who": "narrator", "name": "Tott", "text": "It turns the right way. The lamp is gold."},
- "line.nothing": {"who": "narrator", "name": "Tott", "text": "Nothing there. I will hold my brush up."},
- "line.tired": {"who": "narrator", "name": "Tott", "text": "I am dizzy. The doll never reached the end."},
- "line.close": {"who": "narrator", "name": "Tott", "text": "Nearly. The faint toys show what is missing."},
- "line.match": {"who": "narrator", "name": "Tott", "text": "Just like the order. Well matched."},
- "bonus.intro": {"who": "narrator", "name": "Tott", "text": "Another crate has come. Will the pattern still work?"},
- "bonus.ok": {"who": "narrator", "name": "Tott", "text": "It works on any crate. That is a good pattern."},
- "bonus.differs": {"who": "narrator", "name": "Tott", "text": "This crate is different. Look closely at what changed."},
- "shelf.old": {"who": "narrator", "name": "Ylva", "text": "These came from the old workshop shelf. They are yours."},
- "hub.say": {"who": "narrator", "name": "", "text": "Where shall we work?"},
- "bench.say": {"who": "narrator", "name": "Tott", "text": "Make any toy you like. Put it on your shelf."},
- "freeline.say": {"who": "narrator", "name": "Tott", "text": "Any row, any tiles. I do what the tiles say."},
- "garden.say": {"who": "narrator", "name": "Tott", "text": "Gears, as many as you like. Watch them turn."},
- "wall.say": {"who": "narrator", "name": "Ylva", "text": "Every pattern you wrote hangs here. Tap one to watch."},
- "sleigh.say": {"who": "narrator", "name": "Ylva", "text": "Every parcel you made is on the sleigh."},
- "p01.teach": {"who": "narrator", "name": "Tott", "text": "Now I will do it by myself. Watch."},
- "load.done": {"who": "narrator", "name": "Ylva", "text": "All aboard. Tott has tucked a blanket round them."},
- "end.spare": {"who": "mia", "name": "Mia", "text": "A shiny horse! Look how it shines!"},
- "end.seat": {"who": "tristan", "name": "Tristan", "text": "Who made this one? Thank you!"},
- "w.sequence": {"who": "narrator", "name": "", "text": "Sequence: steps done one after another, in order."},
- "w.attribute": {"who": "narrator", "name": "", "text": "Attribute: something you can tell about a toy, like colour."},
- "w.tomte": {"who": "narrator", "name": "", "text": "Tomte: a little helper who looks after a farm or workshop."},
- "w.gear": {"who": "narrator", "name": "", "text": "Gear: a wheel with teeth. Touching teeth turn each other."},
- "w.idler": {"who": "narrator", "name": "", "text": "Idler: a middle gear that only changes the direction."},
- "w.loop": {"who": "narrator", "name": "", "text": "Loop: doing something again and again."},
- "w.nested": {"who": "narrator", "name": "", "text": "Nested: a loop inside a loop, like dolls in dolls."},
- "w.bug": {"who": "narrator", "name": "", "text": "Bug: a small mistake hiding in a pattern. Finding it is debugging."},
- "w.if": {"who": "narrator", "name": "", "text": "If: a question that picks what happens next."},
- "w.ratio": {"who": "narrator", "name": "", "text": "Ratio: turns of one wheel for each turn of another."},
- "w.shaft": {"who": "narrator", "name": "", "text": "Shaft: a rod that makes two gears turn as one."},
- "w.rosemaling": {"who": "narrator", "name": "", "text": "Rosemaling: flowers painted on wood, a craft from Norway."},
- "w.lacquer": {"who": "narrator", "name": "", "text": "Lacquer: a hard, shiny paint made of many thin coats."},
- "w.aurora": {"who": "narrator", "name": "", "text": "Aurora: particles from the Sun make the high air glow."}
+ "title.say": {"who": "narrator", "name": "", "text": "Toy Factory. Careful toys for Isby.", "on": "the title appears (once per page load, before any tap)"},
+ "confirm.say": {"who": "narrator", "name": "", "text": "Begin again? The old story will be put away.", "on": "the New game question opens"},
+ "pr.1": {"who": "narrator", "name": "", "text": "In the far north, the winter sun may not rise for weeks.", "on": "prologue panel 1"},
+ "pr.2": {"who": "narrator", "name": "", "text": "Kallby is a small village under the pines.", "on": "prologue panel 2"},
+ "pr.3": {"who": "narrator", "name": "", "text": "Across the frozen fjord is Isby. Snow has buried its road.", "on": "prologue panel 3"},
+ "pr.4": {"who": "narrator", "name": "", "text": "No cart can cross. No toys will come this winter.", "on": "prologue panel 4"},
+ "pr.5": {"who": "narrator", "name": "", "text": "Unless someone makes them. Six nights remain until Midwinter Eve.", "on": "prologue panel 5"},
+ "c1.1": {"who": "narrator", "name": "", "text": "Ylva the toymaker lives in the old workshop.", "on": "night 1 opening, beat 1"},
+ "c1.2": {"who": "narrator", "name": "Ylva", "text": "My hands are too stiff to paint any more.", "on": "night 1 opening, beat 2"},
+ "c1.3": {"who": "narrator", "name": "", "text": "This is Tott. He is a tomte, a small helper.", "on": "night 1 opening, beat 3"},
+ "c1.4": {"who": "narrator", "name": "Tott", "text": "I paint what the tiles say. Nothing more, nothing less.", "on": "night 1 opening, beat 4"},
+ "c1.5": {"who": "mia", "name": "Mia", "text": "Dear Audrey. Our road is under snow. Could you send horses?", "on": "night 1 opening, beat 5"},
+ "c1.6": {"who": "narrator", "name": "Ylva", "text": "Tonight, one horse. Paint it with your own hands.", "on": "night 1 opening, beat 6"},
+ "p01.intro": {"who": "narrator", "name": "Tott", "text": "Show me with your hands. Tap a paint pot.", "on": "entering puzzle 1"},
+ "p01.hand": {"who": "narrator", "name": "Tott", "text": "Look. Each thing you do becomes a tile.", "on": "the first tile is laid by hand in puzzle 1"},
+ "p01.done": {"who": "narrator", "name": "Tott", "text": "Red! I wrote it down. Now I can do it too.", "on": "puzzle 1 matches for the first time"},
+ "p02.intro": {"who": "narrator", "name": "Tott", "text": "Two blue horses. Tap Next to move along.", "on": "entering puzzle 2"},
+ "p02.done": {"who": "narrator", "name": "Tott", "text": "Two blue horses, one after the other.", "on": "puzzle 2 matches for the first time"},
+ "p03.intro": {"who": "narrator", "name": "Tott", "text": "Blue, two dots, a flower. Mind the old red dot.", "on": "entering puzzle 3"},
+ "p03.done": {"who": "narrator", "name": "Tott", "text": "Paint covers what is under it. Order matters.", "on": "puzzle 3 matches for the first time"},
+ "load.1": {"who": "narrator", "name": "Ylva", "text": "Tie a ribbon on each parcel. Set it on the sleigh.", "on": "the loading scene opens (once per night)"},
+ "c1.end": {"who": "narrator", "name": "Tott", "text": "Steps in the right order are called a sequence.", "on": "after load.done on night 1"},
+ "rest.1": {"who": "narrator", "name": "", "text": "Night one is done. Mia's parcels are on the sleigh.", "on": "the rest scene after night 1"},
+ "c2.1": {"who": "narrator", "name": "", "text": "Second night. The wind is steady and strong.", "on": "night 2 opening, beat 1"},
+ "c2.2": {"who": "narrator", "name": "Ylva", "text": "The Great Crank turns with the wind. Gears carry it on.", "on": "night 2 opening, beat 2"},
+ "c2.3": {"who": "narrator", "name": "Tott", "text": "But the gears are loose. Nothing is touching.", "on": "night 2 opening, beat 3"},
+ "c2.4": {"who": "luke", "name": "Luke", "text": "Dear Audrey. Could we have some roosters, please?", "on": "night 2 opening, beat 4"},
+ "p04.intro": {"who": "narrator", "name": "Tott", "text": "The drum must turn like the crank. Place the gear.", "on": "entering puzzle 4"},
+ "p04.done": {"who": "narrator", "name": "Tott", "text": "Touching gears turn opposite ways. The middle one turns it back.", "on": "puzzle 4 matches for the first time"},
+ "p05.intro": {"who": "narrator", "name": "Tott", "text": "Now the drum must turn the other way.", "on": "entering puzzle 5"},
+ "p05.done": {"who": "narrator", "name": "Tott", "text": "Two gears between. The last one turns the other way.", "on": "puzzle 5 matches for the first time"},
+ "p06.intro": {"who": "narrator", "name": "Tott", "text": "The drum turns like clock hands. The brush turns back.", "on": "entering puzzle 6"},
+ "p06.done": {"who": "narrator", "name": "Tott", "text": "Two routes, one crank. Each wheel turns its own way.", "on": "puzzle 6 matches for the first time"},
+ "c2.run": {"who": "narrator", "name": "Tott", "text": "The line runs! Look at the roosters roll out.", "on": "the line runs after puzzle 6"},
+ "c2.end": {"who": "narrator", "name": "Tott", "text": "A gear in the middle is called an idler.", "on": "after load.done on night 2"},
+ "rest.2": {"who": "narrator", "name": "", "text": "Night two is done. The wheels turn the right ways.", "on": "the rest scene after night 2"},
+ "spare.1": {"who": "narrator", "name": "", "text": "One horse rolled out last, shinier than all the rest.", "on": "the spare horse rolls out (night 2, after c2.run)"},
+ "spare.2": {"who": "narrator", "name": "Tott", "text": "It is the best one yet. What shall we do with it?", "on": "right after spare.1"},
+ "spare.kept": {"who": "narrator", "name": "Tott", "text": "A horse for your shelf. It will look lovely there.", "on": "Keep it on my shelf is chosen"},
+ "spare.gave": {"who": "narrator", "name": "Tott", "text": "Into the sleigh it goes. Someone will love it.", "on": "Put it in the sleigh is chosen"},
+ "c3.1": {"who": "narrator", "name": "", "text": "Third night. Snow taps on the workshop window.", "on": "night 3 opening, beat 1"},
+ "c3.2": {"who": "olivia", "name": "Olivia", "text": "Dear Audrey. Our horses would like six dots each. Thank you.", "on": "night 3 opening, beat 2"},
+ "c3.3": {"who": "narrator", "name": "Tott", "text": "Six dots, one by one, is slow.", "on": "night 3 opening, beat 3"},
+ "c3.4": {"who": "narrator", "name": "Tott", "text": "Tiles can repeat. Look, a nesting doll with a bead rod.", "on": "night 3 opening, beat 4"},
+ "p07.intro": {"who": "narrator", "name": "Tott", "text": "Six dots on one horse. Put the dab inside the doll.", "on": "entering puzzle 7"},
+ "p07.done": {"who": "narrator", "name": "Tott", "text": "Six dots from one tile. That is a loop.", "on": "puzzle 7 matches for the first time"},
+ "p08.intro": {"who": "narrator", "name": "Tott", "text": "Six horses in a row. Let the doll carry my brush along.", "on": "entering puzzle 8"},
+ "p08.done": {"who": "narrator", "name": "Tott", "text": "Six horses, one pattern. The loop carried the brush.", "on": "puzzle 8 matches for the first time"},
+ "p09.intro": {"who": "narrator", "name": "Tott", "text": "I painted half asleep. Press Step and watch me.", "on": "entering puzzle 9"},
+ "p09.done": {"who": "narrator", "name": "Tott", "text": "Two bugs found and mended. Debugging is careful looking.", "on": "puzzle 9 matches for the first time"},
+ "p10.intro": {"who": "narrator", "name": "Tott", "text": "Five dots on each doll. A doll can hold a doll.", "on": "entering puzzle 10"},
+ "p10.done": {"who": "narrator", "name": "Tott", "text": "Dolls inside dolls. A loop inside a loop.", "on": "puzzle 10 matches for the first time"},
+ "c3.end": {"who": "narrator", "name": "Ylva", "text": "A careful hand makes a toy that lasts.", "on": "after load.done on night 3"},
+ "rest.3": {"who": "narrator", "name": "", "text": "Night three is done. The sleigh is filling up.", "on": "the rest scene after night 3"},
+ "c4.1": {"who": "narrator", "name": "", "text": "Fourth night. The toys on the belt come in all colours.", "on": "night 4 opening, beat 1"},
+ "c4.2": {"who": "hugh", "name": "Hugh", "text": "Dear Audrey. Could the red ones have flowers, please?", "on": "night 4 opening, beat 2"},
+ "c4.3": {"who": "narrator", "name": "Tott", "text": "I cannot tell red from blue. Unless you give me a question.", "on": "night 4 opening, beat 3"},
+ "c4.4": {"who": "narrator", "name": "Tott", "text": "A question tile looks at the toy. Yes, or otherwise.", "on": "night 4 opening, beat 4"},
+ "p11.intro": {"who": "narrator", "name": "Tott", "text": "Red toys get a flower. The blue ones stay as they are.", "on": "entering puzzle 11"},
+ "p11.done": {"who": "narrator", "name": "Tott", "text": "I asked, and the toy answered. That is an if.", "on": "puzzle 11 matches for the first time"},
+ "p12.intro": {"who": "narrator", "name": "Tott", "text": "Horses want blue and dots. Roosters want red and a flower.", "on": "entering puzzle 12"},
+ "p12.done": {"who": "narrator", "name": "Tott", "text": "Two answers, two ways. The pattern chose for itself.", "on": "puzzle 12 matches for the first time"},
+ "p13.intro": {"who": "narrator", "name": "Tott", "text": "Red gets one dot, blue two, black three. Share the dabs.", "on": "entering puzzle 13"},
+ "p13.done": {"who": "narrator", "name": "Tott", "text": "Dabs shared, nothing repeated. Neat work.", "on": "puzzle 13 matches for the first time"},
+ "chip.1": {"who": "narrator", "name": "", "text": "A horse bumped the sleigh rail. Its flower has chipped.", "on": "night 4 loading, the horse bumps the rail"},
+ "chip.2": {"who": "narrator", "name": "Tott", "text": "We can mend it now, or send it as it is.", "on": "right after chip.1"},
+ "chip.mended": {"who": "narrator", "name": "Tott", "text": "Mended. You could not tell it from new.", "on": "the flower is whole again (Done)"},
+ "chip.sent": {"who": "narrator", "name": "Tott", "text": "Off it goes, chip and all. The night is short.", "on": "Send it as it is is chosen"},
+ "chip.hand": {"who": "narrator", "name": "Tott", "text": "Wipe it with the cloth, then paint the flower.", "on": "the mending scene opens"},
+ "rest.4": {"who": "narrator", "name": "", "text": "Night four is done. Hugh's parcels are aboard.", "on": "the rest scene after night 4"},
+ "c5.1": {"who": "narrator", "name": "", "text": "Fifth night. A fierce wind turns the Great Crank faster.", "on": "night 5 opening, beat 1"},
+ "c5.2": {"who": "bella", "name": "Bella", "text": "Dear Audrey. We hear the factory is quick. Is it true?", "on": "night 5 opening, beat 2"},
+ "c5.3": {"who": "narrator", "name": "Ylva", "text": "Fast or slow, the gears decide.", "on": "night 5 opening, beat 3"},
+ "c5.4": {"who": "narrator", "name": "Tott", "text": "A big gear turning a small gear? The small one spins faster.", "on": "night 5 opening, beat 4"},
+ "p14.intro": {"who": "narrator", "name": "Tott", "text": "The brush wheel must spin three times for each crank turn.", "on": "entering puzzle 14"},
+ "p14.done": {"who": "narrator", "name": "Tott", "text": "Only the first and the last gear set the speed.", "on": "puzzle 14 matches for the first time"},
+ "p15.intro": {"who": "narrator", "name": "Tott", "text": "Drum like clock hands. Brush backwards, three times as fast.", "on": "entering puzzle 15"},
+ "p15.done": {"who": "narrator", "name": "Tott", "text": "One small gear, in the right place, does it.", "on": "puzzle 15 matches for the first time"},
+ "p16.intro": {"who": "narrator", "name": "Tott", "text": "Nine turns for every crank turn. No single pair can do that.", "on": "entering puzzle 16"},
+ "p16.done": {"who": "narrator", "name": "Tott", "text": "A chain joins two gears. Their speeds multiply.", "on": "puzzle 16 matches for the first time"},
+ "c5.run": {"who": "narrator", "name": "Tott", "text": "The brush spins swiftly. Parcels roll out.", "on": "the line runs after puzzle 16"},
+ "c5.end": {"who": "narrator", "name": "Ylva", "text": "Quick work is fine. Slow work is careful work too.", "on": "after load.done on night 5"},
+ "rest.5": {"who": "narrator", "name": "", "text": "Night five is done. The brush wheel spins swiftly.", "on": "the rest scene after night 5"},
+ "c6.1": {"who": "narrator", "name": "", "text": "Sixth night. Midwinter Eve is tomorrow.", "on": "night 6 opening, beat 1"},
+ "c6.2": {"who": "tristan", "name": "Tristan", "text": "Dear Audrey. We are waiting by the window.", "on": "night 6 opening, beat 2"},
+ "c6.3": {"who": "narrator", "name": "Ylva", "text": "Old toys came back from the cold. We mend them.", "on": "night 6 opening, beat 3"},
+ "c6.3b": {"who": "narrator", "name": "Ylva", "text": "Nothing in this workshop is thrown away.", "on": "night 6 opening, beat 3b"},
+ "c6.4": {"who": "narrator", "name": "Tott", "text": "I will only mend what is broken.", "on": "night 6 opening, beat 4"},
+ "p17.intro": {"who": "narrator", "name": "Tott", "text": "Horses: wipe, one dot, a flower. Dolls: just a flower.", "on": "entering puzzle 17"},
+ "p17.chip": {"who": "narrator", "name": "Tott", "text": "There is the chipped horse. Let us mend it too.", "on": "entering puzzle 17 when the chipped horse was sent (plays after p17.intro)"},
+ "p17.done": {"who": "narrator", "name": "Tott", "text": "Every toy mended, none thrown away.", "on": "puzzle 17 matches for the first time"},
+ "p18.intro": {"who": "narrator", "name": "Tott", "text": "Swap red and blue. Black stays. My pattern made everything red.", "on": "entering puzzle 18"},
+ "p18.done": {"who": "narrator", "name": "Tott", "text": "Two questions can undo each other. Nesting keeps them apart.", "on": "puzzle 18 matches for the first time"},
+ "p19.intro": {"who": "narrator", "name": "Tott", "text": "Blue dolls with three dots. Only the dolls need work.", "on": "entering puzzle 19"},
+ "p19.hint": {"who": "narrator", "name": "Tott", "text": "The belt could jump three toys at once.", "on": "the first time the rail is full in puzzle 19, and with Hint rung 1 there"},
+ "p19.done": {"who": "narrator", "name": "Tott", "text": "The belt jumped, the brush followed. The sleigh is full.", "on": "puzzle 19 matches for the first time"},
+ "c6.end.1": {"who": "narrator", "name": "Ylva", "text": "The sleigh has one empty seat at the front.", "on": "after p19.done and load.done"},
+ "c6.end.2": {"who": "narrator", "name": "Ylva", "text": "You may fill it with something of your own.", "on": "right after c6.end.1"},
+ "c6.gave": {"who": "narrator", "name": "Ylva", "text": "A toy you made yourself. That is the best gift.", "on": "a shelf toy is set in the seat"},
+ "c6.none": {"who": "narrator", "name": "Ylva", "text": "The sleigh is full as it is. That is plenty.", "on": "Leave the seat empty is chosen"},
+ "end.1": {"who": "narrator", "name": "", "text": "At blue noon, the sleigh slid onto the ice.", "on": "ending beat 1"},
+ "end.2": {"who": "narrator", "name": "", "text": "Aurora danced above. The runners sang on the ice.", "on": "ending beat 2"},
+ "end.3": {"who": "narrator", "name": "", "text": "On the far shore, lanterns waited in the snow.", "on": "ending beat 3"},
+ "end.4": {"who": "mommy", "name": "Mommy", "text": "We lit them so you could find the shore.", "on": "ending beat 4"},
+ "end.5": {"who": "mia", "name": "Mia", "text": "Horses! They have dots and flowers, just like the card.", "on": "ending beat 5"},
+ "end.6": {"who": "luke", "name": "Luke", "text": "Roosters, with flowers on their wings.", "on": "ending beat 6"},
+ "end.7": {"who": "olivia", "name": "Olivia", "text": "Look inside the dolls!", "on": "ending beat 7"},
+ "end.8": {"who": "narrator", "name": "", "text": "Hugh, Bella and Tristan carried the parcels home.", "on": "ending beat 8"},
+ "end.9": {"who": "narrator", "name": "", "text": "Back at the workshop, Ylva's hands felt warm again.", "on": "ending beat 9"},
+ "end.10": {"who": "narrator", "name": "Tott", "text": "A bowl of porridge, with butter, for the tomte? For me?", "on": "ending beat 10"},
+ "end.11": {"who": "narrator", "name": "", "text": "Somewhere across the ice, a child is opening a parcel.", "on": "ending beat 11"},
+ "pause.1": {"who": "narrator", "name": "Ylva", "text": "The lamps are low. We could rest, and go on tomorrow.", "on": "the rest scene after the third night of a sitting, once"},
+ "hint.1": {"who": "narrator", "name": "Tott", "text": "Look here.", "on": "Hint pressed, rung 1"},
+ "hint.2": {"who": "narrator", "name": "Tott", "text": "Try this one.", "on": "Hint pressed, rung 2"},
+ "hint.3": {"who": "narrator", "name": "Tott", "text": "Let me show you.", "on": "Hint pressed, rung 3"},
+ "rail.full": {"who": "narrator", "name": "Tott", "text": "The rail is full. Take a tile off, or use a doll.", "on": "a tile is dropped on a full rail while Repeat is in the chest"},
+ "rail.full2": {"who": "narrator", "name": "Tott", "text": "The rail is full. Take a tile off first.", "on": "a tile is dropped on a full rail without Repeat in the chest"},
+ "gear.jam": {"who": "narrator", "name": "Tott", "text": "Stuck! These gears pull against each other.", "on": "a train jams"},
+ "gear.bump": {"who": "narrator", "name": "Tott", "text": "These two bump. They need more room.", "on": "a gear is dropped where it bumps"},
+ "gear.idle": {"who": "narrator", "name": "Tott", "text": "That gear touches nothing yet.", "on": "a gear is placed that touches nothing driven"},
+ "gear.met": {"who": "narrator", "name": "Tott", "text": "It turns the right way. The lamp is gold.", "on": "every goal of a gear puzzle is met"},
+ "line.nothing": {"who": "narrator", "name": "Tott", "text": "Nothing there. I will hold my brush up.", "on": "a tile runs with no toy under the brush (first time in a run)"},
+ "line.tired": {"who": "narrator", "name": "Tott", "text": "I am dizzy. The doll never reached the end.", "on": "a run hits the 600-tile guard"},
+ "line.close": {"who": "narrator", "name": "Tott", "text": "Nearly. The faint toys show what is missing.", "on": "a run ends without a match (first time per puzzle visit)"},
+ "line.match": {"who": "narrator", "name": "Tott", "text": "Just like the order. Well matched.", "on": "a crate matches again after puzzle NN.done has played"},
+ "bonus.intro": {"who": "narrator", "name": "Tott", "text": "Another crate has come. Will the pattern still work?", "on": "Another crate is pressed"},
+ "bonus.ok": {"who": "narrator", "name": "Tott", "text": "It works on any crate. That is a good pattern.", "on": "the pattern matches the other crate"},
+ "bonus.differs": {"who": "narrator", "name": "Tott", "text": "This crate is different. Look closely at what changed.", "on": "the pattern does not match the other crate"},
+ "shelf.old": {"who": "narrator", "name": "Ylva", "text": "These came from the old workshop shelf. They are yours.", "on": "the hub opens once after a v1 migration"},
+ "hub.say": {"who": "narrator", "name": "", "text": "Where shall we work?", "on": "the hub opens"},
+ "bench.say": {"who": "narrator", "name": "Tott", "text": "Make any toy you like. Put it on your shelf.", "on": "the Toy Bench opens"},
+ "freeline.say": {"who": "narrator", "name": "Tott", "text": "Any row, any tiles. I do what the tiles say.", "on": "the Free Line opens (first time per visit)"},
+ "garden.say": {"who": "narrator", "name": "Tott", "text": "Gears, as many as you like. Watch them turn.", "on": "the Gear Garden opens"},
+ "wall.say": {"who": "narrator", "name": "Ylva", "text": "Every pattern you wrote hangs here. Tap one to watch.", "on": "the Wall opens"},
+ "sleigh.say": {"who": "narrator", "name": "Ylva", "text": "Every parcel you made is on the sleigh.", "on": "the Sleigh visit opens"},
+ "p01.teach": {"who": "narrator", "name": "Tott", "text": "Now I will do it by myself. Watch.", "on": "Teach Tott is pressed in puzzle 1"},
+ "load.done": {"who": "narrator", "name": "Ylva", "text": "All aboard. Tott has tucked a blanket round them.", "on": "the last parcel is on the sleigh"},
+ "end.spare": {"who": "mia", "name": "Mia", "text": "A shiny horse! Look how it shines!", "on": "after end.5 when the spare horse was given"},
+ "end.seat": {"who": "tristan", "name": "Tristan", "text": "Who made this one? Thank you!", "on": "after end.7 when a toy is in the seat"},
+ "w.sequence": {"who": "narrator", "name": "", "text": "Sequence: steps done one after another, in order.", "on": "puzzle 3 matches"},
+ "w.attribute": {"who": "narrator", "name": "", "text": "Attribute: something you can tell about a toy, like colour.", "on": "puzzle 1 matches for the first time"},
+ "w.tomte": {"who": "narrator", "name": "", "text": "Tomte: a little helper who looks after a farm or workshop.", "on": "after c1.3 (Tott is introduced)"},
+ "w.gear": {"who": "narrator", "name": "", "text": "Gear: a wheel with teeth. Touching teeth turn each other.", "on": "puzzle 4 matches"},
+ "w.idler": {"who": "narrator", "name": "", "text": "Idler: a middle gear that only changes the direction.", "on": "puzzle 5 matches"},
+ "w.loop": {"who": "narrator", "name": "", "text": "Loop: doing something again and again.", "on": "puzzle 7 matches"},
+ "w.nested": {"who": "narrator", "name": "", "text": "Nested: a loop inside a loop, like dolls in dolls.", "on": "puzzle 10 matches"},
+ "w.bug": {"who": "narrator", "name": "", "text": "Bug: a small mistake hiding in a pattern. Finding it is debugging.", "on": "puzzle 9 matches"},
+ "w.if": {"who": "narrator", "name": "", "text": "If: a question that picks what happens next.", "on": "puzzle 11 matches"},
+ "w.ratio": {"who": "narrator", "name": "", "text": "Ratio: turns of one wheel for each turn of another.", "on": "puzzle 14 matches"},
+ "w.rosemaling": {"who": "narrator", "name": "", "text": "Rosemaling: flowers painted on wood, a craft from Norway.", "on": "the first Flower is placed (puzzle 3)"},
+ "w.lacquer": {"who": "narrator", "name": "", "text": "Lacquer: a hard, shiny paint made of many thin coats.", "on": "c6.end.1 (the sleigh is complete)"},
+ "w.aurora": {"who": "narrator", "name": "", "text": "Aurora: particles from the Sun make the high air glow.", "on": "end.2"},
+ "w.chain": {"who": "narrator", "name": "", "text": "Chain: a loop of links that makes two gears turn together.", "on": "puzzle 16 matches"}
 }
 }
 ```
@@ -303,14 +315,14 @@ The **rest** scene is a framed picture of the sleigh yard at the night's own tim
 
 ### 2.8 The ending
 
-After the seat choice: the ending scene is a short picture-book (6.9, scene "ending"): the sleigh on the ice at blue noon under aurora (`end.1`, `end.2`), the far shore with lanterns, Mommy and Daddy holding them (`end.3`, `end.4`), the children at the shore lifting out parcels (`end.5` to `end.8`; `end.spare` and `end.seat` when they apply), then back in the workshop, Ylva's hands warm (rose tint), the tomte's bowl of porridge on the bench (`end.9`, `end.10`), the last picture: a lit window across the ice and a child opening a parcel (`end.11`). The word seals `lacquer` and `aurora` are earned here. Then the same three tablets as every rest scene (Stay and look, Free play, and Next night becomes **Begin the story again** which asks the New-game question). The story state stays `ended: true`; all puzzles stay open; Continue on the title goes to the hub.
+After the seat choice: the ending scene is a short picture-book (6.9, scene "ending"): the sleigh on the ice at blue noon under aurora (`end.1`, `end.2`), the far shore with lanterns, Mommy and Daddy holding them (`end.3`, `end.4`), the children at the shore lifting out parcels (`end.5` to `end.8`; `end.spare` and `end.seat` when they apply), then back in the workshop, Ylva's hands warm (rose tint), the tomte's bowl of porridge on the bench (`end.9`, `end.10`), the last picture: a lit window across the ice and a child opening a parcel (`end.11`). The word seal `aurora` is earned here (`lacquer` just before, when the sleigh is complete). Then the same three tablets as every rest scene (Stay and look, Free play, and Next night becomes **Begin the story again** which asks the New-game question). The story state stays `ended: true`; all puzzles stay open; Continue on the title goes to the hub.
 
 ### 2.9 Words I know
 
-A word seal is a small round gold seal with an engraved picture and the word, earned at the moment it is first used (the line is spoken and a seal drops onto a ribbon at the top of the Wall). The Wall shows all earned seals; tapping one speaks its line. 14 words, one short sentence each (lines `w.*`). Facts checked:
+A word seal is a small round gold seal with an engraved picture and the word, earned at the moment listed in 2.5 (the line is spoken and a seal drops onto a ribbon at the top of the Wall). The Wall shows all earned seals; tapping one speaks its line. 14 words, one short sentence each (lines `w.*`). Facts checked:
 - A tomte is a Nordic household helper in folk tales, drawn with a red cap. True.
 - Gears: touching gears turn in opposite directions; a gear with 24 teeth turns a gear with 8 teeth three times for its own one turn; a gear in the middle (an idler) changes the direction but not the speed; three gears that all touch cannot turn. All true and computed by `gears.mjs`.
-- Ratio and shaft: speeds multiply through a compound pair. True.
+- Ratio and chain: a chain between two equal sprockets keeps direction and speed, so two gear stages one after the other multiply. True.
 - Rosemaling is traditional decorative painting of flowers on wood from Norway. True.
 - Lacquer is a hard, shiny finish made of many thin coats. True.
 - Aurora is made when charged particles from the Sun strike gases in the high air. True; the line is simplified to "particles from the Sun make the high air glow".
@@ -320,7 +332,7 @@ A word seal is a small round gold seal with an engraved picture and the word, ea
 
 Opened by a small book icon (64 px, top-right of the title) or by a 1.2 second long-press on the game name; it opens a framed scroll over the title with a close tablet. Text (not spoken, no word limit):
 
-- **What this teaches.** First programming without a screen full of code: a sequence of steps (order matters), loops (repeat), a question that picks what happens (if), and finding a mistake by stepping through (debugging). Toy attributes (kind, colour, marks) are the data. Gears: touching gears turn opposite ways, idlers, tooth ratio and speed, shafts. It also practises close comparison with a picture, and mending.
+- **What this teaches.** First programming without a screen full of code: a sequence of steps (order matters), loops (repeat), a question that picks what happens (if), and finding a mistake by stepping through (debugging). Toy attributes (kind, colour, marks) are the data. Gears: touching gears turn opposite ways, idlers, tooth ratio and speed, chains. It also practises close comparison with a picture, and mending.
 - **A question to talk about.** "Which tile did Tott need twice? Could one tile do the job of two?" or "What happens if you swap two tiles?"
 - **Something to do away from the screen.** Wrap something small in paper for someone, or sort a handful of buttons by colour, then by size, saying the rule aloud. A real pair of gears (two jar lids with cardboard teeth) shows the opposite turning.
 - **Credits.** Code-drawn art, sound and story made for Audrey. Fonts: Berkshire Swash and Andika (SIL Open Font Licence, files in `public/fonts`). `VOICE_CREDIT` from `src/sound.js`: "The voices are made by a computer (Supertonic 3)."
@@ -348,7 +360,7 @@ Opened by a small book icon (64 px, top-right of the title) or by a 1.2 second l
 
 Tiles nest: a repeat or an if may hold any tiles, including more repeats and ifs. **The budget** is the number of tiles on the rail, a frame counting as one tile plus what it holds. It is the length of the carved rail (shown as brass pegs) and is part of each puzzle's data. After 600 executed tiles Tott is "tired" (`line.tired`) and stops, so nothing can loop forever; a repeat with too many laps is harmless (laps with no toy under the brush do nothing). **The result** is the row after the pattern ends compared with the Order; every toy must match in all four attributes.
 
-**The belt step.** `n` moves the carriage by `step`: +1 at the start. In the final puzzle the gearbox sets it: clockwise turns of the carriage pinion move the carriage right, anticlockwise left; the speed (an integer 1 to 3) is how many toys it jumps; any other speed leaves the carriage still (`n` does nothing). If the step is negative, the brush starts over the last toy.
+**The belt step.** `n` moves the carriage by `step`. The step is **1 until the gearbox gives another**: with no gear driving the carriage pinion (or in any puzzle without a gearbox) it is +1. In the final puzzle, when a gear train drives the pinion, the step is the pinion's signed speed if that is a whole number from 1 to 3 (clockwise moves the carriage right, anticlockwise left; the speed is how many toys it jumps); any other driven speed leaves the carriage still (`n` does nothing, Tott shrugs). If the step is negative the brush starts over the last toy. On the board of puzzle 19 the only driven speed that can be reached is +3, so the choice she really has is step 1 (leave the gears out) or step 3 (build the train); `verify.mjs` prints the reachable steps and asserts that only step 3 fits the rail.
 
 **Another crate.** Some puzzles carry a second crate with the same rule (`bonus` in the data). After the puzzle is matched, a small tablet **Another crate** offers it; if the pattern does not match it, nothing is lost, the ghosts show what differs and Tott says `bonus.differs`; if it does, `bonus.ok`. It is never required. Puzzle 17 has two required crates in `crates` itself (4 and 9 toys), so `Until the end` is needed.
 
@@ -358,9 +370,9 @@ Tiles nest: a repeat or an if may hold any tiles, including more repeats and ifs
 
 **Geometry in lattice units.** The brass plate has pegs at whole-number coordinates. A gear has a size r in {1, 2, 3} and 8r teeth (8, 16 or 24); its pitch radius is r units. Two gears on pegs at distance d: if d = r1 + r2 their teeth **mesh**; if d < r1 + r2 they **bump** (the dropped gear hops back with a wood knock, `gear.bump`); if d > r1 + r2 they do not touch (`gear.idle` when a gear touches nothing driven). A post is a fixed iron pillar of radius 1 at a lattice point; a gear whose disc overlaps a post bumps. Pegs in a diagonal (3,4) offset let a 16-tooth and a 24-tooth gear mesh at distance 5.
 
-**Turning.** The crank (driver) turns at 1 turn per beat, clockwise (+1) or anticlockwise (-1). A gear meshing a turning gear turns the opposite way, at speed (its neighbour's speed) x (neighbour teeth) / (own teeth). Speeds are exact fractions of crank turns. **Two gears on pegs joined by a shaft** (a brass rod drawn behind the plate, data `links`) turn together at the same speed and direction. A ring of gears that all mesh in an odd cycle (for example 8, 16 and 24 teeth at the corners of a 3-4-5 triangle) is **jammed**: the whole train shudders, nothing turns (`gear.jam`).
+**Turning.** The crank (driver) turns at 1 turn per beat, clockwise (+1) or anticlockwise (-1). A gear meshing a turning gear turns the opposite way, at speed (its neighbour's speed) x (neighbour teeth) / (own teeth). Speeds are exact fractions of crank turns. **Two pegs joined by a chain** (data `links`; a loop of gold links drawn behind the plate round two hidden sprockets of equal size) make the gears on them turn together at the same speed and in the same direction, which is exactly what a chain between equal sprockets does. A ring of gears is **jammed** when its demands cannot all be met: an odd ring of meshing gears (for example 8, 16 and 24 teeth at the corners of a 3-4-5 triangle), or a ring closed through a chain whose speeds disagree. The whole ring shudders and nothing in it turns (`gear.jam`).
 
-**Facts the narration may use, all computed by `gears.mjs`:** touching gears turn opposite ways; a middle gear (idler) changes the direction but not the speed; the speed of the last gear depends only on the first and last gear (24-tooth drives 8-tooth: three turns), not on the ones between; a shaft multiplies two stages (24 to 8 to a shaft to 24 to 8: nine turns); an odd ring jams.
+**Facts the narration may use, all computed by `gears.mjs`:** touching gears turn opposite ways; a middle gear (idler) changes the direction but not the speed; the speed of the last gear depends only on the first and last gear (24-tooth drives 8-tooth: three turns), not on the ones between; a chain multiplies two stages (24 to 8 to a chain to 24 to 8: nine turns); an odd ring jams.
 
 **Goals.** A goal names a peg that must turn: a direction (clockwise like clock hands, or anticlockwise), a speed (turns per crank turn, exactly), or both. A fixed load (the belt drum, the brush wheel) is a gear that is already on its peg. A spindle (the carriage pinion, the quick brush) is a peg that takes whatever gear she puts on it. The goal lamp beside the load shows a gold sun while the goal is met and holds for 1.5 seconds before the puzzle counts as solved.
 
@@ -415,7 +427,7 @@ The plate fills the scene (6.9). The crank turns all the time, slowly (one turn 
 | Brush over no toy | Tott holds the brush up, shrugs | `line.nothing` |
 | Loop that never ends | Tott gets dizzy (spiral eyes) after 24 laps | `line.tired` |
 | Gear placed too close | Hops back to the tray with a knock | `gear.bump` |
-| Odd ring | Train shudders and stops | `gear.jam` |
+| Odd ring, or speeds that disagree | Train shudders and stops | `gear.jam` |
 | Gear touching nothing | Sits still, no arrow | `gear.idle` |
 | Goal met | Gold lamp, arrows turn gold | `gear.met` |
 
@@ -425,15 +437,17 @@ Nothing in the game uses red as a warning (red is paint), a cross, a buzzer, a c
 
 One **Hint** tablet (a lamp, 72 px, top right). Each press moves one rung up; the rung is kept for the puzzle (in `cur.hint`) and falls back to 0 when she solves it or opens another. No penalty and no record anywhere else.
 
-*Line puzzles.* The stored solutions are tried in order and the one with the longest common start with her flattened rail is the guide (ties: the shortest).
-1. **Look here** (`hint.1`): a soft gold pulse around the first toy whose result differs from the Order, and around the first rail place where her rail leaves the guide (or the empty caret at the end). With an empty rail, the pulse is on the first tile of the guide in the chest.
-2. **A partial step** (`hint.2`): a ghost of the guide's next tile appears at that caret, translucent; tapping it makes it real. For a frame, the ghost is the frame with its count.
-3. **Show me** (`hint.3`): ghosts of the whole guide appear on the rail; **Place for me** (the lamp becomes a hand) lays them down one by one; she may also lay them herself. She then plays it.
+**What a hint is made of: edits.** A rail is mended by single **edits**: put in a tile, take a tile off, swap a tile for another, change a repeat count or a look, or move a tile (with everything it holds). These are exactly the edits that `edits.mjs` searches. The **guide** is the stored solution that needs the fewest edits from her current rail (breadth-first up to three edits; farther away, the stored solution with the longest common start; ties go to the shorter one). The rungs use the guide's shortest edit path, so they work for an empty rail, a half-built rail, and a filled rail with bugs (puzzles 9 and 18) alike.
 
-*Gear puzzles.* The stored solutions are compared the same way (by gears already on the right pegs).
-1. **Look here**: the goal peg and the peg of the first missing gear in the chain (counting from the crank) pulse.
-2. **A partial step**: a ghost gear of the right size sits on that peg; tap it to make it real.
-3. **Show me**: ghost gears for the whole solution; **Place for me** lays them.
+*Line puzzles.*
+1. **Look here** (`hint.1`): a soft gold pulse around the first toy whose result differs from the Order, and around the place where the first edit happens (a caret, a tile, a frame's room, or the chest tile to take).
+2. **A partial step** (`hint.2`): only the first edit is shown, as a ghost. An inserted tile is a translucent ghost at its caret; a tile to take off gets a dotted gold ring and a small arrow-out mark; a count to change shows the wanted bead number in ghost; a move shows a dotted ring on the tile and a ghost at its destination. Tapping the ghost makes the edit real.
+3. **Show me** (`hint.3`): every remaining edit is ghosted and numbered; **Do it for me** (the lamp becomes a hand) applies them one by one with the usual animations. She may also make them herself, then play.
+
+*Gear puzzles.* Edits are: put a gear on a peg, take one off, move one. The guide is chosen the same way by pegs.
+1. **Look here**: the goal peg and the peg of the first edit pulse.
+2. **A partial step**: that edit as a ghost gear (or a dotted ring on a gear to take off); tap to make it real.
+3. **Show me**: all edits ghosted and numbered; **Do it for me** applies them.
 
 Hints never speak a solution's tile list in words; they point.
 
@@ -461,17 +475,17 @@ Controls are `<button>` elements with `aria-label` set to icon word; the pegs an
 All 19 puzzles are one JSON block (4.6). `docs/proto/verify.mjs` parses that block out of this file, so the data and the numbers below cannot drift apart. It uses two small reference engines, `vm.mjs` (the pattern machine) and `gears.mjs` (the gearbox), to prove:
 
 - every stored solution solves every crate, stays within the budget and uses only tiles in the chest (and looks the puzzle offers);
-- for the line puzzles, an **exhaustive count** of all programs up to a size (programs are merged when they behave the same on the crates and ten random probe rows, which is exact for counting classes and sound for "none exists"), so that "shortest solution", "how many shortest solutions" and "none without the new idea" are facts, not hopes; the second crate, where there is one, is used as a filter when counting so that coincidences are not counted;
+- for the line puzzles, an **exhaustive count** of all programs up to a size (programs are merged when they behave the same on the crates and ten random probe rows, which is exact for counting classes and sound for "none exists"), so that "shortest solution", "how many shortest solutions" and "none without the new idea" are facts, not hopes. The second crate, where there is one, is also used as a filter when counting (puzzles 11, 12, 13, 18) so that look-alike programs that only fit the first crate are not counted. **Scope.** Each search covers the puzzle's whole chest (every paint, mark, Next, Cloth, Repeat counts 2 to 8, Until the end, every look it offers) except where the block's `deep` list is shorter, and then for a stated reason: puzzle 12 searches red and blue paint, dab, flower, Next, Repeat of 5 or 6 and one kind look (a second kind look is the same question with the rooms swapped, the doll look never matches, and black paint and the colour looks cannot shorten a program for bare toys); puzzle 13 searches dab, Next, Repeat of 6 and the three colour looks (paint would erase colours that must stay, and flowers are not wanted); puzzle 17 searches dab, flower, cloth, Next, repeats of 3, 4 or 8 and the three kind looks to 7 tiles (paint would erase colours that must stay), and also the flower look to 6 tiles; puzzles 18 and 19 search the whole chest (18 with Repeat of 8). Counts such as "12 ways" are counts of different programs of that size, not of different ideas; most of them differ only in a harmless extra lap count or the order of two independent tiles;
 - for the debug puzzles, that the given pattern fails and what the smallest repair is (edits: replace a tile, change a count, insert, delete, or move a tile with what it holds; breadth-first to three edits);
 - for the gear puzzles, a search over every placement of the tray gears on the pegs (bumps and jams excluded): how many working placements and how many **essential** ones (no gear can be taken away);
 - the gear laws used in the narration (opposite turning, idler, 24-to-8 gives three turns, a 3-4-5 triangle jams, bumps);
 - the lines: speaker ids exist, at most 12 words, plain ASCII, no banned words, and every puzzle has its `intro` and `done` line.
 
-`node docs/proto/verify.mjs` takes seconds and must print `VERIFY OK`. `--deep` repeats the exhaustive searches (about 6 minutes; puzzle 17 alone needs 2 GB of memory, run with `node --max-old-space-size=4000`). The engineer promotes `vm.mjs` and `gears.mjs` to `src/games/toy-factory/machine.js` and `gears.js` unchanged in behaviour and keeps `verify.mjs` as `npm run design:verify` while this file exists.
+`node docs/proto/verify.mjs` takes a few seconds and must print `VERIFY OK`. `--deep` repeats the exhaustive searches; run it per puzzle, for example `node --max-old-space-size=4000 docs/proto/verify.mjs --deep --only=13` (puzzles 1 to 11 and 18 take under 15 seconds each, 12 about 20, 13 about 100, 17 about 5 minutes and up to 3 GB, 19 about 2 seconds). The whole `--deep` run is about 8 minutes and up to 4 GB: do not start it on a busy shared machine. `--only=N` also works without `--deep`. The engineer promotes `vm.mjs` and `gears.mjs` to `src/games/toy-factory/machine.js` and `gears.js` unchanged in behaviour and keeps `verify.mjs` as `npm run design:verify` while this file exists.
 
 ### 4.2 Conventions and the difficulty scale
 
-Toys: `Hr3f`. Programs: `Pr Pb Pk` paint, `d`, `f`, `c`, `n`, `xN( )`, `E( )`, `?c=r( yes | no )` (looks `c=` colour, `k=` kind, `f=1` flower). Gear pegs are named by their coordinates `"x,y"`; a gear solution maps peg to size (1, 2 or 3 for 8, 16 or 24 teeth); `fixed` gears are on the plate already; `links` are shafts.
+Toys: `Hr3f`. Programs: `Pr Pb Pk` paint, `d`, `f`, `c`, `n`, `xN( )`, `E( )`, `?c=r( yes | no )` (looks `c=` colour, `k=` kind, `f=1` flower). Gear pegs are named by their coordinates `"x,y"`; a gear solution maps peg to size (1, 2 or 3 for 8, 16 or 24 teeth); `fixed` gears are on the plate already; `links` are chains.
 
 Difficulty 1 to 10 is the sum of three things judged from the measured data: the new idea (0 to 4), how wide the search is (how many tiles, how many wrong turns that look right: 0 to 3) and how much insight is needed (0 to 3). 1 to 3: a four-year-old can do it with the hands; 4 to 6: a five-year-old needs to think and may need a hint; 7 to 8: a bright seven-year-old must think; 9 and 10: an adult will pause.
 
@@ -488,16 +502,16 @@ Difficulty 1 to 10 is the sum of three things judged from the measured data: the
 | 7 | six-dots | 3 | line | 3 | 4 | 3 tiles (`Pr x6(d)`), 1 way; 25 at 4 tiles | Repeat. Without a repeat the horse needs 7 tiles; the budget is 4. |
 | 8 | whole-row | 3 | line | 4 | 6 | 5 tiles, 3 ways; 165 at 6 | A repeat can carry the brush along the row (`n` inside). No program without a repeat fits in 6. |
 | 9 | sleepy-tott | 3 | debug | 5 | 6 | given pattern is 5 tiles; smallest repair 2 edits, 4 repaired programs | Two bugs (the count is 4 not 5, and Next is missing). Only found by stepping: the run shows the first horse done and four bare. |
-| 10 | dolls-in-dolls | 3 | line | 6 | 6 | 6 tiles, 12 ways, none in 5, every one has a repeat inside a repeat | Nested loops. One level of loop needs 9 tiles. |
-| 11 | flowers-for-red | 4 | line | 4 | 5 | 4 tiles, 4 ways, none in 5 without an if | If, with an empty room. The first and last toys are red, so `x4` is a trap. |
+| 10 | dolls-in-dolls | 3 | line | 6 | 6 | 6 tiles, 20 ways (the outer count may be 4 to 8), none in 5, every one has a repeat inside a repeat | Nested loops. One level of loop needs 9 tiles. |
+| 11 | flowers-for-red | 4 | line | 4 | 5 | 4 tiles, 8 ways (outer count 5 to 8, look red or blue), none in 5 without an if | If, with an empty room. The first and last toys are red, so `x4` is a trap. |
 | 12 | horse-or-rooster | 4 | line | 5 | 8 | none in 7; 8 tiles | If and Otherwise: two kinds, two ways. The budget is exactly the minimum; a second crate (roosters first) checks it. |
 | 13 | three-ways | 4 | line | 7 | 8 | 7 tiles, 16 ways; 223 at 8 | Questions that share work: one dab for all, one more unless red, one more if black. The obvious nested version needs 10 tiles. A look-alike (`x6(d n ...)`) matches the crate but not the second crate. |
 | 14 | quicker-wheel | 5 | gear | 5 | 4 gears | 3 gears, 1 way | Speed ratio: only the first and last gear count; the one 8-tooth gear belongs on the brush wheel. |
 | 15 | two-speeds | 5 | gear | 6 | 3 gears | 2 gears, 1 way | Two goals with different speeds and directions from one crank. |
-| 16 | nine-turns | 5 | gear | 7 | 4 gears | 4 gears, 1 way | A shaft joins two gears so speeds multiply: nine turns, which no single pair can give (the most is three). |
-| 17 | returned-toys | 6 | line, mend | 7 | 8 | none in 7 (exhaustive); 8 tiles with Until the end | Mend only what is broken (horses wiped and given a dot and flower; dolls get a flower; roosters untouched). Two crates (4 and 9 toys): a Repeat holds 8 at most, so Until the end is needed; the nested workaround costs 9. |
-| 18 | the-swap | 6 | debug | 9 | 8 | exactly 2 programs of 6 tiles, none shorter | Swap red and blue, leave black. The given pattern asks two questions in a row, so the second undoes the first and everything ends red (black stays). The repair is one move: put the second question in the first one's Otherwise. A tempting three-colour trick (red to black to blue) fails because black toys turn blue. |
-| 19 | last-sleigh | 6 | line + gear | 10 | 5 tiles, 4 gears | tiles: 5 at belt step 3; at step 1 none up to 5, 6 tiles | The gears do what a question would do. The 24-tooth crank must drive the one 8-tooth gear to give a belt step of 3 (unique four-gear train), then `x3(Pb x3(d) n)` fits in 5; at step 1 the same job needs `E(?k=D(...) n)`, 6 tiles. |
+| 16 | nine-turns | 5 | gear | 7 | 4 gears | 4 gears, 1 way | A chain joins two gears so speeds multiply: nine turns, which no single pair can give (the most is three). |
+| 17 | returned-toys | 6 | line, mend | 8 | 7 | none in 6; 7 tiles, 3 ways, all with Until the end; no program without it fits in 7 (nested repeats cost 8) | Mend only what is broken: horses wiped and given a dot and a flower, dolls given a flower, roosters left alone. Two crates (4 and 9 toys): a Repeat holds 8 at most, so Until the end is needed. The shortest ways are subtle: `E(?k=H(c d\|) ?k=R(\|f) n)` (wipe and dab the horses, then a flower for everything that is not a rooster). |
+| 18 | the-swap | 6 | debug | 9 | 8 | 6 tiles, exactly 4 programs (the two nestings, each with a Repeat of 8 or Until the end), none shorter | Swap red and blue, leave black. The given pattern asks two questions in a row, so the second undoes the first and everything ends red (black stays). The repair is one move: put the second question in the first one's Otherwise. A tempting three-colour trick (red to black to blue) fails because black toys turn blue; so does the two-colour shortcut `?c=b(Pr\|Pb)`. |
+| 19 | last-sleigh | 6 | line + gear | 10 | 5 tiles, 4 gears | belt steps she can reach: +1 (no train) and +3 (the one four-gear train). At +3, 5 tiles (3 ways); at +1 nothing fits in 5, the best is 6 | The gears do what a question would do. At step 1 the same job needs `E(?k=D(Pb x3(d)\|) n)`, 6 tiles, one more than the rail holds; with the 24-tooth crank driving the one 8-tooth gear the belt jumps 3 toys and `x3(Pb x3(d) n)` fits. |
 
 ### 4.4 Notes per puzzle: intent, trap, discovery
 
@@ -518,8 +532,8 @@ Orders come from the night's child; the Order card shows the target above each t
 13. **three-ways.** Red gets one dot, blue two, black three. The shared-work program: one dab for every toy, a second unless it is red, a third if it is black. Ordering of the two ifs does not matter. Hint rung 2 shows the first dab; the question structure is never said.
 14. **quicker-wheel.** Crank 24 teeth, brush wheel a bare peg that must spin three times per crank turn: it needs the 8-tooth gear. A 16 and a 24 reach it through two intermediates.
 15. **two-speeds.** The drum (24 teeth, fixed) must turn clockwise; a bare peg above it must spin three times as fast anticlockwise (an 8-tooth gear on it, which meshes the drum). A 16-tooth gear between crank and drum.
-16. **nine-turns.** A shaft joins `7,9` and `16,4`. 8-tooth gear next to the crank on `7,9`, 24 on the far end of the shaft at `16,4`, a 16 below it, and the last 8-tooth gear on the output: 3 x 3 = 9.
-17. **returned-toys.** Ylva's returned toys: some hand-painted in colours that must stay. The chipped horse of night 4 (if sent) is the first toy of crate A.
+16. **nine-turns.** A chain joins `7,9` and `16,4`. 8-tooth gear next to the crank on `7,9`, 24 on the far end of the chain at `16,4`, a 16 below it, and the last 8-tooth gear on the output: 3 x 3 = 9.
+17. **returned-toys.** Ylva's returned toys: some hand-painted in colours that must stay, so no paint. The chipped horse of night 4 (if sent) is the first toy of crate A. The rail holds 7: `E(?k=H(c d|) ?k=R(|f) n)` (horses wiped and dabbed, then a flower for everything that is not a rooster) or `E(?k=R(|?k=H(c d|) f) n)` (a rooster: nothing; otherwise horses wiped and dabbed, then a flower). The obvious `E(?k=H(c d f|?k=D(f|)) n)` is 8 and does not fit; a Repeat cannot do it either (the long crate has 9 toys and a Repeat counts to 8; two Repeats nested cost one tile more).
 18. **the-swap.** The rail starts holding the pattern that makes everything red. Step shows it: a red toy turns blue, then the second question turns it red again.
 19. **last-sleigh.** Nine toys in threes (doll, horse, rooster); only the dolls (first of each three) want blue paint and three dots. The line scene shows a **Gearbox** tablet; the belt badge shows `x3` once the gears are right.
 
@@ -546,16 +560,16 @@ Orders come from the night's child; the Order card shows the target above each t
  {"n": 7, "id": "six-dots", "ch": 3, "d": 3, "kind": "line", "title": "Six dots", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep"], "budget": 4, "crates": [{"row": "H.0-", "want": "Hr6-"}], "solutions": ["Pr x6(d)", "Pr x2(x3(d))", "Pr x3(d d)"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "dab", "flower", "next"], "reps": [2, 3, 4, 5, 6, 7, 8], "loops": {"rep": 1}, "max": 4}, "noLoop": true, "idea": "Repeat: do it again and again.", "over": [{"p": "Pr d d d d d d"}]},
  {"n": 8, "id": "whole-row", "ch": 3, "d": 4, "kind": "line", "title": "The whole row", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep"], "budget": 6, "crates": [{"row": "H.0- H.0- H.0- H.0- H.0- H.0-", "want": "Hb3- Hb3- Hb3- Hb3- Hb3- Hb3-"}], "solutions": ["x6(Pb x3(d) n)", "x6(Pb d d d n)"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "dab", "flower", "next"], "reps": [2, 3, 4, 5, 6, 7, 8], "loops": {"rep": 1}, "max": 6}, "noLoop": true, "idea": "A repeat can carry the brush along the row."},
  {"n": 9, "id": "sleepy-tott", "ch": 3, "d": 5, "kind": "line", "title": "Sleepy Tott", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep"], "budget": 6, "step": true, "peg": true, "crates": [{"row": "H.0- H.0- H.0- H.0- H.0-", "want": "Hr2f Hr2f Hr2f Hr2f Hr2f"}], "given": "x4(Pr d d f)", "solutions": ["x5(Pr d d f n)", "x5(Pr f d d n)"], "fix": {"minEdits": 2}, "idea": "A pattern can hide two bugs; step through to find them."},
- {"n": 10, "id": "dolls-in-dolls", "ch": 3, "d": 6, "kind": "line", "title": "Dolls in dolls", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep"], "budget": 6, "crates": [{"row": "D.0- D.0- D.0- D.0-", "want": "Dk5f Dk5f Dk5f Dk5f"}], "solutions": ["x4(Pk x5(d) f n)", "x4(Pk f x5(d) n)"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "dab", "flower", "next"], "reps": [2, 3, 4, 5, 6], "loops": {"rep": 1}, "max": 6}, "needsNest": true, "idea": "A repeat inside a repeat.", "over": [{"p": "x4(Pk d d d d d f n)"}]},
- {"n": 11, "id": "flowers-for-red", "ch": 4, "d": 4, "kind": "line", "title": "Flowers for red", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep", "if"], "looks": ["c=r", "c=b", "c=k", "c=."], "budget": 5, "crates": [{"row": "Hr0- Hb0- Hb0- Hr0- Hr0-", "want": "Hr0f Hb0- Hb0- Hr0f Hr0f"}], "bonus": {"row": "Hb0- Hr0- Hr0- Hb0- Hr0-", "want": "Hb0- Hr0f Hr0f Hb0- Hr0f"}, "solutions": ["x5(?c=r(f|) n)", "x5(?c=b(|f) n)"], "deep": {"atoms": ["paint:r", "paint:b", "dab", "flower", "next"], "reps": [4, 5, 6], "conds": [["c", "r"], ["c", "b"]], "loops": {"rep": 1, "if": 1}, "max": 5, "useBonus": true}, "noIf": true, "idea": "If: ask a question about the toy.", "traps": ["x4(?c=r(f|) n)"]},
+ {"n": 10, "id": "dolls-in-dolls", "ch": 3, "d": 6, "kind": "line", "title": "Dolls in dolls", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep"], "budget": 6, "crates": [{"row": "D.0- D.0- D.0- D.0-", "want": "Dk5f Dk5f Dk5f Dk5f"}], "solutions": ["x4(Pk x5(d) f n)", "x4(Pk f x5(d) n)"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "dab", "flower", "next"], "reps": [2, 3, 4, 5, 6, 7, 8], "loops": {"rep": 1}, "max": 6}, "needsNest": true, "idea": "A repeat inside a repeat.", "over": [{"p": "x4(Pk d d d d d f n)"}]},
+ {"n": 11, "id": "flowers-for-red", "ch": 4, "d": 4, "kind": "line", "title": "Flowers for red", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep", "if"], "looks": ["c=r", "c=b", "c=k", "c=."], "budget": 5, "crates": [{"row": "Hr0- Hb0- Hb0- Hr0- Hr0-", "want": "Hr0f Hb0- Hb0- Hr0f Hr0f"}], "bonus": {"row": "Hb0- Hr0- Hr0- Hb0- Hr0-", "want": "Hb0- Hr0f Hr0f Hb0- Hr0f"}, "solutions": ["x5(?c=r(f|) n)", "x5(?c=b(|f) n)"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "dab", "flower", "next"], "reps": [2, 3, 4, 5, 6, 7, 8], "conds": [["c", "r"], ["c", "b"], ["c", "k"], ["c", "."]], "loops": {"rep": 1, "if": 1}, "max": 5, "useBonus": true}, "noIf": true, "idea": "If: ask a question about the toy.", "traps": ["x4(?c=r(f|) n)"]},
  {"n": 12, "id": "horse-or-rooster", "ch": 4, "d": 5, "kind": "line", "title": "Horse or rooster", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep", "if"], "looks": ["k=H", "k=R", "k=D", "c=r", "c=b"], "budget": 8, "crates": [{"row": "H.0- R.0- R.0- H.0- H.0- R.0-", "want": "Hb2- Rr0f Rr0f Hb2- Hb2- Rr0f"}], "bonus": {"row": "R.0- H.0- H.0- R.0- R.0- H.0-", "want": "Rr0f Hb2- Hb2- Rr0f Rr0f Hb2-"}, "solutions": ["x6(?k=H(Pb d d|Pr f) n)", "x6(?k=R(Pr f|Pb d d) n)"], "deep": {"atoms": ["paint:r", "paint:b", "dab", "flower", "next"], "reps": [6], "conds": [["k", "H"]], "loops": {"rep": 1, "if": 1}, "max": 7, "useBonus": true}, "noIf": true, "idea": "If and otherwise: two ways for two kinds.", "traps": ["x6(?k=H(Pb d d|Pr f))"]},
  {"n": 13, "id": "three-ways", "ch": 4, "d": 7, "kind": "line", "title": "Three ways", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep", "if"], "looks": ["c=r", "c=b", "c=k", "k=H"], "budget": 8, "crates": [{"row": "Hr0- Hb0- Hk0- Hb0- Hk0- Hr0-", "want": "Hr1- Hb2- Hk3- Hb2- Hk3- Hr1-"}], "bonus": {"row": "Hk0- Hr0- Hb0- Hk0- Hb0- Hr0-", "want": "Hk3- Hr1- Hb2- Hk3- Hb2- Hr1-"}, "solutions": ["x6(d ?c=r(|d) ?c=k(d|) n)", "x6(d ?c=k(d|) ?c=r(|d) n)"], "deep": {"atoms": ["dab", "next"], "reps": [6], "conds": [["c", "r"], ["c", "b"], ["c", "k"]], "loops": {"rep": 1, "if": 1}, "max": 8, "useBonus": true}, "idea": "Dots that the questions share: one dab for everyone, one more for some.", "note": "the nested version with a separate branch for each colour needs 10 tiles", "over": [{"p": "x6(?c=r(d|?c=b(d d|d d d)) n)"}], "traps": ["x6(d n ?c=r(|d) ?c=k(d|))"]},
  {"n": 14, "id": "quicker-wheel", "ch": 5, "d": 5, "kind": "gear", "title": "A quicker wheel", "board": {"pegs": [[3, 3], [15, 7], [6, 7], [11, 7], [16, 2], [1, 9], [10, 3], [8, 10], [13, 4], [7, 4], [4, 10]], "driver": {"peg": "3,3", "r": 3, "dir": 1}, "fixed": [], "tray": {"1": 1, "2": 2, "3": 1}, "goals": [{"peg": "15,7", "speed": 3}]}, "solutions": [{"15,7": 1, "6,7": 2, "11,7": 3}], "idea": "Only the first and the last gear decide the speed.", "parcel": "Hb2f Hb2f Hb2f"},
  {"n": 15, "id": "two-speeds", "ch": 5, "d": 6, "kind": "gear", "title": "Two speeds", "board": {"pegs": [[3, 7], [13, 7], [13, 3], [8, 7], [8, 3], [8, 11], [13, 11], [3, 3], [3, 11], [17, 7]], "driver": {"peg": "3,7", "r": 3, "dir": 1}, "fixed": [{"peg": "13,7", "r": 3}], "tray": {"1": 1, "2": 1, "3": 1}, "goals": [{"peg": "13,7", "dir": 1}, {"peg": "13,3", "dir": -1, "speed": 3}]}, "solutions": [{"13,3": 1, "8,7": 2}], "idea": "One small gear for the quick wheel; the rest must fit around it.", "parcel": "Hr6- Hr6- Hr6-"},
- {"n": 16, "id": "nine-turns", "ch": 5, "d": 7, "kind": "gear", "title": "Nine turns", "board": {"pegs": [[3, 9], [13, 9], [7, 9], [16, 4], [16, 9], [5, 2], [12, 6], [6, 6], [9, 1]], "driver": {"peg": "3,9", "r": 3, "dir": 1}, "fixed": [], "links": [["7,9", "16,4"]], "tray": {"1": 2, "2": 1, "3": 1}, "goals": [{"peg": "13,9", "speed": 9}]}, "solutions": [{"13,9": 1, "7,9": 1, "16,4": 3, "16,9": 2}], "idea": "A shaft makes two gears turn as one, so speeds multiply.", "parcel": "Db5f Db5f Db5f"},
- {"n": 17, "id": "returned-toys", "ch": 6, "d": 7, "kind": "line", "title": "The returned toys", "chest": ["Pr", "Pb", "Pk", "d", "f", "c", "n", "rep", "if", "end"], "looks": ["k=H", "k=R", "k=D", "f=1"], "budget": 8, "crates": [{"row": "Hr3- Rb1f Dk0- Hb2f", "want": "Hr1f Rb1f Dk0f Hb1f"}, {"row": "Rk0- Hb0f Dr2- Hk4- Rr0f Db0f Hr1- Rb2- Dk0-", "want": "Rk0- Hb1f Dr2f Hk1f Rr0f Db0f Hr1f Rb2- Dk0f"}], "solutions": ["E(?k=H(c d f|?k=D(f|)) n)", "E(?k=H(c d f|) ?k=D(f|) n)"], "deep": {"atoms": ["dab", "flower", "cloth", "next"], "reps": [3, 4, 8], "conds": [["k", "H"], ["k", "D"]], "loops": {"rep": 1, "if": 1, "end": 1}, "max": 7}, "needsEnd": true, "idea": "Mend only what is broken; the row can be any length.", "over": [{"p": "x3(x3(?k=H(c d f|?k=D(f|)) n))"}]},
- {"n": 18, "id": "the-swap", "ch": 6, "d": 9, "kind": "line", "title": "The swap", "chest": ["Pr", "Pb", "Pk", "d", "f", "c", "n", "rep", "if", "end"], "looks": ["c=r", "c=b", "c=k"], "budget": 8, "step": true, "peg": true, "crates": [{"row": "Hr0- Hr0- Hk0- Hb0- Hb0- Hr0- Hk0- Hb0-", "want": "Hb0- Hb0- Hk0- Hr0- Hr0- Hb0- Hk0- Hr0-"}], "bonus": {"row": "Hb0- Hr0- Hk0- Hr0- Hb0- Hb0- Hk0- Hr0-", "want": "Hr0- Hb0- Hk0- Hb0- Hr0- Hr0- Hk0- Hb0-"}, "given": "x8(?c=r(Pb|) ?c=b(Pr|) n)", "solutions": ["x8(?c=r(Pb|?c=b(Pr|)) n)", "x8(?c=b(Pr|?c=r(Pb|)) n)"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "next"], "reps": [8], "conds": [["c", "r"], ["c", "b"], ["c", "k"]], "loops": {"rep": 1, "if": 1}, "max": 6, "useBonus": true}, "idea": "Two questions in a row can undo each other.", "traps": ["x8(?c=r(Pk|) ?c=b(Pr|) ?c=k(Pb|) n)", "x8(?c=b(Pr|Pb) n)"]},
- {"n": 19, "id": "last-sleigh", "ch": 6, "d": 10, "kind": "both", "title": "The last sleigh", "chest": ["Pr", "Pb", "Pk", "d", "f", "c", "n", "rep", "if", "end"], "looks": ["k=D", "k=H", "k=R"], "budget": 5, "crates": [{"row": "D.0- H.0- R.0- D.0- H.0- R.0- D.0- H.0- R.0-", "want": "Db3- H.0- R.0- Db3- H.0- R.0- Db3- H.0- R.0-"}], "gear": {"pegs": [[3, 6], [15, 8], [12, 8], [7, 6], [12, 3], [7, 3], [15, 1], [3, 9], [11, 11]], "driver": {"peg": "3,6", "r": 3, "dir": 1}, "fixed": [], "tray": {"1": 1, "2": 2, "3": 1}, "goals": [{"peg": "15,8", "speed": 3, "dir": 1}], "carriage": "15,8"}, "gearSolution": {"15,8": 1, "12,8": 2, "12,3": 3, "7,3": 2}, "solutions": ["x3(Pb x3(d) n)", "E(Pb x3(d) n)"], "deep": {"atoms": ["paint:b", "dab", "next"], "reps": [3, 9], "conds": [["k", "D"]], "loops": {"rep": 1, "if": 1, "end": 1}, "max": 6, "step": 1}, "idea": "The gears can do what a question would do.", "over": [{"p": "E(?k=D(Pb x3(d)|) n)", "step": 1}]}
+ {"n": 16, "id": "nine-turns", "ch": 5, "d": 7, "kind": "gear", "title": "Nine turns", "board": {"pegs": [[3, 9], [13, 9], [7, 9], [16, 4], [16, 9], [5, 2], [12, 6], [6, 6], [9, 1]], "driver": {"peg": "3,9", "r": 3, "dir": 1}, "fixed": [], "links": [["7,9", "16,4"]], "tray": {"1": 2, "2": 1, "3": 1}, "goals": [{"peg": "13,9", "speed": 9}]}, "solutions": [{"13,9": 1, "7,9": 1, "16,4": 3, "16,9": 2}], "idea": "A chain makes two gears turn together, so speeds multiply.", "parcel": "Db5f Db5f Db5f"},
+ {"n": 17, "id": "returned-toys", "ch": 6, "d": 8, "kind": "line", "title": "The returned toys", "chest": ["Pr", "Pb", "Pk", "d", "f", "c", "n", "rep", "if", "end"], "looks": ["k=H", "k=R", "k=D", "f=1"], "budget": 7, "crates": [{"row": "Hr3- Rb1f Dk0- Hb2f", "want": "Hr1f Rb1f Dk0f Hb1f"}, {"row": "Rk0- Hb0f Dr2- Hk4- Rr0f Db0f Hr1- Rb2- Dk0-", "want": "Rk0- Hb1f Dr2f Hk1f Rr0f Db0f Hr1f Rb2- Dk0f"}], "solutions": ["E(?k=R(|?k=H(c d|) f) n)", "E(?k=H(c d|) ?k=R(|f) n)"], "deep": {"atoms": ["dab", "flower", "cloth", "next"], "reps": [3, 4, 8], "conds": [["k", "H"], ["k", "R"], ["k", "D"]], "loops": {"rep": 1, "if": 1, "end": 1}, "max": 7}, "needsEnd": true, "idea": "Mend only what is broken; the row can be any length.", "over": [{"p": "E(?k=H(c d f|?k=D(f|)) n)"}, {"p": "x3(x3(?k=R(|?k=H(c d|) f) n))"}]},
+ {"n": 18, "id": "the-swap", "ch": 6, "d": 9, "kind": "line", "title": "The swap", "chest": ["Pr", "Pb", "Pk", "d", "f", "c", "n", "rep", "if", "end"], "looks": ["c=r", "c=b", "c=k"], "budget": 8, "step": true, "peg": true, "crates": [{"row": "Hr0- Hr0- Hk0- Hb0- Hb0- Hr0- Hk0- Hb0-", "want": "Hb0- Hb0- Hk0- Hr0- Hr0- Hb0- Hk0- Hr0-"}], "bonus": {"row": "Hb0- Hr0- Hk0- Hr0- Hb0- Hb0- Hk0- Hr0-", "want": "Hr0- Hb0- Hk0- Hb0- Hr0- Hr0- Hk0- Hb0-"}, "given": "x8(?c=r(Pb|) ?c=b(Pr|) n)", "solutions": ["x8(?c=r(Pb|?c=b(Pr|)) n)", "x8(?c=b(Pr|?c=r(Pb|)) n)"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "dab", "flower", "cloth", "next"], "reps": [8], "conds": [["c", "r"], ["c", "b"], ["c", "k"]], "loops": {"rep": 1, "if": 1, "end": 1}, "max": 6, "useBonus": true}, "idea": "Two questions in a row can undo each other.", "traps": ["x8(?c=r(Pk|) ?c=b(Pr|) ?c=k(Pb|) n)", "x8(?c=b(Pr|Pb) n)"]},
+ {"n": 19, "id": "last-sleigh", "ch": 6, "d": 10, "kind": "both", "title": "The last sleigh", "chest": ["Pr", "Pb", "Pk", "d", "f", "c", "n", "rep", "if", "end"], "looks": ["k=D", "k=H", "k=R"], "budget": 5, "crates": [{"row": "D.0- H.0- R.0- D.0- H.0- R.0- D.0- H.0- R.0-", "want": "Db3- H.0- R.0- Db3- H.0- R.0- Db3- H.0- R.0-"}], "gear": {"pegs": [[3, 6], [15, 8], [12, 8], [7, 6], [12, 3], [7, 3], [15, 1], [3, 9], [11, 11]], "driver": {"peg": "3,6", "r": 3, "dir": 1}, "fixed": [], "tray": {"1": 1, "2": 2, "3": 1}, "goals": [{"peg": "15,8", "speed": 3, "dir": 1}], "carriage": "15,8"}, "gearSolution": {"15,8": 1, "12,8": 2, "12,3": 3, "7,3": 2}, "solutions": ["x3(Pb x3(d) n)", "E(Pb x3(d) n)"], "idea": "The gears can do what a question would do.", "over": [{"p": "E(?k=D(Pb x3(d)|) n)", "step": 1}]}
 ]
 }
 ```
@@ -587,7 +601,7 @@ Open from the title (**Free play**) and from every rest scene; the **workshop hu
 
 **Free Line.** The Line scene with no Order and no budget (24 tiles). Her row: 6 toys by default, each toy cell tappable to cycle through kind and colour (or **Shuffle**, **From my shelf** to use six of her shelf toys). The chest holds every tile she has met so far (night 1's tiles at the start; frames appear after the night that teaches them). **Play**, **Step**, **Undo**, **Clear** as usual. **Hang on the wall** (84 px) saves the rail with its row to the Wall's "mine" row (6 at most; the oldest can be replaced). No goals; Tott says `freeline.say` once.
 
-**Gear Garden** (after night 2). The Gearbox scene with all pegs of a 5 x 4 grid at 4 units plus eight off-grid pegs, unlimited gears of 8, 16 and 24 teeth and a shaft tool (tap two pegs to join them). No goals. The crank can be flipped (tap its handle). Each gear shows its direction arrow and speed badge. Jams shudder, bumps hop. Nothing is saved except `free.garden` (gear placements, so the Garden is as she left it).
+**Gear Garden** (after night 2). The Gearbox scene with all pegs of a 5 x 4 grid at 4 units plus eight off-grid pegs, unlimited gears of 8, 16 and 24 teeth and a chain tool (tap two pegs to join them). No goals. The crank can be flipped (tap its handle). Each gear shows its direction arrow and speed badge. Jams shudder, bumps hop. Nothing is saved except `free.garden` (gear placements, so the Garden is as she left it).
 
 ### 5.5 Visiting rules
 
@@ -691,9 +705,9 @@ Attributes are drawn as follows (coordinates in the 120 box):
 
 ### 6.6 Gears (`gearSvg`)
 
-A gear of `n` teeth and size r: an ink outline polygon with `n` trapezoid teeth (pitch radius `r` units, tooth height 3.2 u outside and 3.4 u inside the pitch circle), a face in the size's colour (**8 teeth gold, 16 teeth blue, 24 teeth red**, so size is also visible from colour and from the printed number), a gold ring at 82 percent of the radius, six dark spoke windows, six cream studs, a gold hub with the tooth count in Berkshire Swash (font size `max(11, 0.34 r)`) and a sheen. The crank (driver) is black lacquer with a gold crank handle and a windmill-vane emblem; the drum is black with a red hoop and a belt picture; the brush wheel is cream with blue stripes and a brush picture; the carriage pinion is brass with a small carriage picture; a post is an iron pillar with a gold cap. A shaft is a brass rod (6 px, gold gradient) drawn under the gears between its two pegs with a flange ring at each end. Pegs: brass studs with a ring (64 px hit area, drawn at 20 px).
+A gear of `n` teeth and size r: an ink outline polygon with `n` trapezoid teeth (pitch radius `r` units, tooth height 3.2 u outside and 3.4 u inside the pitch circle), a face in the size's colour (**8 teeth gold, 16 teeth blue, 24 teeth red**, so size is also visible from colour and from the printed number), a gold ring at 82 percent of the radius, six dark spoke windows, six cream studs, a gold hub with the tooth count in Berkshire Swash (font size `max(11, 0.34 r)`) and a sheen. The crank (driver) is black lacquer with a gold crank handle and a windmill-vane emblem; the drum is black with a red hoop and a belt picture; the brush wheel is cream with blue stripes and a brush picture; the carriage pinion is brass with a small carriage picture; a post is an iron pillar with a gold cap. A chain is drawn under the gears between its two pegs: a loop of gold links (6 px) round two hidden equal sprockets, with a small gold boss at each peg. Pegs: brass studs with a ring (64 px hit area, drawn at 20 px).
 
-**Phasing so teeth really mesh** (visual only): when a gear A (angle `thetaA`, teeth `nA`) drives B (teeth `nB`) along the contact direction `phi` (the angle from A's centre to B's): put A so a tooth points at `phi` at start (`thetaA0 = phi`); then `thetaB0 = phi + 180 degrees - 180/nB` and thereafter `thetaB = thetaB0 - (thetaA - thetaA0) * nA / nB`. Propagate from the crank outward along the tree of meshes. Shaft partners copy the angle.
+**Phasing so teeth really mesh** (visual only): when a gear A (angle `thetaA`, teeth `nA`) drives B (teeth `nB`) along the contact direction `phi` (the angle from A's centre to B's): put A so a tooth points at `phi` at start (`thetaA0 = phi`); then `thetaB0 = phi + 180 degrees - 180/nB` and thereafter `thetaB = thetaB0 - (thetaA - thetaA0) * nA / nB`. Propagate from the crank outward along the tree of meshes. Chain partners copy the angle.
 
 ### 6.7 Characters, states and designs
 
@@ -737,9 +751,9 @@ Hair colours always come from `CAST[id].hair` and style from `CAST[id].style` (p
 
 Design sizes: landscape 1024 x 768, portrait 768 x 1024; other sizes scale the picture by `min(W / 1024, H / 768)` (landscape) or `min(W / 768, H / 1024)` (portrait), stretch background layers to the full viewport (sky and ground are drawn extra wide or tall), and keep every control at its pixel size, anchored to the edges (never scaled below 64 px). 1366x1024 and 744x1133 use the same layouts with the extra room going to the picture. Phones (390x844, 844x390) use the portrait or landscape layout with smaller pictures and the wrapping rules in 3.8; they are "usable", not composed. Safe-area insets are added to every fixed position. `layout.js` is a pure function per scene returning rectangles so that the layout test can check overlaps and bounds.
 
-**HUD (every scene).** Home 72 x 72 at (12 + left inset, 12 + top inset). Right cluster, right-aligned at 12 px from the edge, 72 x 72 each, gap 10: Sound, Read again (puzzle and talk scenes), Hint (puzzle scenes). The banner plaque (64 high) sits between them. No scene puts art or text under the HUD except the picture itself.
+**HUD (every scene).** Home 72 x 72 at (12 + left inset, 12 + top inset). Right cluster, right-aligned at 12 px from the edge, 72 x 72 each, gap 10, from the right: Hint (puzzle scenes), Read again (talk and puzzle scenes), Voice (a speaker with waves; hook `voice`), Sound (a note; hook `sound`). The banner plaque (64 high) sits between Home and the cluster: at most 580 px wide in landscape, about 330 px in portrait, where it drops its seals and uses 24 px type. No scene puts art or text under the HUD except the picture itself.
 
-1. **Title.** Landscape: layers back to front: sky (aurora ribbons across the upper left, y 40 to 260), the **moon** at (780, 170) r 40 with a protected radius of 110 px (nothing over it), far pines (y 380 to 560), the **workshop** (x 250 to 620, y 330 to 600: black timber, red door, two gold lit windows, a steep snowy roof, a chimney with smoke), near pines at both edges, snow ground from y 570, the sleigh with parcels (x 640 to 900, y 520 to 640), a lantern post. The **sign** that carries the name: a black lacquer board with a red bead border and gold diamond notch hung from two carved brackets over the left of the picture, x 150 to 590 by y 100 to 220 (440 x 120), "Toy Factory" in Berkshire Swash 64 px gold with ink outline, a rosette at each end; it never overlaps the moon or the faces. **Audrey and Tott** at the lower left (x 40 to 240, y 500 to 676), facing the house, waving. Buttons in a row at y 690 to 752, centred: **Begin** (280 x 84) with **Free play** (180 x 64); with a save: **New game** (180 x 64), **Continue** (320 x 84, its second line shows "Night 3 . Six dots" in Andika 15), **Free play** (180 x 64). Top right: Sound and the book icon for the grown-ups' note (72 each). Portrait: moon at (570, 210) r 46; aurora y 80 to 300; the sign 560 x 150 at x 104 to 664, y 330 to 480 between two carved posts; the workshop x 150 to 620, y 500 to 760; sleigh left foreground x 20 to 330, y 760 to 860; Audrey and Tott right foreground x 520 to 740, y 740 to 900; buttons: Continue or Begin (340 x 84) at y 822 to 906, then a row of New game and Free play (each 150 x 64) at y 918 to 982 (bottom inset added).
+1. **Title.** Landscape: layers back to front: sky (aurora ribbons across the upper left, y 40 to 260), the **moon** at (780, 170) r 40 with a protected radius of 110 px (nothing over it), far pines (y 380 to 560), the **workshop** (x 250 to 620, y 330 to 600: black timber, red door, two gold lit windows, a steep snowy roof, a chimney with smoke), near pines at both edges, snow ground from y 570, the sleigh with parcels (x 640 to 900, y 520 to 640), a lantern post. The **sign** that carries the name: a black lacquer board with a red bead border and gold diamond notch hung from two carved brackets over the left of the picture, x 150 to 590 by y 100 to 220 (440 x 120), "Toy Factory" in Berkshire Swash 64 px gold with ink outline, a rosette at each end; it never overlaps the moon or the faces. **Audrey and Tott** at the lower left (x 40 to 240, y 500 to 676), facing the house, waving. Buttons in a row at y 690 to 752, centred: **Begin** (280 x 84) with **Free play** (180 x 64); with a save: **New game** (180 x 64), **Continue** (320 x 84, its second line shows "Night 3 . Six dots" in Andika 15), **Free play** (180 x 64). Top right: Sound, Voice and the book icon for the grown-ups' note (72 each). Portrait: moon at (570, 210) r 46; aurora y 80 to 300; the sign 560 x 150 at x 104 to 664, y 330 to 480 between two carved posts; the workshop x 150 to 620, y 500 to 760; sleigh left foreground x 20 to 330, y 760 to 860; Audrey and Tott right foreground x 520 to 740, y 740 to 900; buttons: Continue or Begin (340 x 84) at y 822 to 906, then a row of New game and Free play (each 150 x 64) at y 918 to 982 (bottom inset added).
 2. **New-game question.** Over the dimmed title (black at 55 percent), one frame 560 x 360 (landscape) or 640 x 420 (portrait): Tott holding a closed storybook (picture 200 px), the line `confirm.say` in the plaque style, and two equal tablets (each 220 x 64): **Keep my story** and **Begin again**. Hook names `keep-story`, `confirm-new`.
 3. **Grown-ups' note.** A cream-on-black scroll frame 640 x 560 (landscape) or 600 x 760 (portrait), headings in Berkshire, body in Andika 20 with its own inner scroll, a close tablet 72 at the top right of the frame, a small row of credits.
 4. **Talk (the picture book).** The illustration fills the screen above the plaque. Landscape: picture y 0 to 560 (HUD over it), plaque x 24 to 1000, y 572 to 748 (176 high): name tab on the top left edge, text x 48 to 800 in 28 px Andika 700 (up to three lines), speaker 72 at x 816, **Next** 84 x 84 at x 900 to 984. Portrait: picture y 0 to 700, plaque y 716 to 990 (274 high, 26 px text, four lines), speaker and Next bottom right. Figures stand with feet no lower than the plaque's top minus 24 px; at least 200 px tall in landscape; faces never under the plaque or HUD. Pictures (one per beat group): prologue 1 the polar night sky with a blue noon band (no people); 2 Kallby seen from above, lit windows; 3 the frozen fjord with Isby's far lights and a buried road; 4 a lone sleigh in a shed under cloth; 5 six lanterns on a string, the first lit; night 1 the workshop bench with Ylva (cold hands), Tott peeking over the bench; letters: the child's portrait (letter frame in front, child at the left); night 2 the gear cellar and the windmill axle; night 3 the loft with drying toys; night 4 the sorting hall; night 5 the crank tower at dawn; night 6 the workshop with every lamp lit.
@@ -752,8 +766,8 @@ Design sizes: landscape 1024 x 768, portrait 768 x 1024; other sizes scale the p
 11. **Workshop hub** (Free play). A wide interior of the workshop with five carved objects as buttons with their own tablet label under each (84 px high, label Berkshire 22): Toy Bench at the left (x 30 to 290, y 340 to 620), Free Line (x 300 to 560, y 300 to 600), Gear Garden (a great wheel on the back wall, x 450 to 650, y 120 to 300, drawn only after night 2), the Sleigh door (x 620 to 820, y 300 to 620, the yard and sleigh seen through it), the Wall (x 820 to 1000, y 200 to 600). Tott and Ylva idle at the bottom centre; the strip `hub.say` at the top. Portrait: a 2 x 3 arrangement of the same objects, each about 340 x 280, with the figures at the bottom.
 12. **Toy Bench.** Landscape: stage (12, 92, 588, 664) with the lathe and the toy 300 px tall swinging slowly; the shelf strip at the bottom of the stage, 12 slots in two rows of six (64 px each); controls (612, 92, 400, 664): kind (three tablets 120 x 84), colour (four tablets 90 x 72), dots stepper (minus, big number, plus: 64 px each), flower toggle (84 x 64), motif (three tablets 64), **Put on my shelf** (84, primary). Portrait: stage (12, 92, 744, 430); controls in two columns y 530 to 800; shelf rows y 810 to 950; the primary tablet at the bottom right.
 13. **Free Line.** The Line scene without an Order row, with the row editor (tap a toy cell to cycle kind and colour; **Shuffle** and **From my shelf** tablets of 64 px at the top right of the window), a rail of up to 24 tiles (two rows when needed), and **Hang on the wall** (84) in place of Another crate.
-14. **Gear Garden.** The Gear scene without goals; the right column holds four infinite stacks (8, 16, 24 teeth and a shaft tool), a **Flip crank** tablet (84) and Undo and Clear.
-15. **Sleigh visit.** The yard with the sleigh large (x 140 to 900, y 250 to 600, parcels in six stacks), the front seat and four back hooks; a shelf toy tray at the bottom when she is placing an extra; **Back** (84, bottom left) and **Wall** (84, bottom right). Parcel card: frame 560 x 420 with the row of toys, the pattern strip, **Watch** (64) and close (64).
+14. **Gear Garden.** The Gear scene without goals; the right column holds four infinite stacks (8, 16, 24 teeth and a chain tool), a **Flip crank** tablet (84) and Undo and Clear.
+15. **Sleigh visit.** The yard with the sleigh large (x 140 to 900, y 250 to 600, parcels in six stacks), the front seat and four back hooks; a shelf toy tray at the bottom when she is placing an extra; **Back** (84, bottom left) and **Wall** (84, bottom right). Portrait: the sleigh y 200 to 520 scaled to the width (x 24 to 744) with the parcels in six stacks, the seat and hooks as a row at y 540 to 620, the shelf tray y 640 to 760 when she is placing an extra, **Back** and **Wall** at y 880 to 964. Parcel card: frame 560 x 420 with the row of toys, the pattern strip, **Watch** (64) and close (64).
 16. **Wall.** Frame (12, 92, 1000, 664): the seal ribbon (14 seals, 64 px, y 100 to 164; portrait: two rows of seven); strip grid (landscape 7 columns by 4 rows of 140 x 130 cells at y 180 to 700; portrait 5 by 5 cells of 148 x 112 at y 250 to 810); the "mine" row is the last row; **Back** (84) bottom left, **Sleigh** (84) bottom right. A strip opens a replay card like the parcel card.
 17. **Ending.** Talk layout with its own pictures: the sleigh on the ice at blue noon under a huge aurora (end.1, end.2); the shore with lanterns and Mommy and Daddy (end.3, end.4); the children lifting parcels (end.5 to end.8; the shiny horse and the seat toy visible if given); Ylva's warm hands at the bench and the porridge bowl (end.9, end.10); the last picture: a lit window across the ice with a small figure opening a parcel (end.11). After it, the rest scene's three tablets.
 18. **Chip mending** (night 4). The line scene reduced to one large toy (200 px, centre), the chest with only Cloth and Flower, no rail, no card; a **Done** tablet (84) appears when the flower is whole.
@@ -919,14 +933,14 @@ game.css           layout and states only; art comes from art/
 | File | Asserts |
 |---|---|
 | `machine.test.js` | each tile's effect (paint covers dots and flower; dots cap 8; flower idempotent; cloth keeps colour; Next by step plus 1, minus 1, 2, 3, 0); If with no toy takes Otherwise; Until the end stops at the last toy and at 24 laps; 600-tile tired guard; parse and unparse round trip; size counts frames and contents; text notation errors throw |
-| `gears.test.js` | mesh, bump and non-touch by distance; opposite turning; idler keeps speed; 24 to 8 gives 3; 3-4-5 triangle jams; shaft copies speed; post bump; the phase formula keeps a tooth at the contact point |
-| `puzzles.test.js` | for all 19 puzzles: stored solutions solve every crate within budget with only chest tiles; `over` solve but exceed the budget; `traps` do not solve; debug `given` fails and the smallest repair is as stated (2 edits for puzzle 9, 1 move for puzzle 18); gear: stored solutions meet goals, essential-solution counts match 4.3; puzzle 19: the stored gears give step 3 and the stored rail solves it; no 5-tile solution at step 1 (flat search); the second crate checks of puzzles 11, 12, 13, 18 |
+| `gears.test.js` | mesh, bump and non-touch by distance; opposite turning; idler keeps speed; 24 to 8 gives 3; 3-4-5 triangle jams; chain copies speed; post bump; the phase formula keeps a tooth at the contact point |
+| `puzzles.test.js` | for all 19 puzzles: stored solutions solve every crate within budget with only chest tiles; `over` solve but exceed the budget; `traps` do not solve; debug `given` fails and the smallest repair is as stated (2 edits for puzzle 9, 1 move for puzzle 18); gear: stored solutions meet goals, essential-solution counts match 4.3; puzzle 19: the stored gears give step 3 and the stored rail solves it; the belt steps reachable on the final board are +1 and +3 and only +3 fits the rail; the second crate checks of puzzles 11, 12, 13, 18 |
 | `design-data.test.js` | the two JSON blocks in `docs/DESIGN.md` are byte-identical to `data/puzzles.json` and `data/lines.json` |
 | `lines.test.js` | the lint of 4.1: speakers in `SPEAKERS`, at most 12 words, ASCII, banned words, every puzzle has `intro` and `done`, every line id used by `story.js` exists |
 | `save.test.js` | fresh; junk strings; the gate's two values; arrays and numbers where objects belong; v99 with extra fields; v1 full and flat samples migrate as in section 8; a rail that is too long or uses a missing tile is dropped; gears with a bump are dropped; storage that throws on get and set; save then load round trip; a puzzle `cur` restores exactly; every one of 200 seeded random mutations of a valid save loads without throwing |
 | `story.test.js` | the flow: begin, prologue, night 1 opening, puzzles, loading, rest; Next night never fires by itself; the pause is offered once per sitting after the third night and not again; choices set flags and their lines; the ending needs the seat choice; New game keeps the shelf |
 | `rail.test.js` | insert, move, remove with frames; the budget and rail-full result; undo and clear and undo again; nearest caret within the magnet and the fallback to the end; frames carry their contents when moved; stop pegs; text round trip |
-| `hints.test.js` | the guide is the stored solution with the longest common start; rung 1 points at the first differing toy and the divergence caret; rung 2 gives the next tile; rung 3 gives all; for gears the same by pegs |
+| `hints.test.js` | the guide is the stored solution with the fewest edits from the rail (insert, remove, replace, change a count or look, move; up to three edits, else the longest common start); from an empty rail, a half-built rail, and the given rails of puzzles 9 (two edits) and 18 (one move) rung 1 points at the first differing toy and the first edit, rung 2 is exactly the first edit, rung 3 is every edit and applying them solves the puzzle; for gears the same by pegs |
 | `layout.test.js` | for each scene and each of the eight views in `IPAD_VIEWS` plus 390x844 and 844x390: every rectangle inside the viewport minus insets, controls at least 64 px (main actions 84), no two controls overlapping, the plaque not under the HUD, the toy row and the Order row aligned |
 | `art.test.js` | palette contrast pairs at least 4.5; `toySvg` draws exactly `d` dot circles for each kind; `gearSvg(n)` has n teeth; every generator returns balanced SVG with unique ids; font files and licence files exist in `public/fonts`; `sw.js` REQUIRED paths exist |
 | `sfx.test.js` | with a fake mixer every cue plays, no gain above .07, the 90 ms debounce, no mixer returns false |
@@ -958,7 +972,7 @@ window.__sparkleTest = {
     };
   },
   solution(i = 0) {},   // the open puzzle's stored solution i: program text, or a gear map
-  button(name) {},      // begin continue new confirm-new keep-story freeplay grownups close home sound read hint play step fast stop undo clear hand teach next another gearbox back
+  button(name) {},      // begin continue new confirm-new keep-story freeplay grownups close home sound voice read hint play step fast stop undo clear hand teach next another gearbox back
                         // talk-next choice:<n> parcel:<i> sleigh rest-stay rest-next rest-free pause-rest pause-go hub:bench hub:line hub:garden hub:sleigh hub:wall
   tilePoint(code) {},   // chest tile centre: Pr Pb Pk d f n c rep if end
   slotPoint(i) {},      // rail caret i (0..railCount) or 'end'
@@ -975,7 +989,7 @@ window.__sparkleTest = {
 1. Wait for the hook; assert `screen === 'title'` and `hasSave === false`; `shot('title')`.
 2. `press('begin')`; while the screen is `talk`, press `talk-next` (the story is fully tappable: the first tap finishes a line, the next advances; both count). The prologue and night 1's opening are 11 beats. Stop when `screen === 'line'` and `puzzleId === 'by-hand'`.
 3. **Puzzle 1 by hand**: tap `tilePoint('Pr')`; assert `railCount === 1` and `matched`; `shot('hand')`; press `teach`; wait `solved`.
-4. `press('next')`. **Puzzle 2 by drag**: for each tile of `solution()` (`Pb n Pb`), drag from `tilePoint(code)` to `slotPoint('end')`, wait for `railCount` to grow; press `fast`, then `play`; wait `solved` (up to 15 s); `shot('solved')`.
+4. `press('next')`. **Puzzle 2 by drag**: for each tile of `solution()` (`Pb n Pb`), drag from `tilePoint(code)` to `slotPoint('end')`, wait for `railCount` to grow; press `play`; wait `solved` (up to 15 s; three tiles finish in under two seconds); `shot('solved')`.
 5. `press('next')`. **Puzzle 3 by tap, tap**: for the first four tiles of `solution()` tap `tilePoint(code)` then `slotPoint('end')`; assert `railCount === 4`; `shot('half')`. Record `rail` and `puzzleId`.
 6. `await reload()`; wait for the title; assert `canContinue`; `press('continue')`; wait for the line screen; assert `puzzleId` is the same and `rail` equals the recorded text. `continued = true`.
 7. `await reload()`; wait for the title; `press('new')`; assert `screen === 'confirm'`; `press('confirm-new')`; wait for `screen === 'title'`, `started === false` and `done.length === 0`; `shot('end')`. `reset = true`.
