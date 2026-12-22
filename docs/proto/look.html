@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Look sheet for Toy Factory (DESIGN.md section 6). Static and self-contained: open it in Chrome.
+     It is the reference for palette, lacquer, toys, gears, tiles, frame, plates and the three people.
+     Copy the generator functions into src/games/toy-factory/art/ when building. Fonts are read from ../../public/fonts once step 1 of section 10 has copied them. -->
+<meta charset="utf-8">
+<title>Toy Factory look sheet</title>
+<style>
+@font-face { font-family: 'Berkshire Swash'; src: url('../../public/fonts/berkshire-swash-latin-400-normal.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Andika'; src: url('../../public/fonts/andika-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'Andika'; src: url('../../public/fonts/andika-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: block; }
+:root {
+  --ink: #0E0B0F; --lacq: #1A141C; --lacq-hi: #2C2230;
+  --red: #8E1B1F; --red-hi: #C23A34; --red-lo: #5C0F14;
+  --cream: #F4EBD9; --sky: #7FB4D6; --sky-lo: #4C86B3; --sky-hi: #BFE0F0;
+  --gold: #E2B04A; --gold-hi: #F6D77A; --gold-lo: #9A6A1E;
+  --night: #0A1428; --night-hi: #16305A; --pine: #0F2A2A; --pine-hi: #1F4A48; --snow: #DDE8F2;
+}
+html, body { margin: 0; background: #0A1428; color: var(--cream); font-family: Andika, sans-serif; }
+#sheet { width: 1280px; height: 1010px; position: relative; overflow: hidden; }
+canvas#sky { position: absolute; left: 0; top: 0; width: 1280px; height: 330px; }
+.row { position: absolute; display: flex; align-items: flex-end; gap: 14px; }
+.cap { font: 700 13px Andika; color: var(--cream); opacity: .75; text-align: center; margin-top: 4px; }
+svg { overflow: visible; }
+</style>
+<div id="sheet"></div>
+<script type="module" src="look.js"></script>
