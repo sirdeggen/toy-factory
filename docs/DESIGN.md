@@ -557,3 +557,244 @@ Orders come from the night's child; the Order card shows the target above each t
 ]
 }
 ```
+
+## 5. What she builds, how it is kept, how it is visited
+
+### 5.1 The sleigh
+
+A large lacquered sleigh (black body, red runners with gold scrolls, a tall carved dragon-prow that is a horse head) that grows with her work.
+- **Parcels.** One parcel per solved puzzle (19 in all), brown paper with a folk-print wrapper and a ribbon in the colour she chose; the first toys of the puzzle's row peek out of the top (gear puzzles use their `parcel` row). Parcels are stacked in six groups, one per night, front to back, so the sleigh visibly fills night by night. A solved puzzle that she opens again (Another crate, Stay and look) never adds a second parcel.
+- **The front seat.** Empty until the night-6 choice; then it holds the toy she gave, in a small carved seat with a lantern.
+- **Extras.** Four hooks on the back rail. From the Sleigh visit she may hang any toy from her shelf on a hook (tap a shelf toy, tap a hook); these are gifts beyond the story, saved in `sleigh.extras`.
+- **The spare horse** (if given) stands at the front corner with a gold ribbon; **the chipped horse** (if sent) shows its chip until puzzle 17 mends it.
+- **Visiting.** Tap a parcel: a card opens (a framed paper, 560 px) showing the whole row of toys large, the child's name, and a small strip of the pattern that made them with **Watch** (replays it on the belt) and a close tablet. Tap the seat or a hook: the toy is shown large with its name-less description. There is no scoring anywhere on the sleigh.
+
+### 5.2 The Pattern Wall
+
+A carved wall in the workshop (black lacquer panels with a red bead border) on which every program she has written is hung as a **pattern strip**: a painted textile band, 150 x 90 px, showing her final rail as small tiles (frames drawn open with their contents; counts as beads) on a cream ribbon with a gold edge; a small tag shows the puzzle's title in Andika. Gear nights hang a small picture of the finished plate with its gears. Tapping a strip opens the puzzle's row on a mini belt and replays her rail (the same code as Play; Close or Watch again). At the top runs a ribbon with her **word seals**. A second row, "mine", holds up to 6 free patterns from the Free Line (5.4). Strips are drawn from `done[id].rail` or `.gears` and are re-validated on load (section 8).
+
+### 5.3 The shelf
+
+Her own toys (`free.shelf`, up to 12), made at the Toy Bench or given by the old save. They stand on a carved shelf in the workshop hub and the Bench; any shelf toy may sit in the sleigh's front seat or on a back hook. Tap a toy: it is shown large; **Remove** is a tablet with a picture of a hand and a small box (undo for 10 seconds; the toy is only gone after she leaves the scene).
+
+### 5.4 Free play
+
+Open from the title (**Free play**) and from every rest scene; the **workshop hub** is a picture of the workshop with five carved objects (each at least 84 px, each a button with its own label): the Toy Bench, the Free Line, the Gear Garden (appears only after night 2 is done; nothing is greyed out or teased before), the Sleigh, the Wall.
+
+**Toy Bench.** A lathe-stand with the toy turning slowly (swinging, not spinning, 12 degrees each way). Controls: kind (horse, rooster, doll), colour (bare, red, blue, black), dots (a bead rod of 0 to 8), flower (a toggle), a **motif** for the saddle or apron (rose, tulip or leaf; cosmetic only, 3 choices), and **Put on my shelf** (84 px). Saved fields `{ k, c, d, f, m }`. Undo steps back through changes to the toy on the bench; the toy on the bench is saved as she goes (`free.bench`), so a reload keeps it. When the shelf has 12 toys the tablet says **Shelf is full** and a trash-free fix is offered: tap a shelf toy to remove it. The Bench works from the first minute; it needs no tiles.
+
+**Free Line.** The Line scene with no Order and no budget (24 tiles). Her row: 6 toys by default, each toy cell tappable to cycle through kind and colour (or **Shuffle**, **From my shelf** to use six of her shelf toys). The chest holds every tile she has met so far (night 1's tiles at the start; frames appear after the night that teaches them). **Play**, **Step**, **Undo**, **Clear** as usual. **Hang on the wall** (84 px) saves the rail with its row to the Wall's "mine" row (6 at most; the oldest can be replaced). No goals; Tott says `freeline.say` once.
+
+**Gear Garden** (after night 2). The Gearbox scene with all pegs of a 5 x 4 grid at 4 units plus eight off-grid pegs, unlimited gears of 8, 16 and 24 teeth and a shaft tool (tap two pegs to join them). No goals. The crank can be flipped (tap its handle). Each gear shows its direction arrow and speed badge. Jams shudder, bumps hop. Nothing is saved except `free.garden` (gear placements, so the Garden is as she left it).
+
+### 5.5 Visiting rules
+
+Every place she has built (Sleigh, Wall, Shelf) can be visited at any time through Free play or the rest scene's Stay and look. Home always returns through `onHome`. The game never says that something is "locked"; a place that does not exist yet is not drawn.
+
+## 6. Art specification
+
+The reference implementation of the look is `docs/proto/look.html` / `look.js` (render: `docs/proto/look.png`, four look-and-improve rounds already done). Open it in Chrome; every generator named below (`toySvg`, `gearSvg`, `tileSvg`, `repeatSvg`, `frameSvg`, `buttonSvg`, `tottSvg`, `audreySvg`, `ylvaSvg`, `paintSky`, `brushPath`, `cScroll`, `rosette`) is a working starting point for `src/games/toy-factory/art/`.
+
+### 6.1 Palette (CSS custom properties on `:root`, and a frozen `PAL` object in `art/palette.js`)
+
+| Role | Name | Hex | Use |
+|---|---|---|---|
+| Lacquer black | `--ink` | `#0E0B0F` | keylines, outlines, deepest shadows |
+| | `--lacq` | `#1A141C` | tablet and frame faces, interior walls |
+| | `--lacq-hi` | `#2C2230` | top of a lacquer gradient, raised edges |
+| Deep red | `--red` | `#8E1B1F` | primary tablets, rails, painted red toys |
+| | `--red-hi` | `#C23A34` | highlights, flowers' hearts, hats |
+| | `--red-lo` | `#5C0F14` | shadow side, bead grooves |
+| Cream white | `--cream` | `#F4EBD9` | text on dark, dots, aprons, beards |
+| Sky blue | `--sky` | `#7FB4D6` | rosemaling rims, blue toys (light), gear 16 |
+| | `--sky-lo` | `#4C86B3` | blue shadow, aprons |
+| | `--sky-hi` | `#BFE0F0` | sparkle, ice |
+| Gold | `--gold` | `#E2B04A` | keylines, strokes, gear 8, seals |
+| | `--gold-hi` | `#F6D77A` | highlights, lamp glow, rings under matched toys |
+| | `--gold-lo` | `#9A6A1E` | gold shadow, emboss |
+| Night | `--night` | `#0A1428` | sky top |
+| | `--night-hi` | `#16305A` | sky middle, far pines |
+| Pine | `--pine` | `#0F2A2A` | near pines |
+| | `--pine-hi` | `#1F4A48` | pine rim light |
+| Snow | `--snow` | `#DDE8F2` | snow ground (flat, blue-white, never cream) |
+| Aurora | `--aur-g` / `--aur-v` / `--aur-r` | `#5CE6B0` / `#9B7BE8` / `#E86BA8` | ribbons only (bands use darker deeps `#0E7A6A`, `#4A2F9A`, `#9A2F6E`) |
+| Skin | `SKIN` from `cast.js` | `#F2D0B1` | every person |
+| Toy fills | bare | `#E2C28F` / `#C9A36B` / `#9A7440` | top / mid / shade |
+| | red | `#C23A34` / `#8E1B1F` / `#5C0F14` | |
+| | blue | `#78B4DE` / `#3F7FB3` / `#245482` | |
+| | black | `#5A4A66` / `#24192A` / `#0A070C` | |
+
+Contrast: cream on lacquer (`#F4EBD9` on `#1A141C`) is 14:1; gold-hi on red (`#F6D77A` on `#8E1B1F`) is 7:1; text on a toy is never used. The test `art.test.js` computes these and fails below 4.5:1 for any text pair listed in `palette.js`. Forbidden: beige paper tones, cream-coloured scenery, pastel gradients, white backgrounds; `#F4EBD9` is for text, dots and aprons only.
+
+### 6.2 Type
+
+- **Display: Berkshire Swash** (`@fontsource/berkshire-swash@5.3.1`, file `files/berkshire-swash-latin-400-normal.woff2`, 17 kB, weight 400 only, Latin subset). Used for the title sign, the night banner, tablet labels on red, bead numbers and the tooth numbers. Always `font-weight: 400` (never synthesized bold); outline with `paint-order: stroke` in `--ink` 3 px on gold text.
+- **Text: Andika** (`@fontsource/andika@5.3.1`, files `andika-latin-400-normal.woff2` 19 kB and `andika-latin-700-normal.woff2` 19.5 kB). Used for all spoken lines, labels and the grown-ups' note.
+- Licences: copy the packages' `LICENSE` (SIL OFL 1.1) to `public/fonts/OFL-berkshire-swash.txt` and `public/fonts/OFL-andika.txt`; delete `public/fonts/fredoka-700.woff2` and `public/fonts/OFL.txt`; update `public/sw.js` REQUIRED to the three new paths (every REQUIRED path must exist in `dist`); remove the `Fredoka` family from `src/style.css`.
+- `@font-face` with `font-display: block` and `<link rel="preload" as="font" type="font/woff2" crossorigin>` for all three in `index.html`; the title scene awaits `document.fonts.load('64px "Berkshire Swash"')` (with a 900 ms cap) before it paints the sign, so the title screenshot at 1.2 s is lettered.
+- Sizes (px, at 1024x768; scale with the stage but never below these): title sign 64 (portrait 56), night banner 28, tablet label 22 Berkshire or 18 Andika 700, speech plaque 28 Andika 700 in landscape and 26 in portrait, one-line strip 22, speaker name tab 20 Berkshire, small captions 15.
+
+### 6.3 Rendering technique: concrete recipes
+
+**Architecture.** Each scene is a stack of layers inside one `.stage` box: (1) **baked canvases** for static background layers, (2) **SVG symbols** for everything she touches (toys, gears, tiles, people), (3) one **live canvas** at quarter resolution for aurora and snow, (4) DOM tablets for controls. `art/bake.js` exports `bake(name, w, h, dpr)` which draws a scene's layers into offscreen canvases once per size and caches them; resize re-bakes (debounced 150 ms). `dpr = min(devicePixelRatio, 2)`. Budget: a bake under 120 ms on an iPad (measure with `performance.now()` and log in dev); if over, bake at dpr 1 and upscale. At most six baked canvases per scene (about 12 MB each at 1024x768 at dpr 2: far layers bake at dpr 1.25 to keep total memory under 60 MB). No SVG filter runs per frame; the grain filter in `look.js` is used only for baking.
+
+**R1. Lacquer (the signature).** A lacquered shape has: (a) a black keyline (`--ink`, 2 to 3 px, round joins) drawn first as an under-stroke so the union of parts has one clean outline (`out(parts)` then `paint(parts)` in `look.js`); (b) a three-stop vertical gradient in the colour's `hi / mid / lo` (top to bottom); (c) a **specular band**: a copy of the top third of the silhouette filled with a white gradient from 24 to 42 percent alpha down to 0 (`#sheen`, `#sheen-d`); (d) one small hard glint (ellipse, white, 50 to 70 percent alpha) near the upper-left; (e) a thin rim light on the left or top edge (1.2 px, white 18 percent). No blur, no soft shadow inside the object. Under it: a flat contact shadow ellipse, black 35 percent.
+
+**R2. Brush strokes (rosemaling).** `brushPath(points, w0, w1)` fills a tapered polygon along a sampled curve: width follows `w0 .. w1` times a taper `min(1, 6t + .35) * min(1, 5(1-t) + .1)`, so the stroke starts with a drop and ends in a point. `cScroll` is an arc of 4 radians that curls into a half-size arc (a C-scroll). A rosette (`rosette`, `goldFlower`) is five petals, each an ellipse with an ink 7 percent outline and a smaller rim-colour ellipse inside, around a heart circle with a white glint. Hand wobble: every path point gets a seeded low-frequency offset of at most 0.6 px (sine sum of two frequencies), so no two flowers are identical. Gold strokes: `#gold` gradient, plus a 1 px `--gold-lo` underline offset (0.8, 0.8).
+
+**R3. Carved frame.** `frameSvg(w, h)`: black lacquer rounded rectangle (radius 22) with, inward: a 1.8 px gold keyline at 5 px, a 6 px red bead at 11 px (with a 1.6 px lighter highlight line above it), a 1.2 px gold keyline at 18 px; a gold diamond notch top-centre (44 px wide); mirrored C-scroll pairs in all four corners (cream and sky) with a gold boss. Exactly symmetrical left and right. Frames are generated once per size and used as `background-image` data URLs.
+
+**R4. Door-plate tablets and tiles.** `plate(w, h, body, { fill, edge })`: a rectangle with 12 px chamfered top corners and a small trapezoid notch at the top centre (16 px wide, 6.4 px deep), 6 px bottom radius, drop shadow 4 px (black 55 percent, flat), gold inner keyline at 4 px inset, a sheen band over the top 38 percent. Fill `g-lacq` for normal, `g-redl` for primary and for frames of loops.
+
+**R5. Sky and aurora.** `paintSky`: vertical gradient `#060D1E` to `--night-hi` to `#2A4F86` at the horizon; 150 stars (1.2 px, some 2.2 px, alpha .25 to .85, seeded); aurora as **three flat ribbons**: each a closed shape between a sine-sum lower edge and an upper edge 26 to 50 px higher, filled with a gradient from a deep tone to the bright edge colour, ink outline 1.6 px, and a white 2 px line 3 px under the bright edge; opacities .92, .8, .7; colours green `#0E7A6A`/`#6BF0BE`, violet `#4A2F9A`/`#B7A0FF`, rose `#9A2F6E`/`#FF9CC8`. No haze, no glow. Live version: the ribbons' lower-edge phase moves slowly (one full drift in 60 s), 20 fps at quarter resolution, CSS-scaled up (the soft upscaling is the only blur); reduced motion: one static frame.
+
+**R6. Moon.** Cream disc r = 40 with three crater ellipses (`rgba(160,150,130,.35)`), a gold ring at r+7, an ink ring at r+0.5, two faint cream rings at r+20 and r+34 (alpha .22). It is a protected focal point: nothing is ever drawn over it.
+
+**R7. Pines and snow.** Three depth layers (far `#16305A` with `#2A4F86` rim; fog gradient `rgba(42,79,134,0 to .55)`; near `--pine` with `--pine-hi` rim). A pine is five tiers of alternate zigzag edges with jitter, plus one rim-light stroke down its left side. Ground: `--snow` with a sine edge, a faint blue shade band under it (`rgba(76,134,179,.35)`), and footprint ovals in the foreground. Snow is flat; sparkles are 1.5 px `--sky-hi` points.
+
+**R8. Light.** Lamp and window light is additive: a radial gold gradient (`rgba(246,215,122,.8)` to 0) painted as a circle, never a rectangle; window light on snow is a flat trapezoid of `rgba(246,215,122,.18)`. Lamp flicker: alpha plus or minus 0.04 at 0.3 Hz, sine plus a slow noise. Characters get a warm rim light: a copy of their silhouette offset 2 px toward the lamp, filled `rgba(246,215,122,.35)`, clipped to the figure.
+
+**R9. The belt.** A black lacquer band 36 px tall with a tread of repeating cream rosettes (8 px, every 28 px) as an SVG pattern whose `x` offset animates while the belt moves; a gold edge line top and bottom; the toys' reflection under the band: a flipped `<use>` of each toy at 18 percent alpha, masked by a gradient to 0 over 28 px.
+
+**R10. Ghosts and rings.** A ghost (the Order) is the toy drawn at 42 percent alpha with a **chalk** treatment: a dashed 1.4 px cream outline and its attribute marks in chalk; a mismatch ghost (on the toy itself) is only the missing parts as dotted circles and a flower outline, 70 percent alpha. A match ring is a 4 px `g-gold` ellipse under the toy that scales in from 0.6 to 1 (180 ms).
+
+**R11. Texture without a blur.** `art/grain.js` bakes one 256 x 256 grain tile once (seeded, 3 percent black and white specks, 1 px) and applies it as `background-image` at 14 percent opacity on lacquer plates and walls (`.lacq::after`); it never uses `mix-blend-mode`. Wall panels get a fine wood-grain streak from three long low-contrast sine strokes.
+
+**R12. Brush edges and "wet" paint on toys.** A paint run animates a mask: the new colour wipes across the toy in a 300 ms brush-shaped sweep (a rounded polygon moving along the toy's long axis, `clip-path`), with a trailing 2 px darker wet line that fades in 500 ms.
+
+### 6.4 The places (one look per night)
+
+| Place | Light | Colour emphasis | Moving things |
+|---|---|---|---|
+| Title (night exterior) | Full moon top right, aurora ribbons across the upper left, gold lit windows | night blue, aurora, gold windows, red roof ridge, white snow | smoke from the chimney (6 cream puffs, slow), snow (40 flakes), window flicker, moon ring shimmer 0.05 Hz |
+| Night 1, workshop bench (interior, evening) | One lamp left, warm; a window with soft snow behind | black lacquer panels with red beads, gold lamp pool, cream toys | lamp flicker, slow snow in the window |
+| Night 2, gear cellar (interior under the roof) | Blue moon from a round skylight, gold lamps on the gear boards | brass, deep red gears, black beams | dust motes in the skylight beam (8), windmill shadow sweeping across the wall every 6 s |
+| Night 3, painting loft | One hanging lamp, snow tapping a round window | cream drying toys on strings, blue pots, red doors | snow, hanging toys swaying 1 degree |
+| Night 4, sorting hall | Row of paper-and-brass lanterns (gold), tall windows with aurora | red, blue and black toy lines on shelves, aurora in the glass | lanterns swaying, aurora live |
+| Night 5, crank tower | Pale dawn, a cold sky-blue light from a high window, a lamp | steel-blue and cream with gold gears, red crank | wind-streaks in the window (thin cream lines, 6 s), gears turning |
+| Night 6, workshop eve | Every lamp lit, a garland of gold stars, aurora in the windows | gold, red, black, a full glow | garland twinkle, snow |
+| Yard (loading and rest) | Per night: evening, night, deep night, midnight aurora, dawn, midwinter noon | the sleigh black and red with gold, parcels in folk wrappers | snow, lantern flicker |
+| Ending (ice and shore) | Blue noon, huge aurora, lanterns on the shore | night blue, aurora, gold lanterns, red sleigh | runners trail (two cream lines), aurora live |
+
+### 6.5 Toys (`toySvg`)
+
+Three silhouettes in a 120 x 120 box facing right, all built from simple parts with the union outline of R1: **horse** (Dala style: sturdy body, arched neck, small head, a cream crest-mane with three scallops, four stubby legs with round hooves, a tail swoosh, a cream saddle blanket with a gold edge and a dashed sky inner edge), **rooster** (egg body, round head, red comb of three circles, gold beak, two tail feathers with cream veins, a cream wing patch with gold edge, two legs and feet), **doll** (nesting doll egg: gold headscarf band with ring of cream dots, skin-tone face with eyes, cheeks and mouth, a cream apron with gold edge, a gold waist line).
+
+Attributes are drawn as follows (coordinates in the 120 box):
+- **Colour**: the body fill gradient (`g-.`, `g-r`, `g-b`, `g-k`) plus an emblem in cream at 92 percent: red heart, blue drop, black crescent (horse at 78,66; rooster at 42,70; doll at 60,72; size 5). Bare wood has no emblem.
+- **Dots** (8 slots in fill order; cream disc, ink 1 px, white glint): horse `[51,59] [61,59] [51,68] [61,68] [51,77] [61,77] [56,63.5] [56,72.5]` on the blanket; rooster `[58,82] [64,85] [70,85] [76,82] [80,76] [56,74] [60,68] [72,66]` on the wing; doll `[36,98] [42,104] [52,107] [64,107] [74,104] [84,98] [32,88] [88,88]` on the apron hem. Radius 2.5 to 2.8.
+- **Flower**: `goldFlower` radius 10 to 12 (horse at 32,70; rooster at 66,75; doll at 60,91).
+- **Chipped** (night 4): the flower is drawn with a notch of the toy's body colour cut into it and two gold flakes on the ground.
+- Rows of toys sit on the belt with their contact shadow; rows are tappable only in the Free Line.
+
+### 6.6 Gears (`gearSvg`)
+
+A gear of `n` teeth and size r: an ink outline polygon with `n` trapezoid teeth (pitch radius `r` units, tooth height 3.2 u outside and 3.4 u inside the pitch circle), a face in the size's colour (**8 teeth gold, 16 teeth blue, 24 teeth red**, so size is also visible from colour and from the printed number), a gold ring at 82 percent of the radius, six dark spoke windows, six cream studs, a gold hub with the tooth count in Berkshire Swash (font size `max(11, 0.34 r)`) and a sheen. The crank (driver) is black lacquer with a gold crank handle and a windmill-vane emblem; the drum is black with a red hoop and a belt picture; the brush wheel is cream with blue stripes and a brush picture; the carriage pinion is brass with a small carriage picture; a post is an iron pillar with a gold cap. A shaft is a brass rod (6 px, gold gradient) drawn under the gears between its two pegs with a flange ring at each end. Pegs: brass studs with a ring (64 px hit area, drawn at 20 px).
+
+**Phasing so teeth really mesh** (visual only): when a gear A (angle `thetaA`, teeth `nA`) drives B (teeth `nB`) along the contact direction `phi` (the angle from A's centre to B's): put A so a tooth points at `phi` at start (`thetaA0 = phi`); then `thetaB0 = phi + 180 degrees - 180/nB` and thereafter `thetaB = thetaB0 - (thetaA - thetaA0) * nA / nB`. Propagate from the crank outward along the tree of meshes. Shaft partners copy the angle.
+
+### 6.7 Characters, states and designs
+
+All people are flat painted folk figures with a 2.4 to 3 px ink keyline, round cheeks, simple dot eyes with a white glint, visible hands (mittens), boots, and a lacquer gloss streak on hair or hat. Built from SVG groups so states are pose changes of arms, head and mouth. Reference drawings: `tottSvg`, `audreySvg`, `ylvaSvg` in `look.js` (head and shoulders; the full-body versions use the same parts with a body and legs).
+
+| Person | Design | Palette |
+|---|---|---|
+| **Audrey** | small, golden-blonde ponytail (`CAST.audrey.hair #E2BD5F`), blue wool cap with cream dots and a cream band, black apron with a gold border and cream dots over a sky-blue dress, cream mittens, black boots | blue, black, cream, gold |
+| **Tott** (tomte) | knee-high, tall red pointed cap with a cream pom tassel and gold band with cream dots, huge cream beard hiding the mouth, round pink nose, grey-blue smock with gold collar line, red mittens, black boots | red, grey-blue, cream |
+| **Ylva** | tall, grey bun with a red scarf, round glasses, black apron with a cream panel and a sky-blue rosemaling flower and scrolls, pale-blue mittens (cold) that turn rose (warm) in the ending | black, cream, sky, red |
+| **Mia** | long black hair, red coat with cream dots, gold buttons | red |
+| **Luke** | swept dark-brown hair, blue coat with black trim | blue |
+| **Olivia** | pale-blonde bun, black coat with red cuffs and a cream scarf | black, red |
+| **Hugh** | short auburn hair, red knit hat with a blue band, grey scarf | red |
+| **Bella** | long chestnut hair, sky-blue shawl with a cream flower | blue |
+| **Tristan** | short sandy hair, black fur-trim hat, red scarf | black |
+| **Mommy** | long light-brown hair, black coat with gold trim, holding a lantern | black, gold |
+| **Daddy** | short blond hair, red-and-black coat, holding a lantern | red, black |
+
+Hair colours always come from `CAST[id].hair` and style from `CAST[id].style` (ponytail, long, bun, short, swept each a hair-shape function). Figures are at least 160 px tall in the talk, rest and ending scenes; never covered by text.
+
+**States** (all idle loops are 2.4 s breathing: 1.5 percent scale on the torso, plus a blink every 3 to 6 seconds, random):
+- **idle**: standing, hands together; Tott's tassel sways 3 degrees.
+- **glad** (on a match): both arms up, a 6 px hop (220 ms), mouth open; Audrey claps; Tott's beard puffs and his tassel flicks.
+- **thinking** (on a near miss, after a hint request, in the idle wiggle): head tilts 6 degrees, one hand under the chin or scratching under the cap; eyes look at the thing.
+- **working** (Tott during a run): the brush arm moves with the tile; the carriage rolls; he nods at each Next.
+- **dizzy** (Tott, tired): spiral eyes, head wobble 12 degrees for 1.2 s.
+- **cold / warm** (Ylva): mittens pale blue with tiny shiver 0.6 degrees at 8 Hz; warm: rose and still.
+
+### 6.8 Buttons, frames, tiles and type in this world
+
+- **Tablet** (every button): the door plate of R4. Rest: black lacquer face, gold keyline, icon in cream and gold above, label under it (Andika 700 18 px, or Berkshire 22 px on red). **Primary** (Begin, Continue, Play, Next, Teach Tott, Put on my shelf): red lacquer face, gold-hi Berkshire label with an ink outline, 84 px high. **Pressed**: the plate sinks 3 px, its shadow shrinks, the red bead glows gold for 120 ms, a short wood "tock". **Selected** (a tile lifted, a gear held): lifts 6 px, scale 1.08, gold outline 3 px. **Disabled** (a tablet that has nothing to do right now, such as Undo at the start): 45 percent opacity, no pointer events; never used to tease something unavailable. **Focus** (keyboard, switch): dashed gold ring 3 px, 4 px outside the plate.
+- **Sizes**: icon tablets 72 x 72 (HUD) or 64 x 64 (secondary), main actions 84 high and as wide as the label needs (at least 120), all with an 8 px clear gap.
+- **Frames**: `frameSvg` for the Order card, the speech plaque, the visit cards and the grown-ups' scroll. The plaque is the frame with a cream-on-black text area and a name tab (a small plate with a notch) overlapping its top left edge.
+- **Tiles**: `tileSvg`, 76 x 92 (64 x 76 when the rail is tight). The icon sits in the upper 55 percent (paint: brush plus a pot in the paint colour; dab: stick with a dot; flower: gold rosette; next: cog and arrow; cloth: a wavy cloth), the word below. Frames: **Repeat** is a red-lacquer plate with a gold bead rod on top (8 beads, lit ones gold, number in Berkshire in the belly) and a hollow room framed in gold; its header carries a small painted nesting doll on the left; **If** is a black plate with a round lamp socket on the left (a brass ring with a glass eye that shows the chosen look: a colour swatch, a horse, a rooster, a doll or a flower) and two rooms, Yes (lamp lit, gold) and Otherwise (lamp dim); **Until the end** is a red plate with a small flag. Swatches (looks) are round 64 px brass-ringed discs: colours show the paint with its emblem, kinds show the toy silhouette.
+- **The chest**: a lacquered tray (black, red inner edge, rosemaling in the lip) with up to two shelves. **The rail**: a long black lacquer bar with a gold edge and a row of brass peg holes along its top edge (one per budget slot; filled pegs sink). **The belt**: R9.
+- **Type in the world**: lines in plaques are Andika 700 cream on lacquer; the title, banner, numbers and tablet labels on red are Berkshire Swash gold with an ink outline. Never any text over art without a plate under it.
+- **Speaker icon**: a small brass horn on a 72 px tablet; tapping the plaque text also repeats the line.
+
+### 6.9 Scene compositions
+
+Design sizes: landscape 1024 x 768, portrait 768 x 1024; other sizes scale the picture by `min(W / 1024, H / 768)` (landscape) or `min(W / 768, H / 1024)` (portrait), stretch background layers to the full viewport (sky and ground are drawn extra wide or tall), and keep every control at its pixel size, anchored to the edges (never scaled below 64 px). 1366x1024 and 744x1133 use the same layouts with the extra room going to the picture. Phones (390x844, 844x390) use the portrait or landscape layout with smaller pictures and the wrapping rules in 3.8; they are "usable", not composed. Safe-area insets are added to every fixed position. `layout.js` is a pure function per scene returning rectangles so that the layout test can check overlaps and bounds.
+
+**HUD (every scene).** Home 72 x 72 at (12 + left inset, 12 + top inset). Right cluster, right-aligned at 12 px from the edge, 72 x 72 each, gap 10: Sound, Read again (puzzle and talk scenes), Hint (puzzle scenes). The banner plaque (64 high) sits between them. No scene puts art or text under the HUD except the picture itself.
+
+1. **Title.** Landscape: layers back to front: sky (aurora ribbons across the upper left, y 40 to 260), the **moon** at (780, 170) r 40 with a protected radius of 110 px (nothing over it), far pines (y 380 to 560), the **workshop** (x 250 to 620, y 330 to 600: black timber, red door, two gold lit windows, a steep snowy roof, a chimney with smoke), near pines at both edges, snow ground from y 570, the sleigh with parcels (x 640 to 900, y 520 to 640), a lantern post. The **sign** that carries the name: a black lacquer board with a red bead border and gold diamond notch hung from two carved brackets over the left of the picture, x 150 to 590 by y 100 to 220 (440 x 120), "Toy Factory" in Berkshire Swash 64 px gold with ink outline, a rosette at each end; it never overlaps the moon or the faces. **Audrey and Tott** at the lower left (x 40 to 240, y 500 to 676), facing the house, waving. Buttons in a row at y 690 to 752, centred: **Begin** (280 x 84) with **Free play** (180 x 64); with a save: **New game** (180 x 64), **Continue** (320 x 84, its second line shows "Night 3 . Six dots" in Andika 15), **Free play** (180 x 64). Top right: Sound and the book icon for the grown-ups' note (72 each). Portrait: moon at (570, 210) r 46; aurora y 80 to 300; the sign 560 x 150 at x 104 to 664, y 330 to 480 between two carved posts; the workshop x 150 to 620, y 500 to 760; sleigh left foreground x 20 to 330, y 760 to 860; Audrey and Tott right foreground x 520 to 740, y 740 to 900; buttons: Continue or Begin (340 x 84) at y 822 to 906, then a row of New game and Free play (each 150 x 64) at y 918 to 982 (bottom inset added).
+2. **New-game question.** Over the dimmed title (black at 55 percent), one frame 560 x 360 (landscape) or 640 x 420 (portrait): Tott holding a closed storybook (picture 200 px), the line `confirm.say` in the plaque style, and two equal tablets (each 220 x 64): **Keep my story** and **Begin again**. Hook names `keep-story`, `confirm-new`.
+3. **Grown-ups' note.** A cream-on-black scroll frame 640 x 560 (landscape) or 600 x 760 (portrait), headings in Berkshire, body in Andika 20 with its own inner scroll, a close tablet 72 at the top right of the frame, a small row of credits.
+4. **Talk (the picture book).** The illustration fills the screen above the plaque. Landscape: picture y 0 to 560 (HUD over it), plaque x 24 to 1000, y 572 to 748 (176 high): name tab on the top left edge, text x 48 to 800 in 28 px Andika 700 (up to three lines), speaker 72 at x 816, **Next** 84 x 84 at x 900 to 984. Portrait: picture y 0 to 700, plaque y 716 to 990 (274 high, 26 px text, four lines), speaker and Next bottom right. Figures stand with feet no lower than the plaque's top minus 24 px; at least 200 px tall in landscape; faces never under the plaque or HUD. Pictures (one per beat group): prologue 1 the polar night sky with a blue noon band (no people); 2 Kallby seen from above, lit windows; 3 the frozen fjord with Isby's far lights and a buried road; 4 a lone sleigh in a shed under cloth; 5 six lanterns on a string, the first lit; night 1 the workshop bench with Ylva (cold hands), Tott peeking over the bench; letters: the child's portrait (letter frame in front, child at the left); night 2 the gear cellar and the windmill axle; night 3 the loft with drying toys; night 4 the sorting hall; night 5 the crank tower at dawn; night 6 the workshop with every lamp lit.
+5. **Choice** (spare horse, chipped horse, seat). The picture of the moment (a horse on the table with a gold sparkle, the chipped flower, the empty front seat) in the upper 60 percent; two or three equal tablets 300 x 110 each (picture of the thing and the label) centred under it, gap 16; portrait stacks them with 84 px gaps from the picture.
+6. **Line** (puzzles 1 to 3, 7 to 13, 17 to 19, the chip). Landscape rectangles at 1024 x 768: window frame (12, 92, 1000, 308) holding: the rack rail at y 100 to 128; Tott's carriage at y 128 to 200 above the brush toy; the **Order row** (ghost toys 56 px, hung from brass hooks) at y 204 to 262; the **toy row** at y 266 to 366 (cells min(104, (1000 - 48) / count) wide); the **belt** at y 366 to 396; the **crate** at the right (x 880 to 996, y 320 to 396); crate tabs (2 round 64 px tablets) at x 24 to 96, y 280 to 352; the high window and lamp behind. **Line strip** (a solid plate with the current line): (12, 404, 1000, 46). **Rail** (12, 456, 1000, 100) with the budget pegs at y 560 to 574. **Chest** (12, 582, 700, 174): shelf A (paints, marks, Next, Cloth) and shelf B (frames, looks, stop peg), tiles 72 x 78. **Controls** (724, 582, 288, 174): row 1 Undo, Clear, Fast, Step (64 each); row 2 Hand (64), Another crate or Teach Tott (84), **Play** 120 x 84. Portrait at 768 x 1024: window (12, 92, 744, 378) with the same layers re-spaced (rack y 100 to 130, carriage 130 to 210, order row 214 to 284, toys 290 to 400, belt 400 to 440, crate at the right); strip (12, 476, 744, 46); rail (12, 530, 744, 120, growing to 176 and pushing the chest down); chest from y 660 with two shelves of 76; control row at y 900 to 984: Undo, Clear, Hand, Fast, Step (64 each) at the left and **Play** 150 x 84 at the right, Another crate or Teach Tott (84) between. The ghost Order row, toy row, rail and carriage share one x grid so each ghost sits above its toy.
+7. **Gear** (puzzles 4 to 6, 14 to 16, the gearbox of 19). Landscape: plate frame (12, 92, 704, 664); the board is scaled to fit with unit `u = min((704 - 32) / (extentX + 6), (664 - 32) / (extentY + 6))` (about 28 px for an 18 x 12 plate, so a 24-tooth gear is 168 px across), centred; right column (728, 92, 284, 664): **goal card** (frame 284 x 140 with the loads' goals in chalk), **tray** (284 x 390; each gear slot at least 120 x 120 with a count badge), **Undo** and **Clear** 64 px at y 660. Portrait: the plate rotates 90 degrees clockwise so the crank lands at the top left and the plate fills (12, 92, 744, 608); tray row (12, 712, 744, 160); goal card (12, 884, 460, 106); Undo and Clear (64 each) and Next (84) to its right. Numbers and arrows counter-rotate so they stay upright.
+8. **Loading.** Strip (the line `load.1`) under the HUD at y 92 to 148; the yard picture; a **table** with the parcels in two rows (each 150 x 120, x 40 to 600, y 400 to 620) and a ribbon spool; the **sleigh** (x 620 to 1000, y 330 to 640); Ylva behind the table (x 60 to 200, y 300 to 560), Tott on the table's edge; **Next** (84) at (900, 664) appears only when all parcels are aboard. Portrait: sleigh y 130 to 470 across the width, table y 520 to 840, Ylva and Tott left of the table, Next at the bottom right.
+9. **Rest.** The yard at the night's own light (full-bleed); the sleigh centre-left (x 60 to 620, y 300 to 600); Ylva, Tott and Audrey at the right (x 660 to 980, y 330 to 600), glad poses; the line strip at y 92 to 148; three equal tablets 232 x 84 centred at y 664 to 748, gap 16 (portrait: sleigh y 160 to 520, figures y 560 to 800, tablets one row at y 880 to 964; phones stack them).
+10. **Pause** (once per sitting). The rest scene plus a plaque 560 x 150 above the tablets holding `pause.1` and two tablets 200 x 64: **Rest here** and **Keep going**; the three rest tablets stay.
+11. **Workshop hub** (Free play). A wide interior of the workshop with five carved objects as buttons with their own tablet label under each (84 px high, label Berkshire 22): Toy Bench at the left (x 30 to 290, y 340 to 620), Free Line (x 300 to 560, y 300 to 600), Gear Garden (a great wheel on the back wall, x 450 to 650, y 120 to 300, drawn only after night 2), the Sleigh door (x 620 to 820, y 300 to 620, the yard and sleigh seen through it), the Wall (x 820 to 1000, y 200 to 600). Tott and Ylva idle at the bottom centre; the strip `hub.say` at the top. Portrait: a 2 x 3 arrangement of the same objects, each about 340 x 280, with the figures at the bottom.
+12. **Toy Bench.** Landscape: stage (12, 92, 588, 664) with the lathe and the toy 300 px tall swinging slowly; the shelf strip at the bottom of the stage, 12 slots in two rows of six (64 px each); controls (612, 92, 400, 664): kind (three tablets 120 x 84), colour (four tablets 90 x 72), dots stepper (minus, big number, plus: 64 px each), flower toggle (84 x 64), motif (three tablets 64), **Put on my shelf** (84, primary). Portrait: stage (12, 92, 744, 430); controls in two columns y 530 to 800; shelf rows y 810 to 950; the primary tablet at the bottom right.
+13. **Free Line.** The Line scene without an Order row, with the row editor (tap a toy cell to cycle kind and colour; **Shuffle** and **From my shelf** tablets of 64 px at the top right of the window), a rail of up to 24 tiles (two rows when needed), and **Hang on the wall** (84) in place of Another crate.
+14. **Gear Garden.** The Gear scene without goals; the right column holds four infinite stacks (8, 16, 24 teeth and a shaft tool), a **Flip crank** tablet (84) and Undo and Clear.
+15. **Sleigh visit.** The yard with the sleigh large (x 140 to 900, y 250 to 600, parcels in six stacks), the front seat and four back hooks; a shelf toy tray at the bottom when she is placing an extra; **Back** (84, bottom left) and **Wall** (84, bottom right). Parcel card: frame 560 x 420 with the row of toys, the pattern strip, **Watch** (64) and close (64).
+16. **Wall.** Frame (12, 92, 1000, 664): the seal ribbon (14 seals, 64 px, y 100 to 164; portrait: two rows of seven); strip grid (landscape 7 columns by 4 rows of 140 x 130 cells at y 180 to 700; portrait 5 by 5 cells of 148 x 112 at y 250 to 810); the "mine" row is the last row; **Back** (84) bottom left, **Sleigh** (84) bottom right. A strip opens a replay card like the parcel card.
+17. **Ending.** Talk layout with its own pictures: the sleigh on the ice at blue noon under a huge aurora (end.1, end.2); the shore with lanterns and Mommy and Daddy (end.3, end.4); the children lifting parcels (end.5 to end.8; the shiny horse and the seat toy visible if given); Ylva's warm hands at the bench and the porridge bowl (end.9, end.10); the last picture: a lit window across the ice with a small figure opening a parcel (end.11). After it, the rest scene's three tablets.
+18. **Chip mending** (night 4). The line scene reduced to one large toy (200 px, centre), the chest with only Cloth and Flower, no rail, no card; a **Done** tablet (84) appears when the flower is whole.
+
+### 6.10 Motion list
+
+All durations at normal speed; reduced motion in the last column.
+
+| Name | Trigger | Duration, easing | What moves | Reduced motion |
+|---|---|---|---|---|
+| Breath | always (people) | 2.4 s sine loop | torso scale 1.5 percent | off |
+| Blink | random 3 to 6 s | 120 ms | eye ellipses scaleY to 0.1 | stays |
+| Tassel sway | always (Tott) | 3 s sine | tassel and hat tip 3 degrees | off |
+| Lamp flicker | always | 0.3 Hz plus noise | glow alpha plus or minus 0.04 | off |
+| Aurora drift | always (outside views) | 60 s | ribbon phase | one still frame |
+| Snow | outside views | 40 flakes, 20 fps | slow fall, 8 to 24 px/s | off |
+| Tile lift | press on a tile | 120 ms ease-out | scale 1.08, rotate 3 degrees, shadow | scale only |
+| Tile settle | drop | 220 ms spring (overshoot 4 percent) | into the slot; neighbours glide apart 160 ms | 90 ms linear |
+| Tile bounce | rail full | 260 ms | hops back with two small bounces | 90 ms |
+| Run glow | each tile during Play | 450 ms (160 ms fast) | gold glow sweep across the tile | stays |
+| Brush wipe | Paint | 300 ms | colour wipes over the toy (R12) | 90 ms fade |
+| Dab pop | Dab | 200 ms | dot scales 0 to 1.15 to 1 | fade |
+| Flower draw | Flower | 400 ms | petals appear one by one | fade |
+| Cloth swipe | Cloth | 320 ms | cloth crosses the toy; marks fade; three sparkles | fade |
+| Carriage step | Next | 350 ms ease-in-out per toy | carriage rolls on its rack, cog turns | 120 ms |
+| Bead flick | each lap | 120 ms | one bead on the rod flicks | stays |
+| Lamp look | If | 180 ms | the lamp glows bright (yes) or dim (no) | stays |
+| Gold rings | match | 180 ms each, 80 ms stagger | scale 0.6 to 1 | fade |
+| Glad hop | match | 220 ms | Tott and Audrey hop 6 px | off |
+| Belt slide | match, finishing | 900 ms ease-in-out | whole row slides into the crate | 200 ms fade |
+| Gear turn | always on the plate | crank 1 turn per 4 s | rotation about hubs | quarter speed |
+| Gear drop | place a gear | 200 ms spring | scale 1.1 to 1, teeth settle | 90 ms |
+| Gear shudder | jam | 14 Hz, plus or minus 1.5 degrees | all gears of the ring | off, arrows crossed |
+| Parcel tie | tap in loading | 700 ms | ribbon winds, bow pops | 200 ms |
+| Parcel to sleigh | drag or tap | 420 ms arc | parcel flies with a 40 px arc and settles with a bounce | 120 ms |
+| Seal drop | word earned | 500 ms | seal drops onto the ribbon with a small swing | fade |
+| Hint pulse | Hint rung 1 | 1.2 s, 3 times | gold ring scales 1 to 1.25 and fades | static ring 2 s |
+| Caret glow | during a drag | 600 ms loop | gold carets pulse | steady glow |
+
+### 6.11 Transitions
+
+**The painted doors.** Between scenes (title to talk, talk to puzzle, puzzle to loading, and so on) two black lacquer door leaves, each with a red bead border, a gold boss and a mirrored rosemaling flower, slide in from the left and right edges to meet at the centre (340 ms ease-in), hold 80 ms while the next scene is built behind them, then slide out (340 ms ease-out). The doors are one baked canvas pair per size. Reduced motion: a 180 ms fade through black. Within a scene (parcel to sleigh, Stay and look) the picture does a 240 ms cross-fade. The doors never play twice in a row, never during a puzzle run, and `busy` is true while they move.
+
+### 6.12 Icon
+
+**App icon** (512 x 512, also the source for 192, 512 and the maskable 512 with a 20 percent safe margin, plus the 180 x 180 Apple touch icon): a rounded-square of the night gradient (`#060D1E` to `#16305A`), a green and violet aurora ribbon across the upper third (two flat bands as in R5, ink 4 px outlines), a gold-ringed black lacquer disc (r 150) in the centre holding a red lacquer horse in profile facing right (body, arched neck, head, four legs, cream crest-mane, cream saddle blanket with three dots, gold flower on the haunch; `toySvg({k:'H',c:'r',d:3,f:1})` scaled), three small near-black pines along the bottom with a lit gold window beside them, and a thin gold border. `scripts/make-icons.mjs` keeps its raster helpers and PNG writer and redraws: replace the palette constants with the new palette, replace the old scene with: gradient background, two aurora bands as filled sine polygons (`fillPoly` helper using scanline fill, added to the script), the disc and ring (`fillCircle`), the horse from ellipses and rounded rectangles (body ellipse, neck rotated ellipse, head ellipse, legs as rectangles, crest circles, saddle rectangle, dots, a five-petal flower of five ellipses) with a 3 px ink outline made by drawing each part first at +3 px in ink, then in colour (the union-outline trick of R1), and pines as triangles. Verify by viewing the generated PNGs. `public/favicon.svg` is the same picture as vector (the disc, ring and horse; no pines). **Hub tile** (`meta.js`, 160 x 150): the same picture in an arched black frame with gold keyline; `meta.tone` keeps its existing field name and value (the hub is a different repository). **Manifest**: `name` "Toy Factory", `short_name` "Toy Factory", `theme_color` `#0A1428`, `background_color` `#0A1428`; `index.html`: `theme-color` `#0A1428`, body background `#0A1428`, description "Toy Factory: a lacquer-and-aurora workshop game about careful work, gears and first programming. For one bright child."
