@@ -536,3 +536,5 @@
 .run .figs { z-index: 5; bottom: calc(190px + var(--si-b)); }
 .run .rtoy { bottom: 40px; width: 96px; height: 96px; }
 @media (max-aspect-ratio: 1/1) { .run .runbelt { bottom: calc(320px + var(--si-b)); } .run .figs { bottom: calc(296px + var(--si-b)); } .runfigs .fig { width: 200px !important; height: 200px !important; } }
+.socket { width: 72px; height: 72px; } .socket svg { width: 58px; height: 58px; } .socket .lamp-eye { width: 40px; height: 40px; }
+.rod::before { inset: -18px -4px; }
