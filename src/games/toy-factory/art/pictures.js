@@ -159,7 +159,7 @@ function ending(n, g, W, H, layer, A) {
     if (layer === 'back') { sky(g, 0, 0, W, hy + 20, { top: '#16305A', mid: '#4C86B3', low: '#f0b894', stars: 40, seed: 3 }); g.fillStyle = vgrad(g, hy, H, [[0, '#9ec6e0'], [1, '#DDE8F2']]); g.fillRect(0, hy, W, H - hy); return; }
     pines(g, 0, W, hy + 6, 40 * u, 80 * u, '#3C6E9A', '#6fa0c8', 18 * u, 12 * u, 5);
     g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; const r = rng(7); for (let i = 0; i < 14; i += 1) { const x = r() * W, y = hy + 20 * u + r() * (H - hy - 40 * u); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 80 * u, y + (r() - 0.5) * 30 * u); g.stroke(); }
-    sleighShape(g, W * 0.46, A * 0.84, 1.6 * u);
+    sleighShape(g, W * 0.56, A * 0.86, 2.0 * u);
     g.strokeStyle = 'rgba(244,235,217,.85)'; g.lineWidth = 3; for (const dy of [-6, 10]) { g.beginPath(); g.moveTo(W * 0.46 - 150 * u, A * 0.84 + (24 + dy) * u); g.lineTo(-10, A * 0.84 + (24 + dy) * u + 16 * u); g.stroke(); }
     return;
   }
@@ -190,7 +190,15 @@ function ending(n, g, W, H, layer, A) {
   // a lit window, big, with a child at the sill
   lacquer(g, W * 0.32, A * 0.62, W * 0.36, A * 0.3, 20, LACQ);
   g.fillStyle = C.goldHi; rrect(g, W * 0.34, A * 0.66, W * 0.32, A * 0.22, 14); g.fill(); glow(g, W * 0.5, A * 0.78, W * 0.3, '246,215,122', 0.4);
-  g.fillStyle = C.red; rrect(g, W * 0.44, A * 0.74, W * 0.12, A * 0.12, 8); g.fill(); g.strokeStyle = C.ink; g.lineWidth = 3; g.stroke(); g.fillStyle = C.cream; g.fillRect(W * 0.495, A * 0.74, W * 0.01, A * 0.12);
+  // a child at the sill, opening a red parcel
+  const cx = W * 0.5, cy = A * 0.8;
+  g.fillStyle = '#3a1f1a'; g.beginPath(); g.ellipse(cx, cy - 34 * u, 24 * u, 26 * u, 0, 0, TAU); g.fill(); g.strokeStyle = C.ink; g.lineWidth = 3; g.stroke();
+  g.fillStyle = C.skin; g.beginPath(); g.ellipse(cx, cy - 28 * u, 18 * u, 20 * u, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = C.ink; g.beginPath(); g.arc(cx - 7 * u, cy - 30 * u, 2.4 * u, 0, TAU); g.arc(cx + 7 * u, cy - 30 * u, 2.4 * u, 0, TAU); g.fill();
+  g.strokeStyle = C.red; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy - 22 * u, 6 * u, 0.2, Math.PI - 0.2); g.stroke();
+  g.fillStyle = C.sky; g.beginPath(); g.ellipse(cx, cy + 30 * u, 44 * u, 34 * u, 0, Math.PI, 0); g.fill(); g.strokeStyle = C.ink; g.lineWidth = 3; g.stroke();
+  g.fillStyle = C.red; rrect(g, cx - 34 * u, cy + 8 * u, 68 * u, 40 * u, 6); g.fill(); g.stroke(); g.fillStyle = C.cream; g.fillRect(cx - 4 * u, cy + 8 * u, 8 * u, 40 * u);
+  g.strokeStyle = C.goldHi; g.lineWidth = 4; g.beginPath(); g.moveTo(cx, cy + 8 * u); g.quadraticCurveTo(cx - 24 * u, cy - 16 * u, cx - 14 * u, cy + 6 * u); g.moveTo(cx, cy + 8 * u); g.quadraticCurveTo(cx + 24 * u, cy - 16 * u, cx + 14 * u, cy + 6 * u); g.stroke();
 }
 
 // ---------------------------------------------------------------------------------------------- the hub

@@ -13,7 +13,7 @@ const TALKS = {
   open4: [b('c4.1', 'open4', ['ylva']), b('c4.2', 'letter', ['hugh']), b('c4.3', 'open4', ['tott']), b('c4.4', 'open4', ['tott'])],
   open5: [b('c5.1', 'open5', ['ylva']), b('c5.2', 'letter', ['bella']), b('c5.3', 'open5', ['ylva']), b('c5.4', 'open5', ['tott'])],
   open6: [b('c6.1', 'open6', ['ylva']), b('c6.2', 'letter', ['tristan']), b('c6.3', 'open6', ['ylva']), b('c6.3b', 'open6', ['ylva']), b('c6.4', 'open6', ['tott'])],
-  ending: [b('end.1', 'end1'), b('end.2', 'end1', [], { word: 'aurora' }), b('end.3', 'end2', ['mommy', 'daddy']), b('end.4', 'end2', ['mommy', 'daddy']), b('end.5', 'end3', ['mia']), b('end.spare', 'end3', ['mia'], { when: (S) => S.choice.spare === 'gave' }), b('end.6', 'end3', ['luke']), b('end.7', 'end3', ['olivia']), b('end.seat', 'end3', ['tristan'], { when: (S) => S.choice.seat === 'toy' }), b('end.8', 'end3', ['hugh', 'bella', 'tristan']), b('end.9', 'end4', ['ylva', 'tott']), b('end.10', 'end4', ['ylva', 'tott']), b('end.11', 'end5')],
+  ending: [b('end.1', 'end1', ['tott']), b('end.2', 'end1', ['tott'], { word: 'aurora' }), b('end.3', 'end2', ['mommy', 'daddy']), b('end.4', 'end2', ['mommy', 'daddy']), b('end.5', 'end3', ['mia']), b('end.spare', 'end3', ['mia'], { when: (S) => S.choice.spare === 'gave' }), b('end.6', 'end3', ['luke']), b('end.7', 'end3', ['olivia']), b('end.seat', 'end3', ['tristan'], { when: (S) => S.choice.seat === 'toy' }), b('end.8', 'end3', ['hugh', 'bella', 'tristan']), b('end.9', 'end4', ['ylva', 'tott']), b('end.10', 'end4', ['ylva', 'tott']), b('end.11', 'end5')],
 };
 
 /** The beats of a talk key, with conditional beats resolved against the story. */
