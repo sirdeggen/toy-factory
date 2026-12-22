@@ -170,8 +170,10 @@ export async function mountLine(app, params = {}) {
     const nat = free.scrollWidth, natH = free.scrollHeight;
     let k = Math.min(1, box / Math.max(1, nat));
     const phone = innerWidth < 600; const room = (el.clientHeight || 700) - (phone ? 80 : 92) - (phone ? 150 : 160) - (ln.el.offsetHeight || 46) - (lower.offsetHeight || 170) - 28 - (phone ? 30 : 60);
-    const maxH = Math.max(90, Math.min(230, room));
-    k = Math.min(k, maxH / Math.max(1, natH));
+    // prefer a 200 px window; give it up (down to 160 px) only to keep the tiles at 88 percent or more
+    const kw = k; const k200 = Math.max(90, Math.min(230, room - 40)) / Math.max(1, natH); const k160 = Math.max(90, Math.min(230, room)) / Math.max(1, natH);
+    k = Math.min(kw, k200);
+    if (k < 0.88) k = Math.min(kw, Math.max(k, Math.min(0.88, k160)));
     k = clamp(k, rail.tree.some((n) => n.body || n.yes) ? 0.5 : 0.84, 1);
     railin.style.transformOrigin = 'left top'; railin.style.transform = k < 1 ? `scale(${k})` : '';
     railin.style.width = k < 1 ? `${100 / k}%` : '';
@@ -650,13 +652,15 @@ export async function mountLine(app, params = {}) {
     swatch: (lk) => centre(el.querySelector(`.pop [data-look="${lk}"]`)),
     toy: (i) => centre(rowv.cellEl(i)),
     startAction: { play: () => bPlay.click() },
-    destroy() { destroyed = true; timers.forEach(clearTimeout); bd.destroy(); abort = true; resume?.(); window.removeEventListener('resize', onResize); clearInterval(idleTimer); },
+    destroy() { destroyed = true; timers.forEach(clearTimeout); bd.destroy(); abort = true; resume?.(); window.removeEventListener('resize', onResize); clearInterval(idleTimer); winObserver?.disconnect(); },
     start() { layoutAll(); },
   };
   function clampPt(x, y) { return { x: Math.round(x), y: Math.round(y) }; }
   function centreOfCaret(c) { return clampPt(c.x, c.y); }
   const onResize = () => { layoutAll(); };
   window.addEventListener('resize', onResize);
+  const winObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const w = win.clientWidth, hh = win.clientHeight; if (w && hh && (w !== lastWin[0] || hh !== lastWin[1])) { lastWin[0] = w; lastWin[1] = hh; rowv.size(w, hh); measureCarets(); } }) : null;
+  const lastWin = [0, 0]; winObserver?.observe(win);
   const idleTimer = setInterval(() => {
     if (destroyed || running || document.hidden) return;
     if (performance.now() - lastActivity > 25000 && idleCount < 2) { idleCount += 1; lastActivity = performance.now(); rowv.tott('thinking'); later(() => rowv.tott('idle'), 1600); }

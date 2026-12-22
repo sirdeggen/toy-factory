@@ -60,7 +60,7 @@ export async function mountTitle(app, params = {}) {
     card.append(close); overlay.append(card); el.append(overlay);
   }
   function closeOverlay() { overlay?.remove(); overlay = null; screen = 'title'; app.sfx.cue('tock'); }
-  setTimeout(() => app.say('title.say', { speak: true }), 400);
+  if (params.confirm && hasSave) setTimeout(() => openConfirm(), 250); else setTimeout(() => app.say('title.say', { speak: true }), 400);
   return {
     el, state: () => ({ screen, line: app.line?.id || null, busy: false, puzzleId: null }),
     destroy() { bd.destroy(); clearTimeout(pressTimer); },
