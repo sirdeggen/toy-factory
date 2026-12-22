@@ -1,5 +1,14 @@
-// Placeholder until the scenes land (DESIGN.md section 10, step 1).
-export function mount(root) {
-  root.textContent = 'Toy Factory';
-  return () => {};
+import './game.css';
+import './scenes.css';
+import { createApp } from './app.js';
+import { SCENES } from './scenes/index.js';
+import { installHook } from './test-hook.js';
+
+/** mount(root, { audio, onHome }): builds the game, installs window.__sparkleTest, returns destroy. */
+export function mount(root, api = {}) {
+  const app = createApp(root, { ...api, scenes: SCENES });
+  installHook(app);
+  document.fonts?.load?.('64px "Berkshire Swash"');
+  app.go('title', {}, { door: false });
+  return () => { app.destroy(); delete window.__sparkleTest; };
 }
