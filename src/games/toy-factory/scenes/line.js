@@ -165,7 +165,7 @@ export async function mountLine(app, params = {}) {
     const free = railin.firstElementChild; if (!free) { railbox.style.removeProperty('--rh'); return; }
     const nat = free.scrollWidth, natH = free.scrollHeight;
     let k = Math.min(1, box / Math.max(1, nat));
-    const room = (el.clientHeight || 700) - 88 - 232 - (ln.el.offsetHeight || 46) - (lower.offsetHeight || 170) - 40 - 48 - 16;
+    const phone = innerWidth < 600; const room = (el.clientHeight || 700) - (phone ? 76 : 88) - (phone ? 112 : 232) - (ln.el.offsetHeight || 46) - (lower.offsetHeight || 170) - 40 - 48 - 16;
     const maxH = Math.max(100, Math.min(220, room));
     k = Math.min(k, maxH / Math.max(1, natH));
     k = clamp(k, rail.size() > 10 || rail.tree.some((n) => n.body || n.yes) ? 0.62 : 0.84, 1);

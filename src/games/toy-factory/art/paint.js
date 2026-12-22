@@ -231,3 +231,23 @@ export function sleighShape(g, x, y, s = 1, parcels = 6) {
   g.strokeStyle = C.goldHi; g.lineWidth = 2; g.beginPath(); g.moveTo(98, -34); g.quadraticCurveTo(110, -56, 106, -82); g.stroke();
   g.restore();
 }
+
+/** A flat painted gear on a canvas: ink outline, face, gold ring, spoke windows, hub. */
+export function gearShape(g, cx, cy, R, teeth, face = C.red, rot = 0) {
+  const tooth = Math.max(3, R * 0.11);
+  g.save(); g.translate(cx, cy); g.rotate(rot);
+  g.beginPath();
+  for (let i = 0; i < teeth; i += 1) { const a = (i / teeth) * TAU, d = Math.PI / teeth; for (const [da, rr] of [[-0.62, R - tooth], [-0.42, R + tooth], [0.42, R + tooth], [0.62, R - tooth]]) { const x = Math.cos(a + da * d * 2) * rr, y = Math.sin(a + da * d * 2) * rr; if (i === 0 && da === -0.62) g.moveTo(x, y); else g.lineTo(x, y); } }
+  g.closePath(); g.fillStyle = vgrad(g, -R, R, [[0, face], [1, 'rgba(0,0,0,.55)']]); g.fill(); g.lineWidth = Math.max(2, R * 0.05); g.strokeStyle = C.ink; g.stroke();
+  g.strokeStyle = C.gold; g.lineWidth = Math.max(1.4, R * 0.03); g.beginPath(); g.arc(0, 0, R * 0.8, 0, TAU); g.stroke();
+  g.fillStyle = 'rgba(14,11,15,.8)'; for (let i = 0; i < 6; i += 1) { const a0 = (i / 6) * TAU + 0.2, a1 = ((i + 1) / 6) * TAU - 0.2; g.beginPath(); g.arc(0, 0, R * 0.66, a0, a1); g.arc(0, 0, R * 0.3, a1, a0, true); g.closePath(); g.fill(); }
+  g.fillStyle = C.gold; g.beginPath(); g.arc(0, 0, R * 0.2, 0, TAU); g.fill(); g.strokeStyle = C.ink; g.lineWidth = 1.6; g.stroke();
+  g.restore();
+}
+/** A tiny painted horse silhouette for drying lines and shelves. */
+export function miniHorse(g, x, y, s, col, mane = C.cream) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = C.ink; g.fillStyle = col;
+  const body = () => { rrect(g, -22, -16, 44, 22, 10); g.fill(); g.stroke(); rrect(g, 10, -34, 12, 26, 6); g.fill(); g.stroke(); rrect(g, 16, -40, 18, 12, 6); g.fill(); g.stroke(); for (const lx of [-17, -7, 5, 14]) { rrect(g, lx, 2, 7, 18, 3); g.fill(); g.stroke(); } };
+  body(); g.fillStyle = mane; g.beginPath(); g.arc(11, -34, 5, 0, TAU); g.arc(10, -24, 5, 0, TAU); g.fill(); g.fillStyle = C.cream; g.fillRect(-8, -16, 14, 14); g.strokeStyle = C.gold; g.lineWidth = 1.6; g.strokeRect(-8, -16, 14, 14);
+  g.restore();
+}

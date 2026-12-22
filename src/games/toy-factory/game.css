@@ -284,7 +284,7 @@
 
 /* ================================================================ picture scenes: title, talk, rest, choice */
 .talkscene .figs { position: absolute; left: 0; right: 0; bottom: calc(196px + var(--si-b)); top: 90px; display: flex; align-items: flex-end; justify-content: center; gap: 30px; pointer-events: none; padding: 0 40px; }
-.talkscene .fig { flex: none; width: 210px; height: 210px; filter: drop-shadow(0 6px 0 rgba(0,0,0,.3)); }
+.talkscene .fig { flex: none; width: 250px; height: 250px; filter: drop-shadow(0 6px 0 rgba(0,0,0,.3)); }
 .talkscene .fig svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .talkscene .fig.n1 { margin-right: 36%; }
 .talkscene .fig.n2.fig0 { margin-right: 28%; } .talkscene .fig.n3 { width: 190px; height: 190px; }
@@ -465,3 +465,20 @@
 .benchctl.frame { top: 100px; bottom: calc(196px + var(--si-b)); width: 408px; padding: 28px 20px 16px; gap: 6px; align-items: center; justify-content: space-between; }
 .benchctl .crow { justify-content: center; } .benchctl .tab.primary { --w: 100%; }
 .hubobj { width: 196px; } .hubobj .pic svg { width: 194px; height: 164px; }
+
+/* phones: usable, not composed */
+@media (max-width: 600px) {
+  .line .hudspace, .gearscene .hudspace { height: 76px; } .gearscene .hudspace { flex-basis: 100%; }
+  .line .win { min-height: 104px; } .line .strip { margin-top: 4px; } .strip .stext { font-size: 17px; }
+  .line .railbox { padding: 6px 8px 4px; min-height: 84px; } .line .lower { margin: 4px 8px 8px; gap: 4px; } .line .chest { padding: 6px 8px; }
+  .controls { gap: 6px; } .tab.primary { padding: 6px 12px; } .controls .crow2 > .tab.primary, .crow2 > [data-btn=play] { --w: 110px !important; }
+  .hubobjs { top: 84px; gap: 6px; } .hubobj { width: 150px; } .hubobj .pic svg { width: 140px; height: 112px; } .hlabel { min-width: 130px; font-size: 18px; min-height: 64px; padding: 6px 8px; }
+  .hubfigs { display: none; }
+  .lathe.frame { left: 8px; right: 8px; width: auto; top: 84px; bottom: auto; height: 210px; } .lathe .swing svg { width: 190px; }
+  .benchctl.frame { left: 8px; right: 8px; width: auto; top: 302px; bottom: calc(80px + var(--si-b)); padding: 20px 10px 8px; gap: 4px; } .benchctl .tab.big { --w: 112px; --h: 64px; flex-direction: row; font-size: 13px; } .benchctl .tab.col { --w: 84px; --h: 64px; } .benchctl .tab.primary { --h: 64px; }
+  .shelfstrip { flex-wrap: nowrap; overflow-x: auto; bottom: calc(4px + var(--si-b)); touch-action: pan-x; justify-content: flex-start; } .shelfstrip .slot { flex: none; }
+  .loadstrip .stext { font-size: 17px; } .talkscene .plaque { padding: 24px 12px 10px 16px; }
+  .wallframe { left: 6px; right: 6px; } .strips { grid-template-columns: repeat(3, 1fr) !important; overflow-y: auto; touch-action: pan-y; }
+}
+
+@media (max-width: 600px) { .line .pegs { display: none; } .line .strip { min-height: 38px; padding: 2px 12px; } .line .strip .stext { font-size: 15px; } }

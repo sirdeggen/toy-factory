@@ -85,10 +85,10 @@ function prologue(n, g, W, H, layer, A) {
     if (layer === 'back') { g.fillStyle = vgrad(g, 0, H, [[0, '#0d1d3c'], [1, '#16305A']]); g.fillRect(0, 0, W, H); sky(g, 0, 0, W, A * 0.2, { stars: 60 }); return; }
     snowGround(g, 0, W, A * 0.34, H, 14);
     const r = rng(5);
-    for (let row = 0; row < 3; row += 1) for (let i = 0; i < 6; i += 1) {
-      const x = W * (0.1 + i * 0.16) + (r() - 0.5) * 30 * u, y = A * (0.52 + row * 0.2); const s = (0.7 + row * 0.18) * u;
-      house(g, x, y, 130 * s * 1.4, 100 * s * 1.4, { smoke: i % 2 === 0, lit: true });
-      pines(g, x + 60 * s, x + 110 * s, y + 4, 40 * s, 80 * s, C.pine, C.pineHi, 30 * s, 16 * s, 3 + i + row);
+    for (let row = 0; row < 2; row += 1) for (let i = 0; i < 4 + row; i += 1) {
+      const x = W * (0.14 + i * (row ? 0.19 : 0.23)) + (r() - 0.5) * 24 * u, y = A * (0.56 + row * 0.28); const s = (0.85 + row * 0.3) * u;
+      house(g, x, y, 128 * s, 98 * s, { smoke: i % 2 === 0, lit: true });
+      pines(g, x + 70 * s, x + 110 * s, y + 4, 50 * s, 100 * s, C.pine, C.pineHi, 30 * s, 16 * s, 3 + i + row);
     }
     return;
   }
@@ -103,7 +103,7 @@ function prologue(n, g, W, H, layer, A) {
     for (let i = 0; i < 7; i += 1) { const x = W * (0.2 + i * 0.11); glow(g, x, hy - 4, 26 * u, '246,215,122', 0.85); g.fillStyle = C.goldHi; g.fillRect(x - 3 * u, hy - 8 * u, 6 * u, 5 * u); g.fillStyle = '#16305A'; g.fillRect(x - 12 * u, hy - 3 * u, 24 * u, 8 * u); }
     g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; const r = rng(2); for (let i = 0; i < 12; i += 1) { g.beginPath(); const x = r() * W, y = hy + 30 * u + r() * (A - hy - 40 * u); g.moveTo(x, y); g.lineTo(x + 60 * u, y + (r() - 0.5) * 30 * u); g.lineTo(x + 110 * u, y + (r() - 0.5) * 40 * u); g.stroke(); }
     // the buried road: a long mound with posts
-    g.fillStyle = C.snow; g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(W * 0.1, A * 0.92); g.quadraticCurveTo(W * 0.4, A * 0.62, W * 0.9, hy + 20 * u); g.lineTo(W * 0.9, hy + 40 * u); g.quadraticCurveTo(W * 0.45, A * 0.8, W * 0.2, A * 0.98); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = vgrad(g, A * 0.6, A, [[0, '#F4F8FC'], [1, '#B9CFE2']]); g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(W * 0.1, A * 0.92); g.quadraticCurveTo(W * 0.4, A * 0.62, W * 0.9, hy + 20 * u); g.lineTo(W * 0.9, hy + 40 * u); g.quadraticCurveTo(W * 0.45, A * 0.8, W * 0.2, A * 0.98); g.closePath(); g.fill(); g.stroke();
     for (let i = 0; i < 5; i += 1) { const t = i / 4; const x = W * (0.16 + t * 0.7), y = A * (0.92 - t * 0.32); g.fillStyle = C.ink; g.fillRect(x - 2 * u, y - 40 * u * (1 - t * 0.5), 4 * u, 40 * u * (1 - t * 0.5)); g.fillStyle = C.red; g.fillRect(x - 4 * u, y - 44 * u * (1 - t * 0.5), 8 * u, 8 * u * (1 - t * 0.5)); }
     return;
   }

@@ -1,7 +1,7 @@
 // Interior pictures: the workshop in six moods (DESIGN.md 6.4). Each painter draws in two layers so that live aurora and
 // snow can sit between them: 'back' is what is seen through the windows, 'fore' is the wall with the windows cut out.
 import { PAL as C } from './palette.js';
-import { rng, vgrad, rrect, archPath, lacquer, LACQ, beads, panel, glow, hangingLamp, lantern, sky, moon, pines, snowGround, grain, woodGrain, rosemalingBand, rosette, leaf, cScroll, aurora, lightTrap, TAU } from './paint.js';
+import { rng, vgrad, rrect, archPath, lacquer, LACQ, beads, panel, glow, hangingLamp, lantern, sky, moon, pines, snowGround, grain, woodGrain, rosemalingBand, rosette, leaf, cScroll, aurora, lightTrap, gearShape, miniHorse, TAU } from './paint.js';
 
 export const THEMES = {
   1: { name: 'bench', sky: 'snow', lamp: 0.16, windows: 'transom3', warm: 1, stars: 90, moon: false },
@@ -52,22 +52,39 @@ function wall(g, lw, lh, th, wallBottom) {
   woodGrain(g, 0, 0, lw, wallBottom, 12, 'rgba(255,255,255,.035)');
 }
 
-function propsFor(g, n, lw, lh, wallBottom, layer) {
-  void layer;
+function propsFor(g, n, lw, lh, wallBottom) {
   const r = rng(n * 17 + 1);
-  // a long shelf with paint pots and tiny painted horses
-  const shelfY = n === 5 ? wallBottom * 0.58 : wallBottom * 0.66;
-  const x0 = n === 2 ? lw * 0.06 : lw * 0.62;
-  const sw = Math.min(330, lw * 0.34);
-  if (n === 1 || n === 3 || n === 4 || n === 6) {
-    lacquer(g, x0, shelfY, sw, 14, 4, [C.redHi, C.red, C.redLo], { line: 2.4 });
-    g.fillStyle = C.ink; g.fillRect(x0 + 18, shelfY + 14, 8, 22); g.fillRect(x0 + sw - 26, shelfY + 14, 8, 22);
-    for (let i = 0; i < 5; i += 1) {
-      const px = x0 + 22 + i * (sw - 44) / 5; const col = [C.sky, C.redHi, C.cream, C.skyLo, C.gold][i];
-      rrect(g, px, shelfY - 30, 26, 30, 6); g.fillStyle = col; g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2.4; g.stroke();
-      g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(px + 4, shelfY - 26, 4, 20);
-      g.fillStyle = '#0E0B0F'; g.fillRect(px - 2, shelfY - 36, 30, 8); rosette(g, px + 13, shelfY - 14, 7, C.cream, C.skyLo, C.gold);
+  const shelfY = wallBottom * 0.64;
+  const shelf = (x0, sw) => { lacquer(g, x0, shelfY, sw, 14, 4, [C.redHi, C.red, C.redLo], { line: 2.4 }); g.fillStyle = C.ink; g.fillRect(x0 + 18, shelfY + 14, 8, 22); g.fillRect(x0 + sw - 26, shelfY + 14, 8, 22); };
+  if (n === 1 || n === 4) { // a shelf of paint pots
+    const x0 = lw * 0.62, sw = Math.min(330, lw * 0.34); shelf(x0, sw);
+    for (let i = 0; i < 5; i += 1) { const px = x0 + 22 + (i * (sw - 44)) / 5; rrect(g, px, shelfY - 30, 26, 30, 6); g.fillStyle = [C.sky, C.redHi, C.cream, C.skyLo, C.gold][i]; g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2.4; g.stroke(); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(px + 4, shelfY - 26, 4, 20); g.fillStyle = '#0E0B0F'; g.fillRect(px - 2, shelfY - 36, 30, 8); rosette(g, px + 13, shelfY - 14, 7, C.cream, C.skyLo, C.gold); }
+  }
+  if (n === 2) { // gear boards and the windmill axle
+    g.fillStyle = vgrad(g, 0, wallBottom, [[0, '#3a2a1a'], [1, '#1a110a']]); rrect(g, lw * 0.34, 18, 34, wallBottom - 10, 6); g.fill(); g.strokeStyle = C.ink; g.lineWidth = 3; g.stroke(); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(lw * 0.34 + 6, 24, 5, wallBottom - 24);
+    for (let k = 0; k < 4; k += 1) { g.save(); g.translate(lw * 0.34 + 17, 70 + k * 52); g.rotate(k * 0.4); g.fillStyle = C.red; g.strokeStyle = C.ink; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, -4); g.lineTo(-90, -14); g.lineTo(-92, 14); g.lineTo(0, 4); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+    gearShape(g, lw * 0.16, wallBottom * 0.72, 72, 24, C.red, 0.1); gearShape(g, lw * 0.16 + 108, wallBottom * 0.72 + 14, 48, 16, C.skyLo, 0.3); gearShape(g, lw * 0.16 + 62, wallBottom * 0.72 - 74, 24, 8, C.gold, 0.5);
+    gearShape(g, lw * 0.86, wallBottom * 0.5, 56, 16, C.skyLo, 0.2); gearShape(g, lw * 0.86 - 86, wallBottom * 0.5 + 40, 30, 8, C.gold, 0.1);
+  }
+  if (n === 3) { // strings of drying toys
+    g.strokeStyle = C.ink; g.lineWidth = 3;
+    for (const [y0, y1, cols] of [[wallBottom * 0.32, wallBottom * 0.4, [C.redHi, C.sky, C.cream, C.sky, C.redHi]], [wallBottom * 0.5, wallBottom * 0.44, [C.sky, C.cream, C.redHi, C.cream, C.sky]]]) {
+      g.beginPath(); g.moveTo(lw * 0.04, y0); g.quadraticCurveTo(lw * 0.5, y0 + 26, lw * 0.96, y1); g.stroke();
+      cols.forEach((col, i) => { const t = (i + 0.7) / (cols.length + 0.4); const x = lw * (0.04 + 0.92 * t); const y = y0 + (y1 - y0) * t + 26 * 4 * t * (1 - t) + 6; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x, y + 6); g.stroke(); miniHorse(g, x, y + 50, 0.9, col); });
     }
+  }
+  if (n === 4) { // hanging lanterns along the hall
+    for (let i = 0; i < 5; i += 1) lantern(g, lw * (0.1 + i * 0.2) + 20, 34 + (i % 2) * 20, 1.15, true);
+  }
+  if (n === 5) { // steel gears on the wall and a long crank rod
+    gearShape(g, lw * 0.18, wallBottom * 0.62, 84, 24, '#4C86B3', 0.2); gearShape(g, lw * 0.18 + 130, wallBottom * 0.62 + 30, 56, 16, C.gold, 0.5); gearShape(g, lw * 0.9, wallBottom * 0.55, 60, 16, '#4C86B3', 0.7);
+    g.strokeStyle = C.ink; g.lineWidth = 12; g.beginPath(); g.moveTo(lw * 0.18, wallBottom * 0.62); g.lineTo(lw * 0.18, 0); g.stroke(); g.strokeStyle = C.gold; g.lineWidth = 6; g.beginPath(); g.moveTo(lw * 0.18, wallBottom * 0.62); g.lineTo(lw * 0.18, 0); g.stroke();
+  }
+  if (n === 6) { // a garland of gold stars and a shelf of lit candles
+    g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 14); g.quadraticCurveTo(lw * 0.25, 70, lw * 0.5, 22); g.quadraticCurveTo(lw * 0.75, 74, lw, 18); g.stroke();
+    for (let i = 0; i < 14; i += 1) { const t = i / 13; const x = lw * t; const y = t < 0.5 ? 14 + (22 - 14) * 0 + 4 * 0 + (1 - Math.pow(2 * t - 0.5 * 2 + 0, 2)) * 0 : 0; void y; const yy = 16 + Math.sin(t * Math.PI * 2 * 1) * 0; void yy; const yc = (t < 0.5 ? 14 + (1 - (2 * t - 0.5) ** 2 * 4) * 0 : 0); void yc; const ya = 18 + 34 * Math.sin(Math.PI * ((t * 2) % 1)); g.save(); g.translate(x, ya + 6); g.rotate(i * 0.4); g.fillStyle = C.goldHi; g.strokeStyle = C.ink; g.lineWidth = 2; g.beginPath(); for (let k = 0; k < 10; k += 1) { const rr = k % 2 ? 6 : 13; const a = (k / 10) * TAU; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill(); g.stroke(); g.restore(); glow(g, x, ya + 6, 30, '246,215,122', 0.4); }
+    const x0 = lw * 0.62, sw = Math.min(330, lw * 0.34); shelf(x0, sw);
+    for (let i = 0; i < 5; i += 1) { const px = x0 + 30 + (i * (sw - 60)) / 4; g.fillStyle = C.cream; g.fillRect(px, shelfY - 28, 10, 28); g.strokeStyle = C.ink; g.lineWidth = 2; g.strokeRect(px, shelfY - 28, 10, 28); glow(g, px + 5, shelfY - 36, 26, '246,215,122', 0.8); g.fillStyle = C.goldHi; g.beginPath(); g.ellipse(px + 5, shelfY - 34, 4, 7, 0, 0, TAU); g.fill(); }
   }
   void r;
 }
@@ -124,7 +141,7 @@ export function paintInterior(g, W, H, layer, night = 1, opts = {}) {
       lacquer(g, wd.x - 12, wd.y + wd.h - 2, wd.w + 24, 14, 4, [C.redHi, C.red, C.redLo], { line: 2.4 });
     }
     floorAndBench(g, lw, lh, wallBottom, th);
-    if (opts.props) propsFor(g, night, lw, lh, wallBottom, layer);
+    if (opts.props) propsFor(g, night, lw, lh, wallBottom);
     // wall lanterns between the windows
     for (const wd of wins.slice(0, -1)) lantern(g, wd.x + wd.w + 18, Math.min(wd.y + 110, wallBottom * 0.55), 1, true);
     // lamp light pools
