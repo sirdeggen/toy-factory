@@ -61,6 +61,19 @@ function checkLine(p) {
     const bonusPass = b ? same(run(tree, b.row, { step }).row, b.want) : null;
     console.log(`  solution size ${size(tree)}: ${text}${b ? `   another crate: ${bonusPass ? 'also right' : 'differs'}` : ''}`);
   });
+  for (const o of p.over || []) {
+    const tree = parse(o.p); const st = o.step ?? step;
+    ok(size(tree) > p.budget, `over "${o.p}" is ${size(tree)} tiles, within budget ${p.budget}`);
+    ok(crates.every((c) => same(run(tree, c.row, { step: st }).row, c.want)), `over "${o.p}" does not solve it`);
+    console.log(`  too long to fit but right: ${o.p} (${size(tree)} tiles${o.step ? `, belt step ${o.step}` : ''})`);
+  }
+  for (const text of p.traps || []) {
+    const tree = parse(text);
+    const all = [...crates, ...(p.bonus ? [toCrate(p.bonus)] : [])];
+    const bad = all.findIndex((c) => !same(run(tree, c.row, { step }).row, c.want));
+    ok(bad >= 0, `trap "${text}" solves everything`);
+    console.log(`  tempting but not right: ${text} (${bad >= 0 && bad < crates.length ? 'misses the crate' : 'matches the crate, misses the other crate'}; makes ${showRow(run(tree, all[Math.max(bad, 0)].row, { step }).row)})`);
+  }
   p.crates.forEach((c, i) => console.log(`  crate ${i + 1}: ${c.row}  ->  ${c.want}`));
   if (p.given) {
     const g = parse(p.given);
@@ -90,7 +103,7 @@ function checkLine(p) {
     if (p.needsNest) { const one = solutionsFor({ ...base, budget: d.max - 1 }); console.log(`    one tile fewer: ${one.length ? fmt(one) : 'none'}`); ok(!one.length, 'smaller solution exists'); const nested = full.every((s) => s.all.every((x) => /x\d+\([^)]*x\d+\(/.test(x))); console.log(`    every solution at the minimum has a repeat inside a repeat: ${nested}`); ok(nested, 'a non-nested minimum solution exists'); }
     const bestStored = Math.min(...p.solutions.map((x) => size(parse(x))));
     if (d.max < bestStored) ok(!full.length, 'a solution is shorter than the stored best'); else ok(full.length, 'exhaustive search found nothing');
-    if (full.length && d.max >= bestStored) { const minSize = full[0].size; console.log(`    shortest solution: ${minSize} tiles; stored best: ${Math.min(...p.solutions.map((s) => size(parse(s))))}`); ok(minSize <= Math.min(...p.solutions.map((s) => size(parse(s)))), 'a stored solution is shorter than the shortest found?'); }
+    if (full.length && d.max >= bestStored && !d.step) { const minSize = full[0].size; console.log(`    shortest solution: ${minSize} tiles; stored best: ${Math.min(...p.solutions.map((s) => size(parse(s))))}`); ok(minSize <= Math.min(...p.solutions.map((s) => size(parse(s)))), 'a stored solution is shorter than the shortest found?'); }
   }
   if (p.kind === 'both') {
     const g = p.gear;

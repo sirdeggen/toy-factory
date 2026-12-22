@@ -324,3 +324,236 @@ Opened by a small book icon (64 px, top-right of the title) or by a 1.2 second l
 - **A question to talk about.** "Which tile did Tott need twice? Could one tile do the job of two?" or "What happens if you swap two tiles?"
 - **Something to do away from the screen.** Wrap something small in paper for someone, or sort a handful of buttons by colour, then by size, saying the rule aloud. A real pair of gears (two jar lids with cardboard teeth) shows the opposite turning.
 - **Credits.** Code-drawn art, sound and story made for Audrey. Fonts: Berkshire Swash and Andika (SIL Open Font Licence, files in `public/fonts`). `VOICE_CREDIT` from `src/sound.js`: "The voices are made by a computer (Supertonic 3)."
+
+## 3. Core interaction, rules, feedback, control of error, hints
+
+### 3.1 The pattern machine (rules; `docs/proto/vm.mjs` is the reference)
+
+**Toys and attributes.** A toy has four attributes: `kind` (H horse, R rooster, D nesting doll), `colour` (`.` bare wood, `r` red, `b` blue, `k` black), `dots` (0 to 8 white dots) and `flower` (0 or 1, a gold rosemaling flower). Text form `Hr3f` = red horse, three dots, flower; `H.0-` = bare horse. Every colour also carries a painted emblem on the toy's chest (red = heart, blue = drop, black = moon, bare = nothing) so colour is never the only cue.
+
+**The row and the carriage.** A crate is a row of 1 to 10 toys standing on the belt, read from left to right. Tott rides a little carriage on a toothed rack above the row; his brush hangs over one toy, `p` (starting at the first toy). One run of a pattern is deterministic.
+
+**Tiles.**
+
+| Tile | Picture | Effect on the toy under the brush (if there is none, nothing happens and Tott holds his brush up) |
+|---|---|---|
+| `Pr` `Pb` `Pk` Paint | brush in a red, blue or black pot | colour becomes that colour; dots and flower are **covered** (set to 0) |
+| `d` Dab | a white dot on a stick | dots + 1 (at most 8; a full saddle ignores more) |
+| `f` Flower | a gold rosemaling flower | flower becomes 1 (doing it twice changes nothing) |
+| `c` Cloth | a rolled cloth (night 6) | dots and flower become 0, colour is kept |
+| `n` Next | a cog with an arrow | the carriage moves `step` toys (see belt step; 1 at the start) |
+| `xN( ... )` Repeat | an open nesting doll with a bead rod (night 3) | does the tiles inside N times, N from 2 to 8 |
+| `E( ... )` Until the end | a doll with a flag (night 6) | repeats the inside while a toy is under the brush; at most 24 laps |
+| `?c=r( yes \| no )` If | a lamp with an eye and two rooms (night 4) | looks at the toy under the brush; if the look matches, does Yes, otherwise No. Looks: colour (red, blue, black, bare), kind (horse, rooster, doll), has a flower. No toy under the brush: Otherwise. Either room may be empty. |
+
+Tiles nest: a repeat or an if may hold any tiles, including more repeats and ifs. **The budget** is the number of tiles on the rail, a frame counting as one tile plus what it holds. It is the length of the carved rail (shown as brass pegs) and is part of each puzzle's data. After 600 executed tiles Tott is "tired" (`line.tired`) and stops, so nothing can loop forever; a repeat with too many laps is harmless (laps with no toy under the brush do nothing). **The result** is the row after the pattern ends compared with the Order; every toy must match in all four attributes.
+
+**The belt step.** `n` moves the carriage by `step`: +1 at the start. In the final puzzle the gearbox sets it: clockwise turns of the carriage pinion move the carriage right, anticlockwise left; the speed (an integer 1 to 3) is how many toys it jumps; any other speed leaves the carriage still (`n` does nothing). If the step is negative, the brush starts over the last toy.
+
+**Another crate.** Some puzzles carry a second crate with the same rule (`bonus` in the data). After the puzzle is matched, a small tablet **Another crate** offers it; if the pattern does not match it, nothing is lost, the ghosts show what differs and Tott says `bonus.differs`; if it does, `bonus.ok`. It is never required. Puzzles 17 and 19 have required extra crates in `crates` itself (17 has two required crates of 4 and 9 toys, so `Until the end` is needed).
+
+**Hand mode.** In puzzles 1 to 3 (and the chip mending, and optional anywhere via the **Hand** tablet) a tool on the bench acts directly on the toy under the brush: tapping a paint pot, the dab stick, the flower, Next, or Cloth does the thing at once with its animation **and** lays the matching tile at the end of the rail ("Look. Each thing you do becomes a tile." `p01.hand`). When the row matches the Order, a **Teach Tott** tablet pulses; tapping it resets the row and Tott runs the written rail alone (`p01.teach`); the match on that second run counts as solving. Hand actions respect the budget.
+
+### 3.2 The gearbox (rules; `docs/proto/gears.mjs`)
+
+**Geometry in lattice units.** The brass plate has pegs at whole-number coordinates. A gear has a size r in {1, 2, 3} and 8r teeth (8, 16 or 24); its pitch radius is r units. Two gears on pegs at distance d: if d = r1 + r2 their teeth **mesh**; if d < r1 + r2 they **bump** (the dropped gear hops back with a wood knock, `gear.bump`); if d > r1 + r2 they do not touch (`gear.idle` when a gear touches nothing driven). A post is a fixed iron pillar of radius 1 at a lattice point; a gear whose disc overlaps a post bumps. Pegs in a diagonal (3,4) offset let a 16-tooth and a 24-tooth gear mesh at distance 5.
+
+**Turning.** The crank (driver) turns at 1 turn per beat, clockwise (+1) or anticlockwise (-1). A gear meshing a turning gear turns the opposite way, at speed (its neighbour's speed) x (neighbour teeth) / (own teeth). Speeds are exact fractions of crank turns. **Two gears on pegs joined by a shaft** (a brass rod drawn behind the plate, data `links`) turn together at the same speed and direction. A ring of gears that all mesh in an odd cycle (for example 8, 16 and 24 teeth at the corners of a 3-4-5 triangle) is **jammed**: the whole train shudders, nothing turns (`gear.jam`).
+
+**Facts the narration may use, all computed by `gears.mjs`:** touching gears turn opposite ways; a middle gear (idler) changes the direction but not the speed; the speed of the last gear depends only on the first and last gear (24-tooth drives 8-tooth: three turns), not on the ones between; a shaft multiplies two stages (24 to 8 to a shaft to 24 to 8: nine turns); an odd ring jams.
+
+**Goals.** A goal names a peg that must turn: a direction (clockwise like clock hands, or anticlockwise), a speed (turns per crank turn, exactly), or both. A fixed load (the belt drum, the brush wheel) is a gear that is already on its peg. A spindle (the carriage pinion, the quick brush) is a peg that takes whatever gear she puts on it. The goal lamp beside the load shows a gold sun while the goal is met and holds for 1.5 seconds before the puzzle counts as solved.
+
+**What can be placed.** The tray has a limited number of gears of each size. Gears from the tray can be put on any free peg; a gear that touches nothing driven is allowed (it just sits). Nothing breaks and nothing is ever refused except a bump (it hops back) and a jam (it shudders). In the final puzzle the carriage pinion speed becomes the belt step (3.1).
+
+### 3.3 The Line scene: hands, tiles and the rail
+
+Layout is in 6.9. Targets: every tile, tablet, peg and swatch is at least 64 px, the main actions (Play, Teach Tott, Begin) 84 px; tiles on the rail shrink to 64 px only when the rail would not fit. All input is pointer events (`pointerdown/move/up` on one overlay per scene, `touch-action: none`), so mouse drags (the gate) and fingers behave the same.
+
+**The chest.** A lacquered tray holds one stack of each tile the puzzle offers. Tiles are door-plate shaped (6.8), 76 x 92 px, with the picture on top and the word under it. A stack is infinite: lifting a tile copies it. Frames (Repeat, If, Until the end) are bigger plates with a hollow inside.
+
+**Placing a tile, by dragging.** Press a chest tile: it lifts (scale 1.08, 3 degree tilt, soft shadow, `tick` sound). Drag: every place where it could go glows as a gold caret on the rail (between tiles, at the ends, inside frames' rooms). The nearest caret within 56 px (the **magnet**) brightens and the tile leans toward it; release inserts it there. Released farther than that, but over the rail, it goes to the end of the rail; released anywhere else it flies back to the chest and nothing happens. The tiles on the rail glide apart (160 ms) to make room.
+
+**Placing a tile, by tap, tap.** Tap a chest tile: it lifts and stays selected (gold outline, hint line "Tap a place on the rail"), all carets pulse softly. Tap a caret, or anywhere on the rail (end), or inside a frame's room: it lands. Tap the same chest tile again, or the chest, to put it down. A selected tile stays selected after landing for a quick second copy only if it was tapped twice (double tap on a chest tile keeps it "held" for repeated placing; tapping empty wall releases).
+
+**Moving and removing.** A tile on the rail can be dragged to another caret (same magnet rule), or tapped to select it (lifted, with two small 64 px tablets under it: **Take off** and, for frames, nothing else) then tapped onto a caret to move it. Dragging a tile off the rail to the chest, or tapping **Take off**, returns it. A frame is moved or removed **with everything inside it**. **Undo** (64 px, left of Play) steps back through every change of the rail (unlimited); **Clear** sweeps the rail empty and is itself undoable.
+
+**Frames.** *Repeat*: an open doll whose front is a window onto its own mini rail, with a bead rod above it (8 beads; tap a bead to set N to that bead's number; the lit beads count; the doll's belly shows the number in Berkshire Swash). Dropping a Repeat onto a run of tiles does not capture them; tiles are dragged into the doll's room. *If*: a plate with a round lamp socket at the left and two rooms, **Yes** (a bright lamp) and **Otherwise** (a dim lamp). Tap the socket: a popover of 64 px swatches (the puzzle's `looks`) opens; or drag a swatch from the chest's second shelf onto the socket. An empty lamp socket acts as always Otherwise and glows softly to say it needs a look. *Until the end*: a doll with a flag.
+
+**The rail is full.** The brass pegs under the rail show the budget: used pegs sink, free ones shine. Dropping one more tile than the budget makes it bounce off the rail edge with a wood knock and Tott says `rail.full` (if a Repeat is in the chest) or `rail.full2`. Nothing is lost.
+
+**Playing.** **Play** (84 px, red lacquer, a running horse) resets the row (toys slide back to their starting looks, 300 ms) and runs the rail. The tile being done glows gold and its effect plays on the toy under the brush (animation list in 6.10). Speed: normal is 450 ms per tile; the **Fast** tablet (hare, 64 px) makes it 160 ms. **Step** (64 px) does exactly one tile per tap, so she can watch. **Stop** replaces Play while running. A **stop peg** (a brass peg in the chest's second shelf, night 3 on) can be dropped between tiles; the run pauses there until Play or Step is pressed (a visible stop-and-look). All of this is animation on top of a result computed in one go, so the match is known before the first tile glows and the screen can never disagree with the rules.
+
+**When it matches.** Gold rings appear under the toys one by one; Tott is glad; a kantele arpeggio; the line `pNN.done` is spoken; a **Next** tablet (84 px) slides up, with **Another crate** if there is one. **Next** goes to the next puzzle; her rail stays on the screen until she leaves. The finished rail is saved to the Wall (section 5).
+
+**When it does not match.** The row stays as the run left it. For every toy that differs, faint chalk ghosts in the Order's colours show the missing parts (a hollow dotted circle where a dot is missing, a chalk outline of the flower, a thin chalk rim in the wanted colour). Tott tilts his head (thinking) and says `line.close` once. No colour of alarm, no sound of failure; the **Play** tablet just rests again. If Tott ran out of laps: `line.tired`.
+
+### 3.4 The Gearbox scene: hands and gears
+
+The plate fills the scene (6.9). The crank turns all the time, slowly (one turn in 4 seconds), so anything she builds moves at once.
+
+**Placing a gear, by dragging.** Press a tray gear: it lifts and shows its teeth count. Drag: every free peg shows a brass ring; the nearest within 48 px lights up and a **preview** shows the gear at that peg: green-gold if it would mesh a driven gear, plain if it touches nothing, a soft wobble if it would bump. Release: it drops on the peg and starts turning if driven (a 200 ms spring). If it bumps, it hops back to the tray with a knock and `gear.bump` (once per attempt, quiet). Released off pegs: back to the tray.
+
+**By tap, tap.** Tap a tray gear (it is selected, all free pegs ring); tap a peg.
+
+**Moving and removing.** A gear on a peg can be dragged to another peg or dragged back to the tray; tapping a placed gear selects it, then tapping another peg moves it, tapping the tray returns it. **Undo** and **Clear** work as in the Line.
+
+**Showing what is happening.** Each driven gear shows a curved gold arrow on its rim for its direction and, on gears whose speed differs from the crank's, a small Berkshire Swash badge ("x3", "x1 1/2", "x9", "1/2"); the load has its goal drawn beside it (a clock-hand arrow, a speed badge, or both) in chalk, turning gold when met. A gear that touches nothing driven has no arrow. A jam shudders the whole connected train (plus or minus 1.5 degrees at 14 Hz) and stops its turning.
+
+**Solved.** When all goals are met for 1.5 seconds: gold sun on the lamp, Tott glad, arpeggio, `pNN.done`, Next. On gear nights the finished plate stays on the Wall as a small pattern strip (a drawing of the gears in place).
+
+### 3.5 Feedback and control of error, in one table
+
+| Situation | What the material shows | Words |
+|---|---|---|
+| Pattern too short or in the wrong order | The row ends differently; chalk ghosts show every missing part; paint-covered marks disappear visibly under the brush | `line.close` |
+| Paint after dots | The dots vanish as the brush passes | (none, she sees it) |
+| Bug in a loop | Step shows the loop's laps one by one with a bead flicking per lap | `p09.intro` |
+| Rail full | Tile bounces from the rail edge; the pegs show all used | `rail.full` |
+| Brush over no toy | Tott holds the brush up, shrugs | `line.nothing` |
+| Loop that never ends | Tott gets dizzy (spiral eyes) after 24 laps | `line.tired` |
+| Gear placed too close | Hops back to the tray with a knock | `gear.bump` |
+| Odd ring | Train shudders and stops | `gear.jam` |
+| Gear touching nothing | Sits still, no arrow | `gear.idle` |
+| Goal met | Gold lamp, arrows turn gold | `gear.met` |
+
+Nothing in the game uses red as a warning (red is paint), a cross, a buzzer, a counter, lives, or the word "wrong".
+
+### 3.6 Hint ladder (look here, a partial step, show me)
+
+One **Hint** tablet (a lamp, 72 px, top right). Each press moves one rung up; the rung is kept for the puzzle (in `cur.hint`) and falls back to 0 when she solves it or opens another. No penalty and no record anywhere else.
+
+*Line puzzles.* The stored solutions are tried in order and the one with the longest common start with her flattened rail is the guide (ties: the shortest).
+1. **Look here** (`hint.1`): a soft gold pulse around the first toy whose result differs from the Order, and around the first rail place where her rail leaves the guide (or the empty caret at the end). With an empty rail, the pulse is on the first tile of the guide in the chest.
+2. **A partial step** (`hint.2`): a ghost of the guide's next tile appears at that caret, translucent; tapping it makes it real. For a frame, the ghost is the frame with its count.
+3. **Show me** (`hint.3`): ghosts of the whole guide appear on the rail; **Place for me** (the lamp becomes a hand) lays them down one by one; she may also lay them herself. She then plays it.
+
+*Gear puzzles.* The stored solutions are compared the same way (by gears already on the right pegs).
+1. **Look here**: the goal peg and the peg of the first missing gear in the chain (counting from the crank) pulse.
+2. **A partial step**: a ghost gear of the right size sits on that peg; tap it to make it real.
+3. **Show me**: ghost gears for the whole solution; **Place for me** lays them.
+
+Hints never speak a solution's tile list in words; they point.
+
+### 3.7 The helper and quiet time
+
+After 25 seconds without a pointer event on a puzzle screen, Tott does a small idle: he scratches under his cap, glances at the next target (the next chest tile, or the next peg), and his tassel swings once. No sound, no text, at most twice per visit to a puzzle, and only if she has not asked for a hint in the last minute. He never nags and never moves a tile. If she presses Hint three times and still stays quiet, he sits down by the Hint tablet and waits.
+
+### 3.8 Layout and fit rules
+
+- Safe areas: all fixed controls use `env(safe-area-inset-*)`. The scene is drawn into the full viewport (`100dvh`) and never scrolls the page.
+- Targets: 64 px minimum, 84 px for the main action; neighbouring targets keep 8 px apart.
+- Home is the first tablet in the same top-left corner on every screen (72 px), calling `onHome`.
+- Text never sits on art: lines appear in a **speech plaque** (a carved plate with its own solid face) docked at the bottom of a talk scene, or as a one-line strip under the title banner in puzzle scenes (the strip has a solid lacquer face and is never over a face or a toy).
+- The row of toys scales to fit: cell width = min(104, (width - 2 x 24) / count); at 390 px wide a 10-toy row uses 36 px cells; toys remain readable but the rail uses two lines. Below 600 px wide the chest becomes two rows and the title banner shortens (portrait phone layout in 6.9).
+- Eight viewports are tested by the layout test (section 9.3): 1024x768 and 768x1024 (with and without insets), 744x1133, 1133x744, 1366x1024, 1024x1366, and the phone sizes 390x844 and 844x390.
+
+### 3.9 Accessibility
+
+Controls are `<button>` elements with `aria-label` set to icon word; the pegs and gears are buttons with a label ("Peg, 16 tooth gear here"); the story and puzzle lines go into one `aria-live="polite"` region; toys have a text description ("Red horse, three dots, a flower") used as `aria-label` on the row cells; focus order follows chest, rail, Play. Colour is never the only cue (emblems on toys, shapes on look swatches, arrows with words on gears). `prefers-reduced-motion`: no parallax, no snow, aurora painted once, transitions become 180 ms fades, runs still animate tile by tile (they are the lesson) but with no flourish, gears turn at a quarter speed. Loops (aurora, snow, lamp flicker, belt tread) pause when `document.hidden` or the screen is not showing.
+
+## 4. The puzzles
+
+### 4.1 Data, and how it was checked
+
+All 19 puzzles are one JSON block (4.6). `docs/proto/verify.mjs` parses that block out of this file, so the data and the numbers below cannot drift apart. It uses two small reference engines, `vm.mjs` (the pattern machine) and `gears.mjs` (the gearbox), to prove:
+
+- every stored solution solves every crate, stays within the budget and uses only tiles in the chest (and looks the puzzle offers);
+- for the line puzzles, an **exhaustive count** of all programs up to a size (programs are merged when they behave the same on the crates and ten random probe rows, which is exact for counting classes and sound for "none exists"), so that "shortest solution", "how many shortest solutions" and "none without the new idea" are facts, not hopes; the second crate, where there is one, is used as a filter when counting so that coincidences are not counted;
+- for the debug puzzles, that the given pattern fails and what the smallest repair is (edits: replace a tile, change a count, insert, delete, or move a tile with what it holds; breadth-first to three edits);
+- for the gear puzzles, a search over every placement of the tray gears on the pegs (bumps and jams excluded): how many working placements and how many **essential** ones (no gear can be taken away);
+- the gear laws used in the narration (opposite turning, idler, 24-to-8 gives three turns, a 3-4-5 triangle jams, bumps);
+- the lines: speaker ids exist, at most 12 words, plain ASCII, no banned words, and every puzzle has its `intro` and `done` line.
+
+`node docs/proto/verify.mjs` takes seconds and must print `VERIFY OK`. `--deep` repeats the exhaustive searches (about 6 minutes; puzzle 17 alone needs 2 GB of memory, run with `node --max-old-space-size=4000`). The engineer promotes `vm.mjs` and `gears.mjs` to `src/games/toy-factory/machine.js` and `gears.js` unchanged in behaviour and keeps `verify.mjs` as `npm run design:verify` while this file exists.
+
+### 4.2 Conventions and the difficulty scale
+
+Toys: `Hr3f`. Programs: `Pr Pb Pk` paint, `d`, `f`, `c`, `n`, `xN( )`, `E( )`, `?c=r( yes | no )` (looks `c=` colour, `k=` kind, `f=1` flower). Gear pegs are named by their coordinates `"x,y"`; a gear solution maps peg to size (1, 2 or 3 for 8, 16 or 24 teeth); `fixed` gears are on the plate already; `links` are shafts.
+
+Difficulty 1 to 10 is the sum of three things judged from the measured data: the new idea (0 to 4), how wide the search is (how many tiles, how many wrong turns that look right: 0 to 3) and how much insight is needed (0 to 3). 1 to 3: a four-year-old can do it with the hands; 4 to 6: a five-year-old needs to think and may need a hint; 7 to 8: a bright seven-year-old must think; 9 and 10: an adult will pause.
+
+### 4.3 The list
+
+| # | Puzzle | Night | Kind | D | Budget | Shortest found (exhaustive) | One new idea, and what the numbers say |
+|---|---|---|---|---|---|---|---|
+| 1 | by-hand | 1 | line, hand | 1 | 3 | 1 tile, 1 way | Her hands paint a red horse; the rail writes it down. |
+| 2 | two-horses | 1 | line, hand | 2 | 4 | 3 tiles, 1 way | Next moves the brush. `Pb Pb` paints one horse twice; `Pb n n Pb` misses the second. |
+| 3 | paint-covers | 1 | line, hand | 3 | 10 | 9 tiles, 9 ways | Order: paint covers dots. The first horse already has an old red dot. 135 programs at 10 tiles, all with one wasted tile. |
+| 4 | meet-the-teeth | 2 | gear | 1 | 1 gear | 1 gear, 1 way | A gear between turns the drum back the right way. |
+| 5 | the-other-way | 2 | gear | 3 | 4 gears | 2 gears, 2 essential ways (11 placements incl. spare gears) | Two gears between flip the drum the other way; a straight chain of two 16-tooth gears, or a 16 and a 24 round a dip. |
+| 6 | two-routes | 2 | gear | 5 | 6 gears | 4 gears, 1 way | One crank, two wheels, opposite ways: the two routes differ by one gear, and the only 24-tooth gear must go on the shorter one. |
+| 7 | six-dots | 3 | line | 3 | 4 | 3 tiles (`Pr x6(d)`), 1 way; 25 at 4 tiles | Repeat. Without a repeat the horse needs 7 tiles; the budget is 4. |
+| 8 | whole-row | 3 | line | 4 | 6 | 5 tiles, 3 ways; 165 at 6 | A repeat can carry the brush along the row (`n` inside). No program without a repeat fits in 6. |
+| 9 | sleepy-tott | 3 | debug | 5 | 6 | given pattern is 5 tiles; smallest repair 2 edits, 4 repaired programs | Two bugs (the count is 4 not 5, and Next is missing). Only found by stepping: the run shows the first horse done and four bare. |
+| 10 | dolls-in-dolls | 3 | line | 6 | 6 | 6 tiles, 12 ways, none in 5, every one has a repeat inside a repeat | Nested loops. One level of loop needs 9 tiles. |
+| 11 | flowers-for-red | 4 | line | 4 | 5 | 4 tiles, 4 ways, none in 5 without an if | If, with an empty room. The first and last toys are red, so `x4` is a trap. |
+| 12 | horse-or-rooster | 4 | line | 5 | 8 | none in 7; 8 tiles | If and Otherwise: two kinds, two ways. The budget is exactly the minimum; a second crate (roosters first) checks it. |
+| 13 | three-ways | 4 | line | 7 | 8 | 7 tiles, 16 ways; 223 at 8 | Questions that share work: one dab for all, one more unless red, one more if black. The obvious nested version needs 10 tiles. A look-alike (`x6(d n ...)`) matches the crate but not the second crate. |
+| 14 | quicker-wheel | 5 | gear | 5 | 4 gears | 3 gears, 1 way | Speed ratio: only the first and last gear count; the one 8-tooth gear belongs on the brush wheel. |
+| 15 | two-speeds | 5 | gear | 6 | 3 gears | 2 gears, 1 way | Two goals with different speeds and directions from one crank. |
+| 16 | nine-turns | 5 | gear | 7 | 4 gears | 4 gears, 1 way | A shaft joins two gears so speeds multiply: nine turns, which no single pair can give (the most is three). |
+| 17 | returned-toys | 6 | line, mend | 7 | 8 | none in 7 (exhaustive); 8 tiles with Until the end | Mend only what is broken (horses wiped and given a dot and flower; dolls get a flower; roosters untouched). Two crates (4 and 9 toys): a Repeat holds 8 at most, so Until the end is needed; the nested workaround costs 9. |
+| 18 | the-swap | 6 | debug | 9 | 8 | exactly 2 programs of 6 tiles, none shorter | Swap red and blue, leave black. The given pattern asks two questions in a row, so the second undoes the first and everything ends red (black stays). The repair is one move: put the second question in the first one's Otherwise. A tempting three-colour trick (red to black to blue) fails because black toys turn blue. |
+| 19 | last-sleigh | 6 | line + gear | 10 | 5 tiles, 4 gears | tiles: 5 at belt step 3; at step 1 none up to 5, 6 tiles | The gears do what a question would do. The 24-tooth crank must drive the one 8-tooth gear to give a belt step of 3 (unique four-gear train), then `x3(Pb x3(d) n)` fits in 5; at step 1 the same job needs `E(?k=D(...) n)`, 6 tiles. |
+
+### 4.4 Notes per puzzle: intent, trap, discovery
+
+Orders come from the night's child; the Order card shows the target above each toy.
+
+1. **by-hand** (Mia asks for a horse). Chest: three paint pots only. She taps a pot: the horse is painted and the tile `Pr` lays itself on the rail. `Teach Tott` runs it again. Guide: `Pr`.
+2. **two-horses.** Chest adds Next. The brush starts over the left horse. After painting, Next moves it. Trap shown by `Pb Pb`: the first horse is painted twice and the second stays bare.
+3. **paint-covers.** Chest adds Dab and Flower. The first horse has an old red dot. Blue paint covers it. If she dabs first and paints after, the dots vanish under the brush (visible, not told). Nine different tile orders work.
+4. **meet-the-teeth.** Crank on the left (16 teeth, clockwise), drum on the right (16 teeth) that must turn clockwise too. One 16-tooth gear in the tray; five pegs. The middle peg is the only one that touches both.
+5. **the-other-way.** Drum must turn anticlockwise. Ten pegs, a 16-tooth crank and drum 12 units apart; tray one 8, two 16, one 24. Two gears between: either `7,5` and `11,5` (16 and 16 in a straight row) or `7,5` (16) and `11,8` (24) round a dip. A lone gear cannot link the two. The 8-tooth gear fits nowhere useful (a decoy that teaches size).
+6. **two-routes.** The drum (top right) must turn clockwise and the brush wheel (bottom right) anticlockwise. Three 16-tooth gears climb to the drum (three gears between: clockwise) and a 16 then a 24 reach the brush wheel by the lower peg (two gears: anticlockwise). Only one placement works; the extra tray gears (one 8, one more 16) are decoys.
+7. **six-dots.** Budget 4: a loop is the only way. Solutions `Pr x6(d)`, `Pr x3(d d)`, `Pr x2(x3(d))`.
+8. **whole-row.** Six bare horses, all want blue and three dots. The doll holds the paint, the dots and Next.
+9. **sleepy-tott.** The rail starts holding `x4(Pr d d f)`. Pressing Play shows five horses where only the first is done. She uses Step (and a stop peg) to see the first horse finish and the brush stay put. Fix: count 5 and Next at the end (two edits).
+10. **dolls-in-dolls.** Four dolls want black, five dots and a flower. Budget 6 forces a repeat inside a repeat.
+11. **flowers-for-red.** The first If. Row red, blue, blue, red, red. A second crate (blue first) is offered afterwards.
+12. **horse-or-rooster.** Horses become blue with two dots, roosters red with a flower. The look is the kind (horse or rooster; either works).
+13. **three-ways.** Red gets one dot, blue two, black three. The shared-work program: one dab for every toy, a second unless it is red, a third if it is black. Ordering of the two ifs does not matter. Hint rung 2 shows the first dab; the question structure is never said.
+14. **quicker-wheel.** Crank 24 teeth, brush wheel a bare peg that must spin three times per crank turn: it needs the 8-tooth gear. A 16 and a 24 reach it through two intermediates.
+15. **two-speeds.** The drum (24 teeth, fixed) must turn clockwise; a bare peg above it must spin three times as fast anticlockwise (an 8-tooth gear on it, which meshes the drum). A 16-tooth gear between crank and drum.
+16. **nine-turns.** A shaft joins `7,9` and `16,4`. 8-tooth gear next to the crank on `7,9`, 24 on the far end of the shaft at `16,4`, a 16 below it, and the last 8-tooth gear on the output: 3 x 3 = 9.
+17. **returned-toys.** Ylva's returned toys: some hand-painted in colours that must stay. The chipped horse of night 4 (if sent) is the first toy of crate A.
+18. **the-swap.** The rail starts holding the pattern that makes everything red. Step shows it: a red toy turns blue, then the second question turns it red again.
+19. **last-sleigh.** Nine toys in threes (doll, horse, rooster); only the dolls (first of each three) want blue paint and three dots. The line scene shows a **Gearbox** tablet; the belt badge shows `x3` once the gears are right.
+
+### 4.5 Reading the results for the build
+
+- Budgets are the rail length. The engineer sets them from the data and never from the solution length.
+- `solutions` are in hint order (guide choice in 3.6).
+- `over` lists programs that are right but too long (the build tests that they are refused by the budget and run correctly if the budget is lifted); `traps` are programs that look right and are not.
+- The numbers above are asserted in `test/puzzles.test.js` (quick ones only, the deep ones stay in `verify.mjs --deep`).
+
+### 4.6 The data
+
+```json puzzles
+{
+"version": 1,
+"notation": "toy Hr3f = kind H|R|D, colour .|r|b|k, dots 0-8, flower f or -. program: Pr Pb Pk paint, d dab, f flower, c cloth, n next, xN( ) repeat, E( ) until the end, ?c=r( yes | no ) if (c colour, k kind, f flower=1)",
+"puzzles": [
+ {"n": 1, "id": "by-hand", "ch": 1, "d": 1, "kind": "line", "title": "By hand", "chest": ["Pr", "Pb", "Pk"], "hand": true, "budget": 3, "crates": [{"row": "H.0-", "want": "Hr0-"}], "solutions": ["Pr"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k"], "max": 3}, "idea": "Do it by hand; the rail writes it down."},
+ {"n": 2, "id": "two-horses", "ch": 1, "d": 2, "kind": "line", "title": "Two horses", "chest": ["Pr", "Pb", "Pk", "n"], "hand": true, "budget": 4, "crates": [{"row": "H.0- H.0-", "want": "Hb0- Hb0-"}], "solutions": ["Pb n Pb"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "next"], "max": 4}, "idea": "Next moves the brush to the next toy.", "traps": ["Pb Pb", "Pb n n Pb"]},
+ {"n": 3, "id": "paint-covers", "ch": 1, "d": 3, "kind": "line", "title": "Paint covers", "chest": ["Pr", "Pb", "Pk", "d", "f", "n"], "hand": true, "budget": 10, "crates": [{"row": "Hr1- H.0-", "want": "Hb2f Hb2f"}], "solutions": ["Pb d d f n Pb d d f", "Pb f d d n Pb d f d"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "dab", "flower", "next"], "max": 10}, "idea": "Order matters: paint covers what is under it."},
+ {"n": 4, "id": "meet-the-teeth", "ch": 2, "d": 1, "kind": "gear", "title": "Meet the teeth", "board": {"pegs": [[3, 7], [7, 7], [11, 7], [7, 3], [7, 11]], "driver": {"peg": "3,7", "r": 2, "dir": 1}, "fixed": [{"peg": "11,7", "r": 2}], "tray": {"2": 1}, "goals": [{"peg": "11,7", "dir": 1}]}, "solutions": [{"7,7": 2}], "idea": "Gears that touch turn each other the other way.", "parcel": "Rr0f Rr0f Rr0f"},
+ {"n": 5, "id": "the-other-way", "ch": 2, "d": 3, "kind": "gear", "title": "The other way", "board": {"pegs": [[3, 5], [15, 5], [7, 5], [11, 5], [11, 8], [3, 9], [7, 10], [15, 10], [11, 12], [17, 8]], "driver": {"peg": "3,5", "r": 2, "dir": 1}, "fixed": [{"peg": "15,5", "r": 2}], "tray": {"1": 1, "2": 2, "3": 1}, "goals": [{"peg": "15,5", "dir": -1}]}, "solutions": [{"7,5": 2, "11,5": 2}, {"7,5": 2, "11,8": 3}], "idea": "Two gears in a row turn the last one the other way; different gears can make the same chain.", "parcel": "Rb0f Rb0f Rb0f"},
+ {"n": 6, "id": "two-routes", "ch": 2, "d": 5, "kind": "gear", "title": "Two routes", "board": {"pegs": [[3, 7], [15, 3], [15, 11], [7, 7], [7, 3], [11, 3], [10, 11], [11, 7], [7, 11]], "driver": {"peg": "3,7", "r": 2, "dir": 1}, "fixed": [{"peg": "15,3", "r": 2}, {"peg": "15,11", "r": 2}], "tray": {"1": 1, "2": 4, "3": 1}, "goals": [{"peg": "15,3", "dir": 1}, {"peg": "15,11", "dir": -1}]}, "solutions": [{"7,7": 2, "7,3": 2, "11,3": 2, "10,11": 3}], "idea": "One crank, two wheels, opposite ways: the routes must differ by one gear.", "parcel": "Hk3- Rk3- Dk3-"},
+ {"n": 7, "id": "six-dots", "ch": 3, "d": 3, "kind": "line", "title": "Six dots", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep"], "budget": 4, "crates": [{"row": "H.0-", "want": "Hr6-"}], "solutions": ["Pr x6(d)", "Pr x2(x3(d))", "Pr x3(d d)"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "dab", "flower", "next"], "reps": [2, 3, 4, 5, 6, 7, 8], "loops": {"rep": 1}, "max": 4}, "noLoop": true, "idea": "Repeat: do it again and again.", "over": [{"p": "Pr d d d d d d"}]},
+ {"n": 8, "id": "whole-row", "ch": 3, "d": 4, "kind": "line", "title": "The whole row", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep"], "budget": 6, "crates": [{"row": "H.0- H.0- H.0- H.0- H.0- H.0-", "want": "Hb3- Hb3- Hb3- Hb3- Hb3- Hb3-"}], "solutions": ["x6(Pb x3(d) n)", "x6(Pb d d d n)"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "dab", "flower", "next"], "reps": [2, 3, 4, 5, 6, 7, 8], "loops": {"rep": 1}, "max": 6}, "noLoop": true, "idea": "A repeat can carry the brush along the row."},
+ {"n": 9, "id": "sleepy-tott", "ch": 3, "d": 5, "kind": "line", "title": "Sleepy Tott", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep"], "budget": 6, "step": true, "peg": true, "crates": [{"row": "H.0- H.0- H.0- H.0- H.0-", "want": "Hr2f Hr2f Hr2f Hr2f Hr2f"}], "given": "x4(Pr d d f)", "solutions": ["x5(Pr d d f n)", "x5(Pr f d d n)"], "fix": {"minEdits": 2}, "idea": "A pattern can hide two bugs; step through to find them."},
+ {"n": 10, "id": "dolls-in-dolls", "ch": 3, "d": 6, "kind": "line", "title": "Dolls in dolls", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep"], "budget": 6, "crates": [{"row": "D.0- D.0- D.0- D.0-", "want": "Dk5f Dk5f Dk5f Dk5f"}], "solutions": ["x4(Pk x5(d) f n)", "x4(Pk f x5(d) n)"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "dab", "flower", "next"], "reps": [2, 3, 4, 5, 6], "loops": {"rep": 1}, "max": 6}, "needsNest": true, "idea": "A repeat inside a repeat.", "over": [{"p": "x4(Pk d d d d d f n)"}]},
+ {"n": 11, "id": "flowers-for-red", "ch": 4, "d": 4, "kind": "line", "title": "Flowers for red", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep", "if"], "looks": ["c=r", "c=b", "c=k", "c=."], "budget": 5, "crates": [{"row": "Hr0- Hb0- Hb0- Hr0- Hr0-", "want": "Hr0f Hb0- Hb0- Hr0f Hr0f"}], "bonus": {"row": "Hb0- Hr0- Hr0- Hb0- Hr0-", "want": "Hb0- Hr0f Hr0f Hb0- Hr0f"}, "solutions": ["x5(?c=r(f|) n)", "x5(?c=b(|f) n)"], "deep": {"atoms": ["paint:r", "paint:b", "dab", "flower", "next"], "reps": [4, 5, 6], "conds": [["c", "r"], ["c", "b"]], "loops": {"rep": 1, "if": 1}, "max": 5, "useBonus": true}, "noIf": true, "idea": "If: ask a question about the toy.", "traps": ["x4(?c=r(f|) n)"]},
+ {"n": 12, "id": "horse-or-rooster", "ch": 4, "d": 5, "kind": "line", "title": "Horse or rooster", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep", "if"], "looks": ["k=H", "k=R", "k=D", "c=r", "c=b"], "budget": 8, "crates": [{"row": "H.0- R.0- R.0- H.0- H.0- R.0-", "want": "Hb2- Rr0f Rr0f Hb2- Hb2- Rr0f"}], "bonus": {"row": "R.0- H.0- H.0- R.0- R.0- H.0-", "want": "Rr0f Hb2- Hb2- Rr0f Rr0f Hb2-"}, "solutions": ["x6(?k=H(Pb d d|Pr f) n)", "x6(?k=R(Pr f|Pb d d) n)"], "deep": {"atoms": ["paint:r", "paint:b", "dab", "flower", "next"], "reps": [6], "conds": [["k", "H"]], "loops": {"rep": 1, "if": 1}, "max": 7, "useBonus": true}, "noIf": true, "idea": "If and otherwise: two ways for two kinds.", "traps": ["x6(?k=H(Pb d d|Pr f))"]},
+ {"n": 13, "id": "three-ways", "ch": 4, "d": 7, "kind": "line", "title": "Three ways", "chest": ["Pr", "Pb", "Pk", "d", "f", "n", "rep", "if"], "looks": ["c=r", "c=b", "c=k", "k=H"], "budget": 8, "crates": [{"row": "Hr0- Hb0- Hk0- Hb0- Hk0- Hr0-", "want": "Hr1- Hb2- Hk3- Hb2- Hk3- Hr1-"}], "bonus": {"row": "Hk0- Hr0- Hb0- Hk0- Hb0- Hr0-", "want": "Hk3- Hr1- Hb2- Hk3- Hb2- Hr1-"}, "solutions": ["x6(d ?c=r(|d) ?c=k(d|) n)", "x6(d ?c=k(d|) ?c=r(|d) n)"], "deep": {"atoms": ["dab", "next"], "reps": [6], "conds": [["c", "r"], ["c", "b"], ["c", "k"]], "loops": {"rep": 1, "if": 1}, "max": 8, "useBonus": true}, "idea": "Dots that the questions share: one dab for everyone, one more for some.", "note": "the nested version with a separate branch for each colour needs 10 tiles", "over": [{"p": "x6(?c=r(d|?c=b(d d|d d d)) n)"}], "traps": ["x6(d n ?c=r(|d) ?c=k(d|))"]},
+ {"n": 14, "id": "quicker-wheel", "ch": 5, "d": 5, "kind": "gear", "title": "A quicker wheel", "board": {"pegs": [[3, 3], [15, 7], [6, 7], [11, 7], [16, 2], [1, 9], [10, 3], [8, 10], [13, 4], [7, 4], [4, 10]], "driver": {"peg": "3,3", "r": 3, "dir": 1}, "fixed": [], "tray": {"1": 1, "2": 2, "3": 1}, "goals": [{"peg": "15,7", "speed": 3}]}, "solutions": [{"15,7": 1, "6,7": 2, "11,7": 3}], "idea": "Only the first and the last gear decide the speed.", "parcel": "Hb2f Hb2f Hb2f"},
+ {"n": 15, "id": "two-speeds", "ch": 5, "d": 6, "kind": "gear", "title": "Two speeds", "board": {"pegs": [[3, 7], [13, 7], [13, 3], [8, 7], [8, 3], [8, 11], [13, 11], [3, 3], [3, 11], [17, 7]], "driver": {"peg": "3,7", "r": 3, "dir": 1}, "fixed": [{"peg": "13,7", "r": 3}], "tray": {"1": 1, "2": 1, "3": 1}, "goals": [{"peg": "13,7", "dir": 1}, {"peg": "13,3", "dir": -1, "speed": 3}]}, "solutions": [{"13,3": 1, "8,7": 2}], "idea": "One small gear for the quick wheel; the rest must fit around it.", "parcel": "Hr6- Hr6- Hr6-"},
+ {"n": 16, "id": "nine-turns", "ch": 5, "d": 7, "kind": "gear", "title": "Nine turns", "board": {"pegs": [[3, 9], [13, 9], [7, 9], [16, 4], [16, 9], [5, 2], [12, 6], [6, 6], [9, 1]], "driver": {"peg": "3,9", "r": 3, "dir": 1}, "fixed": [], "links": [["7,9", "16,4"]], "tray": {"1": 2, "2": 1, "3": 1}, "goals": [{"peg": "13,9", "speed": 9}]}, "solutions": [{"13,9": 1, "7,9": 1, "16,4": 3, "16,9": 2}], "idea": "A shaft makes two gears turn as one, so speeds multiply.", "parcel": "Db5f Db5f Db5f"},
+ {"n": 17, "id": "returned-toys", "ch": 6, "d": 7, "kind": "line", "title": "The returned toys", "chest": ["Pr", "Pb", "Pk", "d", "f", "c", "n", "rep", "if", "end"], "looks": ["k=H", "k=R", "k=D", "f=1"], "budget": 8, "crates": [{"row": "Hr3- Rb1f Dk0- Hb2f", "want": "Hr1f Rb1f Dk0f Hb1f"}, {"row": "Rk0- Hb0f Dr2- Hk4- Rr0f Db0f Hr1- Rb2- Dk0-", "want": "Rk0- Hb1f Dr2f Hk1f Rr0f Db0f Hr1f Rb2- Dk0f"}], "solutions": ["E(?k=H(c d f|?k=D(f|)) n)", "E(?k=H(c d f|) ?k=D(f|) n)"], "deep": {"atoms": ["dab", "flower", "cloth", "next"], "reps": [3, 4, 8], "conds": [["k", "H"], ["k", "D"]], "loops": {"rep": 1, "if": 1, "end": 1}, "max": 7}, "needsEnd": true, "idea": "Mend only what is broken; the row can be any length.", "over": [{"p": "x3(x3(?k=H(c d f|?k=D(f|)) n))"}]},
+ {"n": 18, "id": "the-swap", "ch": 6, "d": 9, "kind": "line", "title": "The swap", "chest": ["Pr", "Pb", "Pk", "d", "f", "c", "n", "rep", "if", "end"], "looks": ["c=r", "c=b", "c=k"], "budget": 8, "step": true, "peg": true, "crates": [{"row": "Hr0- Hr0- Hk0- Hb0- Hb0- Hr0- Hk0- Hb0-", "want": "Hb0- Hb0- Hk0- Hr0- Hr0- Hb0- Hk0- Hr0-"}], "bonus": {"row": "Hb0- Hr0- Hk0- Hr0- Hb0- Hb0- Hk0- Hr0-", "want": "Hr0- Hb0- Hk0- Hb0- Hr0- Hr0- Hk0- Hb0-"}, "given": "x8(?c=r(Pb|) ?c=b(Pr|) n)", "solutions": ["x8(?c=r(Pb|?c=b(Pr|)) n)", "x8(?c=b(Pr|?c=r(Pb|)) n)"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "next"], "reps": [8], "conds": [["c", "r"], ["c", "b"], ["c", "k"]], "loops": {"rep": 1, "if": 1}, "max": 6, "useBonus": true}, "idea": "Two questions in a row can undo each other.", "traps": ["x8(?c=r(Pk|) ?c=b(Pr|) ?c=k(Pb|) n)", "x8(?c=b(Pr|Pb) n)"]},
+ {"n": 19, "id": "last-sleigh", "ch": 6, "d": 10, "kind": "both", "title": "The last sleigh", "chest": ["Pr", "Pb", "Pk", "d", "f", "c", "n", "rep", "if", "end"], "looks": ["k=D", "k=H", "k=R"], "budget": 5, "crates": [{"row": "D.0- H.0- R.0- D.0- H.0- R.0- D.0- H.0- R.0-", "want": "Db3- H.0- R.0- Db3- H.0- R.0- Db3- H.0- R.0-"}], "gear": {"pegs": [[3, 6], [15, 8], [12, 8], [7, 6], [12, 3], [7, 3], [15, 1], [3, 9], [11, 11]], "driver": {"peg": "3,6", "r": 3, "dir": 1}, "fixed": [], "tray": {"1": 1, "2": 2, "3": 1}, "goals": [{"peg": "15,8", "speed": 3, "dir": 1}], "carriage": "15,8"}, "gearSolution": {"15,8": 1, "12,8": 2, "12,3": 3, "7,3": 2}, "solutions": ["x3(Pb x3(d) n)", "E(Pb x3(d) n)"], "deep": {"atoms": ["paint:b", "dab", "next"], "reps": [3, 9], "conds": [["k", "D"]], "loops": {"rep": 1, "if": 1, "end": 1}, "max": 6, "step": 1}, "idea": "The gears can do what a question would do.", "over": [{"p": "E(?k=D(Pb x3(d)|) n)", "step": 1}]}
+]
+}
+```
