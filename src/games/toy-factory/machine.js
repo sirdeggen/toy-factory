@@ -84,6 +84,14 @@ export const kindsUsed = (tree, set = new Set()) => {
   return set;
 };
 
+/** Does the look of an if tile match this toy? No toy, or no look chosen yet, never matches. */
+export function look(x, t) {
+  if (!t || !x.a) return false;
+  if (x.a === 'c') return t.c === x.v;
+  if (x.a === 'k') return t.k === x.v;
+  return !!t.f === (x.v === '1');
+}
+
 // ---- the machine. step is the carriage move of one `next` (gearbox): +k right, -k left, 0 stuck.
 export function run(tree, start, { step = 1, p0 = null, trace = null } = {}) {
   const r = start.map((t) => ({ ...t }));
@@ -91,16 +99,11 @@ export function run(tree, start, { step = 1, p0 = null, trace = null } = {}) {
   let budget = MAX_RUN;
   let tired = false;
   const at = () => (p >= 0 && p < r.length ? r[p] : null);
-  function cond(x, t) {
-    if (!t || !x.a) return false;
-    if (x.a === 'c') return t.c === x.v;
-    if (x.a === 'k') return t.k === x.v;
-    return !!t.f === (x.v === '1');
-  }
+  const cond = look;
   function exec(list) {
     for (const x of list) {
       if (tired) return;
-      if (x.t === 'stop') continue;
+      if (x.t === 'stop') { trace?.({ tile: x, p, row: r }); continue; }
       if (--budget < 0) { tired = true; return; }
       const t = at();
       trace?.({ tile: x, p, row: r });
@@ -110,8 +113,8 @@ export function run(tree, start, { step = 1, p0 = null, trace = null } = {}) {
         case 'flower': if (t) t.f = 1; break;
         case 'cloth': if (t) { t.d = 0; t.f = 0; } break;
         case 'next': p += step; break;
-        case 'rep': for (let i = 0; i < x.n; i += 1) exec(x.body); break;
-        case 'end': for (let lap = 0; lap < MAX_LAPS && p >= 0 && p < r.length; lap += 1) exec(x.body); break;
+        case 'rep': for (let i = 0; i < x.n; i += 1) { if (tired) break; trace?.({ tile: x, p, row: r, lap: i }); exec(x.body); } break;
+        case 'end': for (let lap = 0; lap < MAX_LAPS && p >= 0 && p < r.length; lap += 1) { trace?.({ tile: x, p, row: r, lap }); exec(x.body); } break;
         default: exec(cond(x, t) ? x.yes : x.no);
       }
     }
