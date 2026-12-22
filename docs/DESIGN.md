@@ -350,9 +350,9 @@ Tiles nest: a repeat or an if may hold any tiles, including more repeats and ifs
 
 **The belt step.** `n` moves the carriage by `step`: +1 at the start. In the final puzzle the gearbox sets it: clockwise turns of the carriage pinion move the carriage right, anticlockwise left; the speed (an integer 1 to 3) is how many toys it jumps; any other speed leaves the carriage still (`n` does nothing). If the step is negative, the brush starts over the last toy.
 
-**Another crate.** Some puzzles carry a second crate with the same rule (`bonus` in the data). After the puzzle is matched, a small tablet **Another crate** offers it; if the pattern does not match it, nothing is lost, the ghosts show what differs and Tott says `bonus.differs`; if it does, `bonus.ok`. It is never required. Puzzles 17 and 19 have required extra crates in `crates` itself (17 has two required crates of 4 and 9 toys, so `Until the end` is needed).
+**Another crate.** Some puzzles carry a second crate with the same rule (`bonus` in the data). After the puzzle is matched, a small tablet **Another crate** offers it; if the pattern does not match it, nothing is lost, the ghosts show what differs and Tott says `bonus.differs`; if it does, `bonus.ok`. It is never required. Puzzle 17 has two required crates in `crates` itself (4 and 9 toys), so `Until the end` is needed.
 
-**Hand mode.** In puzzles 1 to 3 (and the chip mending, and optional anywhere via the **Hand** tablet) a tool on the bench acts directly on the toy under the brush: tapping a paint pot, the dab stick, the flower, Next, or Cloth does the thing at once with its animation **and** lays the matching tile at the end of the rail ("Look. Each thing you do becomes a tile." `p01.hand`). When the row matches the Order, a **Teach Tott** tablet pulses; tapping it resets the row and Tott runs the written rail alone (`p01.teach`); the match on that second run counts as solving. Hand actions respect the budget.
+**Hand mode.** Puzzles 1 and 2 start in hand mode (and the chip mending; any line puzzle can switch it on with the **Hand** tablet) a tool on the bench acts directly on the toy under the brush: tapping a paint pot, the dab stick, the flower, Next, or Cloth does the thing at once with its animation **and** lays the matching tile at the end of the rail ("Look. Each thing you do becomes a tile." `p01.hand`). When the row matches the Order, a **Teach Tott** tablet pulses; tapping it resets the row and Tott runs the written rail alone (`p01.teach`); the match on that second run counts as solving. Hand actions respect the budget.
 
 ### 3.2 The gearbox (rules; `docs/proto/gears.mjs`)
 
@@ -374,6 +374,8 @@ Layout is in 6.9. Targets: every tile, tablet, peg and swatch is at least 64 px,
 
 **Placing a tile, by dragging.** Press a chest tile: it lifts (scale 1.08, 3 degree tilt, soft shadow, `tick` sound). Drag: every place where it could go glows as a gold caret on the rail (between tiles, at the ends, inside frames' rooms). The nearest caret within 56 px (the **magnet**) brightens and the tile leans toward it; release inserts it there. Released farther than that, but over the rail, it goes to the end of the rail; released anywhere else it flies back to the chest and nothing happens. The tiles on the rail glide apart (160 ms) to make room.
 
+**Hand mode and the tap.** With hand mode on, tapping a chest tile **uses** it at once on the toy and lays its tile on the rail; dragging it to the rail only **places** it (no action until Play). With hand mode off (every puzzle from 3 on unless she switches it on), a tap selects, as below.
+
 **Placing a tile, by tap, tap.** Tap a chest tile: it lifts and stays selected (gold outline, hint line "Tap a place on the rail"), all carets pulse softly. Tap a caret, or anywhere on the rail (end), or inside a frame's room: it lands. Tap the same chest tile again, or the chest, to put it down. A selected tile stays selected after landing for a quick second copy only if it was tapped twice (double tap on a chest tile keeps it "held" for repeated placing; tapping empty wall releases).
 
 **Moving and removing.** A tile on the rail can be dragged to another caret (same magnet rule), or tapped to select it (lifted, with two small 64 px tablets under it: **Take off** and, for frames, nothing else) then tapped onto a caret to move it. Dragging a tile off the rail to the chest, or tapping **Take off**, returns it. A frame is moved or removed **with everything inside it**. **Undo** (64 px, left of Play) steps back through every change of the rail (unlimited); **Clear** sweeps the rail empty and is itself undoable.
@@ -382,7 +384,7 @@ Layout is in 6.9. Targets: every tile, tablet, peg and swatch is at least 64 px,
 
 **The rail is full.** The brass pegs under the rail show the budget: used pegs sink, free ones shine. Dropping one more tile than the budget makes it bounce off the rail edge with a wood knock and Tott says `rail.full` (if a Repeat is in the chest) or `rail.full2`. Nothing is lost.
 
-**Playing.** **Play** (84 px, red lacquer, a running horse) resets the row (toys slide back to their starting looks, 300 ms) and runs the rail. The tile being done glows gold and its effect plays on the toy under the brush (animation list in 6.10). Speed: normal is 450 ms per tile; the **Fast** tablet (hare, 64 px) makes it 160 ms. **Step** (64 px) does exactly one tile per tap, so she can watch. **Stop** replaces Play while running. A **stop peg** (a brass peg in the chest's second shelf, night 3 on) can be dropped between tiles; the run pauses there until Play or Step is pressed (a visible stop-and-look). All of this is animation on top of a result computed in one go, so the match is known before the first tile glows and the screen can never disagree with the rules.
+**Playing.** **Play** (84 px, red lacquer, a running horse) resets the row (toys slide back to their starting looks, 300 ms) and runs the rail. The tile being done glows gold and its effect plays on the toy under the brush (animation list in 6.10). Speed: normal is 450 ms per tile; the **Fast** tablet (hare, 64 px) makes it 160 ms. **Step** (64 px) does exactly one tile per tap, so she can watch. **Fast** and **Step** first appear with puzzle 7 (night 3); before that the control rows hold Undo, Clear, Hand and Play only. **Stop** replaces Play while running. A **stop peg** (a brass peg in the chest's second shelf, night 3 on) can be dropped between tiles; the run pauses there until Play or Step is pressed (a visible stop-and-look). All of this is animation on top of a result computed in one go, so the match is known before the first tile glows and the screen can never disagree with the rules.
 
 **When it matches.** Gold rings appear under the toys one by one; Tott is glad; a kantele arpeggio; the line `pNN.done` is spoken; a **Next** tablet (84 px) slides up, with **Another crate** if there is one. **Next** goes to the next puzzle; her rail stays on the screen until she leaves. The finished rail is saved to the Wall (section 5).
 
@@ -479,7 +481,7 @@ Difficulty 1 to 10 is the sum of three things judged from the measured data: the
 |---|---|---|---|---|---|---|---|
 | 1 | by-hand | 1 | line, hand | 1 | 3 | 1 tile, 1 way | Her hands paint a red horse; the rail writes it down. |
 | 2 | two-horses | 1 | line, hand | 2 | 4 | 3 tiles, 1 way | Next moves the brush. `Pb Pb` paints one horse twice; `Pb n n Pb` misses the second. |
-| 3 | paint-covers | 1 | line, hand | 3 | 10 | 9 tiles, 9 ways | Order: paint covers dots. The first horse already has an old red dot. 135 programs at 10 tiles, all with one wasted tile. |
+| 3 | paint-covers | 1 | line | 3 | 10 | 9 tiles, 9 ways | Order: paint covers dots. The first horse already has an old red dot. 135 programs at 10 tiles, all with one wasted tile. |
 | 4 | meet-the-teeth | 2 | gear | 1 | 1 gear | 1 gear, 1 way | A gear between turns the drum back the right way. |
 | 5 | the-other-way | 2 | gear | 3 | 4 gears | 2 gears, 2 essential ways (11 placements incl. spare gears) | Two gears between flip the drum the other way; a straight chain of two 16-tooth gears, or a 16 and a 24 round a dip. |
 | 6 | two-routes | 2 | gear | 5 | 6 gears | 4 gears, 1 way | One crank, two wheels, opposite ways: the two routes differ by one gear, and the only 24-tooth gear must go on the shorter one. |
@@ -537,7 +539,7 @@ Orders come from the night's child; the Order card shows the target above each t
 "puzzles": [
  {"n": 1, "id": "by-hand", "ch": 1, "d": 1, "kind": "line", "title": "By hand", "chest": ["Pr", "Pb", "Pk"], "hand": true, "budget": 3, "crates": [{"row": "H.0-", "want": "Hr0-"}], "solutions": ["Pr"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k"], "max": 3}, "idea": "Do it by hand; the rail writes it down."},
  {"n": 2, "id": "two-horses", "ch": 1, "d": 2, "kind": "line", "title": "Two horses", "chest": ["Pr", "Pb", "Pk", "n"], "hand": true, "budget": 4, "crates": [{"row": "H.0- H.0-", "want": "Hb0- Hb0-"}], "solutions": ["Pb n Pb"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "next"], "max": 4}, "idea": "Next moves the brush to the next toy.", "traps": ["Pb Pb", "Pb n n Pb"]},
- {"n": 3, "id": "paint-covers", "ch": 1, "d": 3, "kind": "line", "title": "Paint covers", "chest": ["Pr", "Pb", "Pk", "d", "f", "n"], "hand": true, "budget": 10, "crates": [{"row": "Hr1- H.0-", "want": "Hb2f Hb2f"}], "solutions": ["Pb d d f n Pb d d f", "Pb f d d n Pb d f d"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "dab", "flower", "next"], "max": 10}, "idea": "Order matters: paint covers what is under it."},
+ {"n": 3, "id": "paint-covers", "ch": 1, "d": 3, "kind": "line", "title": "Paint covers", "chest": ["Pr", "Pb", "Pk", "d", "f", "n"], "hand": false, "budget": 10, "crates": [{"row": "Hr1- H.0-", "want": "Hb2f Hb2f"}], "solutions": ["Pb d d f n Pb d d f", "Pb f d d n Pb d f d"], "deep": {"atoms": ["paint:r", "paint:b", "paint:k", "dab", "flower", "next"], "max": 10}, "idea": "Order matters: paint covers what is under it."},
  {"n": 4, "id": "meet-the-teeth", "ch": 2, "d": 1, "kind": "gear", "title": "Meet the teeth", "board": {"pegs": [[3, 7], [7, 7], [11, 7], [7, 3], [7, 11]], "driver": {"peg": "3,7", "r": 2, "dir": 1}, "fixed": [{"peg": "11,7", "r": 2}], "tray": {"2": 1}, "goals": [{"peg": "11,7", "dir": 1}]}, "solutions": [{"7,7": 2}], "idea": "Gears that touch turn each other the other way.", "parcel": "Rr0f Rr0f Rr0f"},
  {"n": 5, "id": "the-other-way", "ch": 2, "d": 3, "kind": "gear", "title": "The other way", "board": {"pegs": [[3, 5], [15, 5], [7, 5], [11, 5], [11, 8], [3, 9], [7, 10], [15, 10], [11, 12], [17, 8]], "driver": {"peg": "3,5", "r": 2, "dir": 1}, "fixed": [{"peg": "15,5", "r": 2}], "tray": {"1": 1, "2": 2, "3": 1}, "goals": [{"peg": "15,5", "dir": -1}]}, "solutions": [{"7,5": 2, "11,5": 2}, {"7,5": 2, "11,8": 3}], "idea": "Two gears in a row turn the last one the other way; different gears can make the same chain.", "parcel": "Rb0f Rb0f Rb0f"},
  {"n": 6, "id": "two-routes", "ch": 2, "d": 5, "kind": "gear", "title": "Two routes", "board": {"pegs": [[3, 7], [15, 3], [15, 11], [7, 7], [7, 3], [11, 3], [10, 11], [11, 7], [7, 11]], "driver": {"peg": "3,7", "r": 2, "dir": 1}, "fixed": [{"peg": "15,3", "r": 2}, {"peg": "15,11", "r": 2}], "tray": {"1": 1, "2": 4, "3": 1}, "goals": [{"peg": "15,3", "dir": 1}, {"peg": "15,11", "dir": -1}]}, "solutions": [{"7,7": 2, "7,3": 2, "11,3": 2, "10,11": 3}], "idea": "One crank, two wheels, opposite ways: the routes must differ by one gear.", "parcel": "Hk3- Rk3- Dk3-"},
@@ -798,3 +800,206 @@ All durations at normal speed; reduced motion in the last column.
 ### 6.12 Icon
 
 **App icon** (512 x 512, also the source for 192, 512 and the maskable 512 with a 20 percent safe margin, plus the 180 x 180 Apple touch icon): a rounded-square of the night gradient (`#060D1E` to `#16305A`), a green and violet aurora ribbon across the upper third (two flat bands as in R5, ink 4 px outlines), a gold-ringed black lacquer disc (r 150) in the centre holding a red lacquer horse in profile facing right (body, arched neck, head, four legs, cream crest-mane, cream saddle blanket with three dots, gold flower on the haunch; `toySvg({k:'H',c:'r',d:3,f:1})` scaled), three small near-black pines along the bottom with a lit gold window beside them, and a thin gold border. `scripts/make-icons.mjs` keeps its raster helpers and PNG writer and redraws: replace the palette constants with the new palette, replace the old scene with: gradient background, two aurora bands as filled sine polygons (`fillPoly` helper using scanline fill, added to the script), the disc and ring (`fillCircle`), the horse from ellipses and rounded rectangles (body ellipse, neck rotated ellipse, head ellipse, legs as rectangles, crest circles, saddle rectangle, dots, a five-petal flower of five ellipses) with a 3 px ink outline made by drawing each part first at +3 px in ink, then in colour (the union-outline trick of R1), and pines as triangles. Verify by viewing the generated PNGs. `public/favicon.svg` is the same picture as vector (the disc, ring and horse; no pines). **Hub tile** (`meta.js`, 160 x 150): the same picture in an arched black frame with gold keyline; `meta.tone` keeps its existing field name and value (the hub is a different repository). **Manifest**: `name` "Toy Factory", `short_name` "Toy Factory", `theme_color` `#0A1428`, `background_color` `#0A1428`; `index.html`: `theme-color` `#0A1428`, body background `#0A1428`, description "Toy Factory: a lacquer-and-aurora workshop game about careful work, gears and first programming. For one bright child."
+
+## 7. Sound specification
+
+**Character.** A wooden marimba, a kantele (a plucked Nordic zither) and soft cog ticks: warm, dry, quiet. Everything goes through `withMix` / `audio.tone` from `src/sound.js` (the shared mixer; never a second `AudioContext`). Nothing is above gain 0.07; most cues sit at 0.02 to 0.05. A cue of one kind is ignored if the same kind played less than 90 ms ago (gear ticks excepted). With no mixer (`audio` null or a fake) every cue returns false and nothing throws.
+
+| Cue | When | Recipe |
+|---|---|---|
+| `tock` | any tablet pressed | triangle 220 to 165 Hz, 70 ms, gain .045; plus a 18 ms bandpass noise click (1.2 kHz), gain .02 |
+| `lift` | a tile or gear is picked up | sine 880 to 1180 Hz, 30 ms, gain .02 |
+| `drop` | a tile or gear is set down | triangle 196 Hz, 90 ms, gain .05; a 10 ms noise click |
+| `knock` | rail full, gear bump | triangle 130 to 98 Hz, 110 ms, gain .05 |
+| `paint` | Paint tile | a 280 ms bandpass noise swish sweeping 900 to 2200 Hz at gain .025, plus sine 440 Hz, 120 ms, gain .03 |
+| `dab` | Dab | marimba C5 (sine 523 Hz, 220 ms, gain .045, with a 4th harmonic 2092 Hz, 50 ms, gain .015) |
+| `flower` | Flower | marimba E5 then G5 60 ms later, same envelope |
+| `next` | Next | a wood-block clack: triangle 330 Hz 40 ms and 880 Hz 25 ms at gain .04, plus two cog ticks (1800 Hz, 10 ms) |
+| `lap` | a repeat starts another lap | sine glide 300 to 450 Hz, 120 ms, gain .02 |
+| `ask` | If lamp | two notes G4 (392) then B4 (494) for yes, B4 then G4 for otherwise, 90 ms each, gain .03 |
+| `cloth` | Cloth | lowpass noise 500 Hz, 260 ms, gain .025 |
+| `match` | a crate matches, or a gear goal is met | kantele arpeggio D4 F4 A4 D5 (293.7, 349.2, 440, 587.3 Hz) at 0, 90, 180, 300 ms; each a triangle plus a sine at twice the frequency (gain .35 of the first), exponential decay over 900 ms, gain .05; a tiny bell shimmer 2349 Hz, 400 ms, gain .01 |
+| `ring` | a gold ring appears | sine 1568 Hz (rising a semitone per toy), 60 ms, gain .018 |
+| `tie` | ribbon tied | band-passed noise rustle (3 kHz), 500 ms, gain .018 |
+| `seal` | word seal | sine 1318 plus 1976 Hz, 600 ms, gain .02 |
+| `door` | scene change | triangle 90 Hz, 160 ms, gain .06 as the doors meet; a soft whoosh (existing `audio.whoosh(0.05)`) as they open |
+| `hint` | Hint pressed | sine 1046 Hz, 60 ms, gain .02 |
+| `jam` | a ring jams | three knocks of triangle 110 Hz, 60 ms apart, gain .04 |
+| gear ticks | while gears turn | one tick per tooth passing the contact of the crank's mesh, capped at 12 per second: triangle 1400 Hz (8 teeth), 900 Hz (16), 600 Hz (24), 8 ms, gain .008, pitch plus or minus 3 percent random; plus a 70 Hz sine hum at gain .01 while anything moves |
+
+**Ambient bed** (`sound/ambient.js`), on only when sound is on and never at the title before the first tap: wind (a looped 2 s noise buffer through a 380 Hz lowpass, gain .014 with a 0.07 Hz LFO of depth .006), a low drone (sine D2 73.4 Hz and A2 110 Hz, gain .008 each) and sleigh bells every 8 to 16 seconds (sines 2637, 3136, 3951 Hz, 350 ms each, gain .006, random delays). Fades in over 2 s, out over 0.5 s. While the narrator speaks, the bed is ducked by half over 120 ms. The Sound toggle silences cues and the bed; the Voice toggle only stops speech. Both are saved in `set`.
+
+**Voice.** `speech.js` keeps `createSpeech(audio)` (shared voice, narrator `toy-factory` F3). Line playback: `speak(text, who)` is called in the tap that asked for the line; a newer line cancels the one before; speech never blocks any step. `prepare()` at each scene change queues the next scene's lines at low priority (opening beats, the first puzzle's intro and done lines, at most 24 lines). Children read their letters in their own cast voices; Ylva and Tott use the narrator voice. Respellings as in 2.5. Every spoken line is also shown; **Read again** and the plaque text repeat it. The game plays fully silent.
+
+## 8. Save schema and migration
+
+**Key and storage.** `SAVE_KEY = 'sparkle-toy-factory'` is the only `sparkle-...` string literal in `src/games/toy-factory` (the gate writes broken values into every such literal). One JSON document, written **synchronously after every meaningful change** (a rail or gear change, a hand action, a solved puzzle, a choice, a scene change, a setting). It is under 6 KB. Reads and writes sit in try/catch; on any failure the game keeps its session in memory and plays on.
+
+```
+{ "v": 2,
+  "story": {
+    "started": true,
+    "done": { "<puzzleId>": { "rail": "<program text>"|null, "gears": { "x,y": 1|2|3 }|null, "ribbon": "r"|"b"|"g"|null, "shown": false } },
+    "at": { "scene": "talk"|"line"|"gear"|"load"|"rest"|"choice"|"hub"|"ending"|"chip", "night": 1..6, "beat": 0.., "puzzle": "<id>"|null },
+    "cur": { "id": "<puzzleId>", "rail": "<text, @ marks a stop peg>", "gears": { "x,y": 1|2|3 }, "hint": 0..3, "hand": false, "crate": 0.. }|null,
+    "loaded": ["<puzzleId>", ...],
+    "choice": { "spare": null|"kept"|"gave", "chip": null|"mended"|"sent", "seat": null|"toy"|"none", "seatToy": { "k":"H","c":"r","d":0,"f":0,"m":0 }|null },
+    "words": ["sequence", ...],
+    "ended": false },
+  "free": { "shelf": [ toy, ... up to 12 ], "bench": toy|null, "patterns": [ { "rail": "<text>", "row": "H.0- ..." }, ... up to 6 ], "garden": { "gears": {...}, "links": [["x,y","x,y"]], "flip": false }|null },
+  "sleigh": { "extras": [ { "hook": 0..3, "toy": toy } ] },
+  "set": { "voice": true, "sound": true },
+  "note": { "oldShelf": false } }
+```
+A toy is `{ k: "H"|"R"|"D", c: "."|"r"|"b"|"k", d: 0..8, f: 0|1, m: 0..2 }`.
+
+**Sanitising (`parseSave(raw)`, pure, never throws).** Parse the string (a parse error gives a fresh session). Every field is type-checked on its own and the version number is not trusted: anything that is not a plain object, array, string or number of the right kind becomes its default.
+- `done`: only puzzle ids in the data; a `rail` is kept only if `parse` accepts it, its size is within the puzzle's budget and it uses only the puzzle's tiles (else `null`; the Wall then draws the stored solution 1); `gears` is kept only if every peg exists on that board, sizes are 1 to 3, the counts fit the tray and `analyse` finds no bump or jam (else `null`).
+- `cur`: kept only if its puzzle is known and not done; its `rail` and `gears` are sanitised as above; `hint` clamps to 0..3; `crate` to the puzzle's crates.
+- `at`: kept if the scene name is valid and, for a puzzle scene, the puzzle is known; else derived: `cur` present gives its puzzle; started with nothing else gives the current night's opening.
+- **Night** is never trusted from the file: it is the night of the first undone puzzle (6 if all are done). A stored `done` of a later puzzle with an earlier one missing is kept (puzzles can be replayed from the Wall in any order, nothing is locked), but the story position follows the first undone one.
+- `choice` values must be in their enums, `seatToy` is a clean toy or null; `shelf` and `extras` are cleaned toy by toy and truncated (12 and 4); `patterns` need a parsable rail of at most 24 tiles and a parsable row of 1 to 10 toys; `words` keeps only the 14 known ids; `set` flags default to true.
+- Unknown keys are dropped; numbers are floored and clamped; strings are capped at 400 characters.
+- The gate's value `{"v":2,"chapter":"zz","done":7,"progress":null}` has no `story`, so it becomes a fresh session. `{"v":99,"x":[1,` is a parse error: fresh.
+
+**Migration from v1** (the shop game). A v1 payload is an object with `progress` (or the flat form with `coins`, `sold`, `helpers` at the top and no `story`). Nothing in it maps to the new story, so the story starts fresh. What carries over is her sold toys, as a shelf: for each old toy she sold at least once (`progress.sold[kind] >= 1`) one shelf toy is made, at most six:
+
+| v1 toy | v2 shelf toy |
+|---|---|
+| car | blue horse, 2 dots (`Hb2-`) |
+| boat | red rooster with a flower (`Rr0f`) |
+| duck | bare rooster, 3 dots (`R.3-`) |
+| blocks | black doll, 5 dots (`Dk5-`) |
+| doll | red doll with a flower (`Dr0f`) |
+| top | black horse, 4 dots and a flower (`Hk4f`) |
+
+All other v1 data (coins, price, upgrades, helpers, days, spent, shop, ledger) is dropped. If at least one toy was made, `note.oldShelf = true` and the hub shows Ylva saying `shelf.old` once, then the flag clears. A v1 save with no sales becomes a plain fresh v2. The first write after loading is always v2. The migration is a pure function, covered by tests with a full v1 sample, the flat legacy form and hostile variants.
+
+**Resume.** `Continue` shows "Night N . title" where the title is the open puzzle's, or "Rest" or "The story so far" at a rest scene. It restores `at`: a puzzle scene restores the puzzle with `cur.rail` or `cur.gears` placed exactly (including stop pegs, mode and hint rung); a talk scene returns to its beat; the ending goes to the hub. **New game** confirms once (6.9, with a picture and `confirm.say`), then replaces `story`, `sleigh` and the choices with fresh ones, and keeps `free` (shelf, bench toy, patterns, garden) and `set`: the toys she made at the Bench are free play, not progress, and are not put away. (The BIBLE says New game replaces progress; the shelf is creations.) The confirm picture shows the shelf toys staying on their shelf so the question is honest.
+
+## 9. Module plan and test plan
+
+### 9.1 Files in `src/games/toy-factory/`
+
+```
+game.js            mount(root, api): builds the app, installs window.__sparkleTest (always), returns destroy
+app.js             router and glue: session, speech, sfx, doors, scene lifecycle (mount/unmount, pause loops when hidden)
+story.js           pure: beats, flow, pause-once rule, choices, ending; line ids only
+machine.js         the pattern machine (from docs/proto/vm.mjs): parse, unparse, size, run, solves; the parser also accepts the stop-peg mark @ (kept in the rail model, ignored by run)
+gears.js           the gearbox (from docs/proto/gears.mjs) plus phase maths for drawing
+hints.js           guide choice and the three rungs (line and gear)
+rail.js            rail model: tree, carets, insert/move/remove, magnet pick, undo stack, budget
+puzzles.js         imports data/puzzles.json; byId, nightOf, chestOf, parcelRow, belt step from gears
+data/puzzles.json  the block of section 4.6, byte for byte
+data/lines.json    the block of section 2.5, byte for byte
+save.js            SAVE_KEY, parseSave, loadSession, saveSession, migrate
+speech.js          createSpeech (kept), respell table, prepareFor(scene)
+layout.js          pure rectangle functions per scene and orientation; IPAD_VIEWS for the tests
+sound/sfx.js       cues of section 7
+sound/ambient.js   the bed
+ui/                tablet.js, plate.js, plaque.js, hud.js, chest.js, railview.js, rowview.js, boardview.js, trayview.js, doors.js
+scenes/            title.js, talk.js, line.js, gear.js, load.js, rest.js, hub.js, bench.js, sleigh.js, wall.js, grownups.js, ending.js
+art/               palette.js, paint.js, grain.js, toys.js, gearsvg.js, tiles.js, people.js, frames.js, sky.js, bake.js, scenes/*.js
+test-hook.js       window.__sparkleTest (9.4)
+meta.js            hub tile icon
+game.css           layout and states only; art comes from art/
+```
+
+**Delete** (and their tests): `art.js`, `view.js`, `stage.js`, `workshop.js`, `play.js`, `logic.js`, `lines.js`, `sounds.js`, `layout.js` (replaced), the old `game.css`, `src/kit/wood.js`, `src/kit/physics.js`, `test/kit-wood.test.js`, `test/kit-physics.test.js`, `test/toy-factory.test.js`, `matter-js` in `package.json` (and `package-lock.json`). **Keep**: `src/kit/motion.js`, `src/kit/touch.js` (tests stay), `src/press.js`, `src/cast.js`, `src/main.js`, every file on the do-not-touch list. `package.json` gains `"design:verify": "node docs/proto/verify.mjs"`. JS budget: the whole bundle stays well under 900 kB (estimate 300 to 400 kB; the voice engine is its own chunk as today).
+
+### 9.2 Repository chores (once, at the start and the end)
+
+- Fonts: `npm pack @fontsource/berkshire-swash@5.3.1 @fontsource/andika@5.3.1` in a temp folder, copy the three woff2 files (names in 6.2) and the two licence files to `public/fonts`, remove Fredoka files, update `public/sw.js` REQUIRED and `src/style.css`, add preloads to `index.html`.
+- `index.html`, `public/manifest.webmanifest`, `public/favicon.svg`, icons (`npm run icons` after rewriting `scripts/make-icons.mjs`, 6.12), `meta.js` tile, `README.md` (what the game is, how to play, `npm run dev|test|build|design:verify`, the gate command, a link to `docs/DESIGN.md`).
+- `scripts/play.mjs` (9.5) and the hook (9.4).
+- Delete `docs/proto/look.png` only if the repo gets heavy; keep `look.html`, `look.js`, `verify.mjs`, `vm.mjs`, `gears.mjs`, `enumerate.mjs`, `edits.mjs` as long as this document exists.
+
+### 9.3 Test plan (`npm test`, plain `node --test`, no DOM library; DOM-facing code takes its `document` and `audio` as arguments so tests pass fakes)
+
+| File | Asserts |
+|---|---|
+| `machine.test.js` | each tile's effect (paint covers dots and flower; dots cap 8; flower idempotent; cloth keeps colour; Next by step plus 1, minus 1, 2, 3, 0); If with no toy takes Otherwise; Until the end stops at the last toy and at 24 laps; 600-tile tired guard; parse and unparse round trip; size counts frames and contents; text notation errors throw |
+| `gears.test.js` | mesh, bump and non-touch by distance; opposite turning; idler keeps speed; 24 to 8 gives 3; 3-4-5 triangle jams; shaft copies speed; post bump; the phase formula keeps a tooth at the contact point |
+| `puzzles.test.js` | for all 19 puzzles: stored solutions solve every crate within budget with only chest tiles; `over` solve but exceed the budget; `traps` do not solve; debug `given` fails and the smallest repair is as stated (2 edits for puzzle 9, 1 move for puzzle 18); gear: stored solutions meet goals, essential-solution counts match 4.3; puzzle 19: the stored gears give step 3 and the stored rail solves it; no 5-tile solution at step 1 (flat search); the second crate checks of puzzles 11, 12, 13, 18 |
+| `design-data.test.js` | the two JSON blocks in `docs/DESIGN.md` are byte-identical to `data/puzzles.json` and `data/lines.json` |
+| `lines.test.js` | the lint of 4.1: speakers in `SPEAKERS`, at most 12 words, ASCII, banned words, every puzzle has `intro` and `done`, every line id used by `story.js` exists |
+| `save.test.js` | fresh; junk strings; the gate's two values; arrays and numbers where objects belong; v99 with extra fields; v1 full and flat samples migrate as in section 8; a rail that is too long or uses a missing tile is dropped; gears with a bump are dropped; storage that throws on get and set; save then load round trip; a puzzle `cur` restores exactly; every one of 200 seeded random mutations of a valid save loads without throwing |
+| `story.test.js` | the flow: begin, prologue, night 1 opening, puzzles, loading, rest; Next night never fires by itself; the pause is offered once per sitting after the third night and not again; choices set flags and their lines; the ending needs the seat choice; New game keeps the shelf |
+| `rail.test.js` | insert, move, remove with frames; the budget and rail-full result; undo and clear and undo again; nearest caret within the magnet and the fallback to the end; frames carry their contents when moved; stop pegs; text round trip |
+| `hints.test.js` | the guide is the stored solution with the longest common start; rung 1 points at the first differing toy and the divergence caret; rung 2 gives the next tile; rung 3 gives all; for gears the same by pegs |
+| `layout.test.js` | for each scene and each of the eight views in `IPAD_VIEWS` plus 390x844 and 844x390: every rectangle inside the viewport minus insets, controls at least 64 px (main actions 84), no two controls overlapping, the plaque not under the HUD, the toy row and the Order row aligned |
+| `art.test.js` | palette contrast pairs at least 4.5; `toySvg` draws exactly `d` dot circles for each kind; `gearSvg(n)` has n teeth; every generator returns balanced SVG with unique ids; font files and licence files exist in `public/fonts`; `sw.js` REQUIRED paths exist |
+| `sfx.test.js` | with a fake mixer every cue plays, no gain above .07, the 90 ms debounce, no mixer returns false |
+| kept | `kit-motion`, `kit-touch`, `press`, `audio-session`, all `voice-*` tests |
+
+`npm run design:verify` also runs in CI of this repo if one is added.
+
+### 9.4 `window.__sparkleTest` (read-only; installed in every build)
+
+Defined in `test-hook.js` and installed by `game.js` always, not only in dev. No setters, no click. Positions are the centre of the visible control in client pixels (after layout, scaling and rotation), `null` if not on screen.
+
+```js
+window.__sparkleTest = {
+  state() {          // plain JSON, safe at any time
+    return {
+      screen,        // 'title'|'confirm'|'grownups'|'talk'|'choice'|'line'|'gear'|'chip'|'load'|'rest'|'pause'|'hub'|'bench'|'freeline'|'garden'|'sleigh'|'wall'|'ending'
+      night, puzzleId, beat,          // beat: { index, total } or null
+      line,                           // id of the line on screen, or null
+      rail, railCount, budget,        // the rail as program text (stop pegs as @), tiles used, budget
+      selected,                       // chest tile or gear size held, or null
+      row, want, crate, crates,       // toys now and wanted (text), open crate index, count
+      gears, tray, goals, step,       // placed gears {peg: size}, tray counts {1,2,3}, [{peg, met}], belt step
+      matched, solved, busy,          // busy: any animation or transition that swallows input
+      hint,                           // rung 0..3
+      done,                           // solved puzzle ids
+      parcels,                        // { total, loaded } in the loading scene
+      hasSave, canContinue, started, ended,
+      voiceOn, soundOn, reduced,
+    };
+  },
+  solution(i = 0) {},   // the open puzzle's stored solution i: program text, or a gear map
+  button(name) {},      // begin continue new confirm-new keep-story freeplay grownups close home sound read hint play step fast stop undo clear hand teach next another gearbox back
+                        // talk-next choice:<n> parcel:<i> sleigh rest-stay rest-next rest-free pause-rest pause-go hub:bench hub:line hub:garden hub:sleigh hub:wall
+  tilePoint(code) {},   // chest tile centre: Pr Pb Pk d f n c rep if end
+  slotPoint(i) {},      // rail caret i (0..railCount) or 'end'
+  pegPoint(id) {},      // a gear peg "x,y"
+  trayPoint(size) {},   // a gear in the tray (1, 2 or 3)
+  toyPoint(i) {},       // toy i in the row
+};
+```
+
+### 9.5 `scripts/play.mjs` (the gate contract)
+
+`export async function play({ page, shot, reload, assert, tap, drag, viewport, browser })` returns `{ solved, continued, reset }` with `solved >= 2`. It uses real pointer input through `tap` and `drag` and positions from the hook. It never waits on speech; every wait is `waitFor(fn, 8000)` polling `state()` every 100 ms and checks `!busy` before a press. At most 12 screenshots, one cell about 80 seconds (the gate runs four cells in parallel within 6 minutes).
+
+1. Wait for the hook; assert `screen === 'title'` and `hasSave === false`; `shot('title')`.
+2. `press('begin')`; while the screen is `talk`, press `talk-next` (the story is fully tappable: the first tap finishes a line, the next advances; both count). The prologue and night 1's opening are 11 beats. Stop when `screen === 'line'` and `puzzleId === 'by-hand'`.
+3. **Puzzle 1 by hand**: tap `tilePoint('Pr')`; assert `railCount === 1` and `matched`; `shot('hand')`; press `teach`; wait `solved`.
+4. `press('next')`. **Puzzle 2 by drag**: for each tile of `solution()` (`Pb n Pb`), drag from `tilePoint(code)` to `slotPoint('end')`, wait for `railCount` to grow; press `fast`, then `play`; wait `solved` (up to 15 s); `shot('solved')`.
+5. `press('next')`. **Puzzle 3 by tap, tap**: for the first four tiles of `solution()` tap `tilePoint(code)` then `slotPoint('end')`; assert `railCount === 4`; `shot('half')`. Record `rail` and `puzzleId`.
+6. `await reload()`; wait for the title; assert `canContinue`; `press('continue')`; wait for the line screen; assert `puzzleId` is the same and `rail` equals the recorded text. `continued = true`.
+7. `await reload()`; wait for the title; `press('new')`; assert `screen === 'confirm'`; `press('confirm-new')`; wait for `screen === 'title'`, `started === false` and `done.length === 0`; `shot('end')`. `reset = true`.
+8. `return { solved: 2, continued, reset }`. Home is never tapped (it leaves the page).
+
+### 9.6 The gate, and things to know
+
+- Command: `npm run build && node ~/git/sparkle-studio/qa/gate.mjs toy-factory` (add `--quick` for one Chrome cell). It fails on a page that scrolls, any 4xx, any external request, a missing `scripts/play.mjs`, a service worker that does not activate (a missing REQUIRED path), an empty `#app` after broken or throwing storage, a missing COEP header, an empty offline reload. Warnings (targets under 60 px, controls off screen) are read and fixed.
+- **Gate review: I read `qa/gate.mjs` and found nothing wrong with it.** Things the engineer should know: it screenshots the title only 1.2 s after load (so fonts are preloaded and the title paints its sign after `document.fonts.load`); it aborts `.onnx` and `.wasm` so the voice falls back to the system voice (no step may depend on speech); it writes broken values into every `'sparkle-...'` literal in the game folder (so one key); its `drag` steps `page.mouse` (mouse pointer events; the game uses pointer events, correct); its layout check looks at the title and the end screenshot only.
+
+## 10. Build order and risks
+
+1. **Prepare.** Fonts, sw, index, manifest, delete old modules and `matter-js`, promote `machine.js` and `gears.js`, copy the two data blocks, make `design-data`, `machine`, `gears`, `puzzles` and `lines` tests pass; the title is a placeholder; `npm run build` passes.
+2. **Pure core.** `save.js`, `story.js`, `rail.js`, `hints.js`, `layout.js` with tests; the hook skeleton.
+3. **Flat scenes.** Boxes and lines only: the Line and Gear scenes, talk, rest, loading. Tune the magnet (56 px), the gear snap (48 px) and the tap-tap flow on a real iPad before any painting.
+4. **`play.mjs` and the gate** on the flat build; keep green from here.
+5. **Art**, in this order: palette, `paint.js`, bake, doors; title; Line scene with toys and tiles; Gear scene and gears; people and the talk pictures; loading, rest, sleigh, wall; free play; ending. After each: screenshots at 1024x768 and 768x1024 (and one at 390x844), look hard, fix; at least four rounds overall; compare with `docs/proto/look.png`.
+6. **Sound and voice** (cues, bed, prepare lists).
+7. **Icons, manifest, README, final gate**, `npm test`, `npm run design:verify`.
+
+**Risks and the choices already made.**
+- *Bake cost on an older iPad.* Bake once per size; far layers at lower resolution; if a bake exceeds 120 ms use dpr 1. No per-frame filters.
+- *Drag precision.* Generous magnets (56 and 48 px) and tap-tap as an equal path; the hook lets the gate prove both.
+- *The enumeration claims.* `verify.mjs` merges programs that behave the same on twelve probe rows; if the machine rules change, rerun `--deep` and update 4.3.
+- *Long rows on phones.* 10-toy rows scale down to 36 px cells; the rail wraps; this is "usable", not composed.
+- *WebKit.* `paint-order` and CSS `clip-path` animation are used only where the gate's WebKit cells have been seen to render them; otherwise the brush wipe falls back to an opacity fade.
+- *Things not in the design:* scoring or counting hints, a timer, text input, a map, a second currency, multiple helpers, physics. Adding any of them would break the calm rule.
