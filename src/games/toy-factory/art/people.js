@@ -62,7 +62,8 @@ export function audreySvg(size = 200, state = 'idle') {
   <path d="M62 78 C58 36 82 22 100 22 C118 22 142 36 138 78 C126 62 74 62 62 78Z" fill="url(#g-b)" stroke="${ink}" stroke-width="3"/>
   ${[76, 90, 104, 118, 130].map((x, i) => `<circle cx="${x}" cy="${46 + (i % 2) * 4}" r="3.2" fill="${C.cream}"/>`).join('')}
   <rect x="60" y="72" width="80" height="9" rx="4.5" fill="url(#g-cream)" stroke="${ink}" stroke-width="2.4"/>
-  ${eyesSvg(100, 98, 15, state)}${smile(100, 116, state === 'glad' ? 9 : 7, state === 'glad')}
+  <path d="M67 84 C76 78 88 86 100 90 C112 86 124 78 133 84 C132 92 124 90 118 91 C110 93 90 93 82 91 C76 90 68 92 67 84Z" fill="${CAST.audrey.hair}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/>
+  ${eyesSvg(100, 100, 15, state)}<path d="M81 96 l-4 -3 M119 96 l4 -3" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>${smile(100, 118, state === 'glad' ? 9 : 7, state === 'glad')}
   <path d="M70 34 C76 28 86 24 94 24" stroke="#fff" stroke-width="4" fill="none" opacity=".35" stroke-linecap="round"/></g>`, size, `audrey ${state}`);
 }
 
