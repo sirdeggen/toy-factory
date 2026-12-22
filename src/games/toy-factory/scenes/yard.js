@@ -13,7 +13,7 @@ import { reducedMotion } from '../art/bake.js';
 export async function mountRun(app, params) {
   const { doc, S } = app; const night = params.night;
   const kit = talkKit(app, { pic: 'run', night, title: `Night ${night}`, onNext: () => go(), cls: 'run' });
-  kit.setFigures(['tott'], 'glad');
+  kit.setFigures(['audrey', 'tott'], 'glad'); kit.figs.classList.add('runfigs');
   const belt = h(doc, 'div', 'runbelt'); const lane = h(doc, 'div', 'lane'); belt.append(lane);
   const toys = night === 2 ? ['Rr0f', 'Rr0f', 'Rr0f'] : ['Hb2f', 'Hb2f', 'Hb2f'];
   const make = (t, cls = '') => { const d = h(doc, 'div', `rtoy ${cls}`, toySvg(parseToy(t), 120)); return d; };
@@ -106,7 +106,7 @@ export async function mountLoad(app, params) {
     await wait(dur + 40);
     b.hidden = true; held = null; story.loaded.push(id); story.done[id].ribbon = b.dataset.ribbon || ribbon; app.save(); app.sfx.cue('drop'); drawSleigh(); sleighHost.append(sleighBtn); sleighHost.classList.add('thump'); setTimeout(() => sleighHost.classList.remove('thump'), 300);
     flying = false;
-    if (!ids().length) { app.sayLater(['load.done']); setTimeout(() => { next.hidden = false; next.classList.add('pulse'); }, reducedMotion() ? 600 : 2600); }
+    if (!ids().length) { table.hidden = true; spool.hidden = true; app.sayLater(['load.done']); setTimeout(() => { next.hidden = false; next.classList.add('pulse'); }, reducedMotion() ? 600 : 2600); }
   }
   async function finish() {
     if (app.busy) return; app.sfx.cue('tock');
@@ -114,7 +114,7 @@ export async function mountLoad(app, params) {
     app.finishNight(night);
     await app.goDest(afterLoad(story, night).scene === 'rest' ? { scene: 'rest', night, said: cLine } : afterLoad(story, night));
   }
-  if (!ids().length) { next.hidden = false; }
+  if (!ids().length) { next.hidden = false; table.hidden = true; spool.hidden = true; }
   app.setAt({ scene: 'load', night });
   return {
     el: kit.el,

@@ -516,3 +516,18 @@
   .doors .leaf { transition-duration: 180ms !important; } .carriage { transition-duration: 120ms !important; }
   .swing { animation: none !important; } .tab.pulse { animation: none !important; }
 }
+
+.runfigs { justify-content: flex-start !important; padding-left: 18px !important; } .runfigs .fig { width: 230px !important; height: 230px !important; } .runfigs .fig.tott { width: 190px !important; height: 190px !important; }
+.pbox[hidden], .ptable[hidden], .spool[hidden] { display: none !important; }
+
+/* compact frames: the lamp socket sits beside its two rooms, so nested questions stay short */
+.ftile.if { flex-direction: row; align-items: center; gap: 6px; padding: 5px 8px 5px 6px; }
+.ftile.if > .fhead { min-height: 0; padding: 0; }
+.room { min-height: 94px; padding: 3px 5px; }
+.fhead { min-height: 30px; }
+.line .railin .tile { --th: 88px; }
+@media (max-width: 600px) {
+  .line .win { min-height: 150px; }
+  .chest.two .tile { --tw: 66px; --th: 66px; padding-top: 3px; } .chest.two .tile .tico { width: 34px; height: 29px; } .chest.two { padding: 4px 6px; gap: 2px; }
+  .line .railin .tile { --th: 80px; --tw: 68px; }
+}

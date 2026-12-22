@@ -31,7 +31,7 @@ export function createRowView(app, { order = true, editable = false } = {}) {
     ghostEl: (i) => gcells.children[i] || null,
     /** Lay out for a window of this size. */
     size(W, Hh) {
-      u = clamp((Hh - 16) / 274, 0.6, 1.35);
+      u = clamp((Hh - 10) / 292, 0.55, 1.35);
       cell = Math.max(36, Math.min(104 * Math.max(1, u * 0.95), (W - 48) / Math.max(1, count)));
       const toy = Math.min(cell, 100 * u);
       el.style.setProperty('--u', u.toFixed(3)); el.style.setProperty('--cell', `${cell.toFixed(1)}px`); el.style.setProperty('--toy', `${toy.toFixed(1)}px`);
