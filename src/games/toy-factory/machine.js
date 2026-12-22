@@ -19,7 +19,7 @@ export const same = (a, b) => a.length === b.length && a.every((t, i) => show(t)
 
 // ---- programs: text <-> tree. P r|b|k paint, d dab, f flower, c cloth, n next,
 // xN( ... ) repeat, E( ... ) until the end, ?c=r( yes | no ) if (c colour, k kind, f flower).
-const TOK = /x\d+\(|E\(|@|\?[ckf]=[^\s(|)]+\(|\||\)|P[rbk]|[dfcn]/y;
+const TOK = /x\d+\(|E\(|@|\?_\(|\?[ckf]=[^\s(|)]+\(|\||\)|P[rbk]|[dfcn]/y;
 export function parse(text) {
   const toks = [];
   const src = text.trim();
@@ -46,7 +46,7 @@ export function parse(text) {
       else if (t[0] === 'x') { const body = block([')']); p += 1; out.push({ t: 'rep', n: +t.slice(1, -1), body }); }
       else if (t === 'E(') { const body = block([')']); p += 1; out.push({ t: 'end', body }); }
       else if (t[0] === '?') {
-        const [a, v] = t.slice(1, -1).split('=');
+        const [a, v] = t === '?_(' ? [null, null] : t.slice(1, -1).split('=');
         const yes = block(['|']); p += 1; const no = block([')']); p += 1;
         out.push({ t: 'if', a, v, yes, no });
       } else throw new Error(`unexpected ${t}`);
@@ -68,7 +68,7 @@ export function unparse(tree) {
       case 'stop': return '@';
       case 'rep': return `x${x.n}(${unparse(x.body)})`;
       case 'end': return `E(${unparse(x.body)})`;
-      default: return `?${x.a}=${x.v}(${unparse(x.yes)}|${unparse(x.no)})`;
+      default: return `?${x.a ? `${x.a}=${x.v}` : '_'}(${unparse(x.yes)}|${unparse(x.no)})`;
     }
   }).join(' ');
 }
@@ -92,7 +92,7 @@ export function run(tree, start, { step = 1, p0 = null, trace = null } = {}) {
   let tired = false;
   const at = () => (p >= 0 && p < r.length ? r[p] : null);
   function cond(x, t) {
-    if (!t) return false;
+    if (!t || !x.a) return false;
     if (x.a === 'c') return t.c === x.v;
     if (x.a === 'k') return t.k === x.v;
     return !!t.f === (x.v === '1');
