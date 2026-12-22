@@ -504,3 +504,10 @@
 .hubobj { width: 184px; } .hubobj .pic svg { width: 182px; height: 152px; } .hubobjs { gap: 6px; }
 .restfigs { width: 680px !important; }
 @media (max-width: 600px) { .hubobj { width: 150px; } .hubobj .pic svg { width: 140px; height: 112px; } .benchctl .tab.big { --w: 112px; } }
+@media (max-aspect-ratio: 1/1) {
+  .lathe.frame { left: 12px; right: 12px; width: auto; top: 96px; bottom: auto; height: 320px; }
+  .benchctl.frame { left: 12px; right: 12px; width: auto; top: 428px; bottom: calc(176px + var(--si-b)); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 26px 16px 12px; }
+  .benchctl .tab.primary { --w: 340px; }
+  .shelfstrip { bottom: calc(12px + var(--si-b)); }
+}
+@media (max-width: 600px) { .lathe.frame { top: 84px; height: 210px; } .benchctl.frame { top: 302px; bottom: calc(80px + var(--si-b)); } }

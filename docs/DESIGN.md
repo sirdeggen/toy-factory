@@ -2,7 +2,7 @@
 
 Binding inputs: `sparkle-studio/docs/BIBLE.md` and the `toy-factory` section of `BRIEFS.md`. This document lets one engineer build the game with no more questions. Every number in section 4 was checked by `docs/proto/verify.mjs`, which reads the puzzle data and the lines straight out of this file (`npm run design:verify`; `--deep` repeats the exhaustive searches, a few minutes).
 
-Status: design only. Nothing in `src/` has been changed yet. The old shop game stays in place until step 1 of section 10.
+Status: built (see section 11 for what the build changed in this design). `npm test`, `npm run build`, `npm run design:verify` and the acceptance gate pass.
 
 ## 0. The game in ten lines
 
@@ -1017,3 +1017,29 @@ window.__sparkleTest = {
 - *Long rows on phones.* 10-toy rows scale down to 36 px cells; the rail wraps; this is "usable", not composed.
 - *WebKit.* `paint-order` and CSS `clip-path` animation are used only where the gate's WebKit cells have been seen to render them; otherwise the brush wipe falls back to an opacity fade.
 - *Things not in the design:* scoring or counting hints, a timer, text input, a map, a second currency, multiple helpers, physics. Adding any of them would break the calm rule.
+
+## 11. Build notes: what the build changed in this design
+
+Found while building and playing every night through real pointer input at 1024x768 and 768x1024 (the data blocks in 2.5 and 4.6 are unchanged; `design-data.test.js` keeps them identical to `src/games/toy-factory/data`).
+
+**Rules and data**
+- `machine.js` accepts `?_(yes|no)` for an If tile whose lamp has no look yet (it always takes Otherwise) and `@` for a stop peg (free of budget, ignored by `run`). `run` reports laps and stop pegs through `trace`, which the animation uses; `verify.mjs` still reads the untouched reference `vm.mjs`.
+- Hint edits come from a list diff (`hints.js`): replace, insert, remove, count and look changes, plus one move tried first; breadth-first search to three edits was too slow on an iPad for the larger chests. The results are the same on all 19 puzzles (puzzle 9: two edits, puzzle 18: one move; `hints.test.js`).
+- The chip mending (night 4) uses a bespoke cloth that wipes only the chipped flower, so the horse keeps its two dots; the general Cloth tile still clears dots and flower.
+
+**Interface**
+- Frames are CSS (nested flex boxes, inset shadows, clip-path plates) instead of baked SVG, so they scale to any size. A rail that would not fit is scaled down (never below 0.62), as designed, and the controls keep their pixel size.
+- Looks are chosen only through the lamp socket's popover of swatches (no dragging a swatch from the chest). The Repeat count is set by tapping anywhere on the bead rod.
+- Hint rung 3 shows the finished rail as a ghost preview with the new pieces numbered, and **Do it for me** applies the edits one by one; rungs 1 and 2 point at, and ghost, the first edit, which a tap makes real.
+- The line scene's controls are two rows (Undo, Clear, Fast, Step / Hand, one slot, Play); once a puzzle matches, Fast, Step and Hand give way so that Next (84 px) fits beside a smaller Play. In portrait they are one row.
+- Ribbons are chosen from a small spool (red, blue, gold) before a parcel is tied; tapping a tied parcel again does not change its colour.
+- The run scene of nights 2 and 5 always has Next; the night 4 chip choice comes right after puzzle 13 and before the loading table.
+- The gear plate is navy lacquer with brass pegs, not brass, so that gold, blue and red gears and the black crank and drum all read against it.
+- Layout is a CSS flex stack rather than fixed rectangles. `layout.js` keeps the squeeze arithmetic for the tests, and a throwaway Playwright check (not in `npm test`) walked every screen at 1024x768, 768x1024, 744x1133, 1133x744, 1366x1024 and 390x844 for scrolling, off-screen and overlapping controls. 844x390 (a phone held sideways) fits every screen except the Line and Gear scenes, whose controls do not fit in 390 px of height: those two scenes are not supported there.
+- The test hook gained `carets()`, `frames()`, `rodPoint()`, `swatchPoint()`, `parcelPoint()` and `point()`, because puzzles 7 to 19 need frames, beads and looks. It remains read-only.
+
+**Rules added to the studio bible after this design was written** (all applied): button labels are 15 px or more (the tablets are 76 px with two-line labels, chest tiles are 76 x 82), story and instruction text is 24 px or more (the line strips went from 22 to 24 px), and Audrey is large: about a third of the title's height, in every talk, in the yard, in the hub and peeking over the belt in the Line scene. She is the same girl everywhere: golden-blonde ponytail, blue dotted cap, black apron.
+
+**Known limits**
+- The voice only speaks when the computer voice has loaded or the system voice is allowed; the game never waits for it.
+- Gear Garden and Free Line are checked by the layout pass and by hand, not by `play.mjs`.

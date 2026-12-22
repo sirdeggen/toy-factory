@@ -25,6 +25,7 @@ export const ICONS = {
   wall: s(`<rect x="4" y="5" width="24" height="22" rx="2" fill="#2C2230" stroke="${G}" stroke-width="1.8"/><rect x="8" y="10" width="7" height="12" fill="${C}"/><rect x="17" y="10" width="7" height="12" fill="${R}"/>`),
   bench: s(`<path d="M6 12 H26 V16 H6Z M9 16 V27 M23 16 V27" stroke="${C}" stroke-width="2.4" fill="${G}"/><circle cx="16" cy="7" r="3.4" fill="${R}" stroke="#0E0B0F" stroke-width="1.3"/>`),
   gearGarden: s(`<circle cx="16" cy="16" r="8" fill="${G}" stroke="#0E0B0F" stroke-width="1.6"/><circle cx="16" cy="16" r="3" fill="#0E0B0F"/><path d="M16 3 V7 M16 25 V29 M3 16 H7 M25 16 H29 M7 7 L10 10 M22 22 L25 25 M7 25 L10 22 M22 10 L25 7" stroke="${C}" stroke-width="2.6"/>`),
+  flower: s(`${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="16" cy="8.6" rx="4.6" ry="6.4" transform="rotate(${a} 16 16)" fill="${GH}" stroke="#0E0B0F" stroke-width="1.4"/>`).join('')}<circle cx="16" cy="16" r="4" fill="${R}" stroke="#0E0B0F" stroke-width="1.4"/>`),
   free: s(`<path d="M6 26 L10 12 L22 6 L26 10 L20 22Z" fill="${G}" stroke="#0E0B0F" stroke-width="1.5"/><circle cx="12" cy="22" r="3" fill="${R}" stroke="#0E0B0F" stroke-width="1.2"/>`),
   rest: s(`<path d="M22 6 A11 11 0 1 0 26 20 A9 9 0 0 1 22 6Z" fill="${GH}" stroke="#0E0B0F" stroke-width="1.5"/>`),
   look: s(`<circle cx="16" cy="16" r="9" fill="${C}" stroke="#0E0B0F" stroke-width="1.6"/><circle cx="16" cy="16" r="4" fill="#0E0B0F"/>`),

@@ -54,7 +54,7 @@ export async function mountBench(app, params = {}) {
   const minus = tablet(doc, { label: '', icon: 'minus', kind: 'sm', name: 'dots-', aria: 'Fewer dots', repeat: true, onPress: () => toy.d > 0 && set({ d: toy.d - 1 }) });
   const plus = tablet(doc, { label: '', icon: 'plus', kind: 'sm', name: 'dots+', aria: 'More dots', repeat: true, onPress: () => toy.d < 8 && set({ d: toy.d + 1 }) });
   const dnum = h(doc, 'div', 'dnum', '0', { 'aria-live': 'polite' });
-  const flower = tablet(doc, { label: 'Flower', icon: 'free', kind: 'big flowtab', name: 'flower', onPress: () => set({ f: toy.f ? 0 : 1 }) });
+  const flower = tablet(doc, { label: 'Flower', icon: 'flower', kind: 'big flowtab', name: 'flower', onPress: () => set({ f: toy.f ? 0 : 1 }) });
   const motifTabs = MOTIFS.map(([m, n], i) => tablet(doc, { label: n, kind: 'sm', name: `motif:${i}`, onPress: () => set({ m: i }) }));
   kindRow.append(...kindTabs); colRow.append(...colTabs); dotRow.append(minus, dnum, plus, flower); motifRow.append(...motifTabs);
   const put = tablet(doc, { label: 'Put on my shelf', icon: 'bench', kind: 'primary', name: 'putshelf', onPress: () => putOn() });
