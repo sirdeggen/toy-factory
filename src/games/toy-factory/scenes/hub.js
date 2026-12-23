@@ -2,7 +2,7 @@
 import { h } from '../ui/dom.js';
 import { tablet } from '../ui/tablet.js';
 import { talkKit } from '../ui/talkkit.js';
-import { toySvg, gearSvg } from '../art/svg.js';
+import { toySvg, gearSvg, turntableSvg, benchPropsSvg } from '../art/svg.js';
 import { sleighSvg, loadedParcels } from '../art/sleigh.js';
 import { tottSvg } from '../art/people.js';
 import { cleanToy } from '../save.js';
@@ -41,7 +41,7 @@ export async function mountBench(app, params = {}) {
   let toy = S.free.bench ? { ...S.free.bench } : { k: 'H', c: 'r', d: 0, f: 0, m: 0 };
   const undo = []; let removed = null; let removedTimer = 0;
   const kit = talkKit(app, { pic: 'hub', night: 6, title: 'Toy Bench', noPlaque: true, cls: 'bench' });
-  const stage = h(doc, 'div', 'lathe frame'); const swing = h(doc, 'div', 'swing'); stage.append(swing, h(doc, 'div', 'latheplate'));
+  const stage = h(doc, 'div', 'lathe frame'); const swing = h(doc, 'div', 'swing'); stage.append(h(doc, 'div', 'spotcone'), h(doc, 'div', 'turntable', turntableSvg()), swing, h(doc, 'div', 'benchprops', benchPropsSvg()));
   const ctl = h(doc, 'div', 'benchctl frame'); const shelfEl = h(doc, 'div', 'shelfstrip');
   const strip = h(doc, 'div', 'loadstrip plank', '<span class="sname">Tott</span><button class="stext" type="button"></button>');
   strip.querySelector('.stext').addEventListener('pointerdown', (e) => { e.preventDefault(); app.readAgain(); });

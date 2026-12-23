@@ -1097,6 +1097,8 @@ These notes supersede the layout and art lines of 6.9 items 1, 4, 6 to 9, 11, 15
 - An Order ghost of a black toy is dark with a pale rim (a lavender body read as blue); ghost dots are big ink-ringed circles, the flower is 1.3 times larger, a doll ghost shows its face oval. A bare toy is raw pine with grain strokes and a brown mane (it read as a llama); a bare doll wears a red kerchief.
 - Audrey has two more poses: **hold** (she reads Mia's letter) and **point** (a line that is about the sleigh, the belt, the ice, the shore or a gear). Night 5's window is indigo and rose.
 
+*The weakest screen, raised: the Toy Bench.* It was a dark box with a faint circle and an empty red shelf. The toy now stands on a lacquered **turntable** (red disc, gold ring, a ring of painted flowers, a black plinth) under a spot of warm light, with three pots of paint and a jar of brushes at the corner (`turntableSvg`, `benchPropsSvg`); the shelf is twelve arched niches on a red shelf board.
+
 *Looked at and left as it was*
 - Figures still stop at the waist behind the plaque and share one face; Ylva's body is still a black apron with mittens. Redrawing every figure with a torso and arms was left for another round; the two new poses are all that changed.
 - Pine boughs and a stack of crates in the foreground of the yards were drawn and taken out again: they sat under the buttons of the load and rest scenes and the boughs read as a chain, not as a branch.

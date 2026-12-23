@@ -197,3 +197,23 @@ export function gearSvg(teeth, r, { spin = 0, label = true, face = 'g-redl', inl
   return g;
 }
 
+
+// ---- the Toy Bench's own furniture: a lacquered turntable under the toy, and the pots and brushes beside it
+/** The turntable: a red lacquer disc seen from a little above, a gold ring, a ring of painted flowers, on a black plinth. */
+export function turntableSvg() {
+  const flowers = Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (0.08 + i * 0.105); const x = 260 + Math.cos(a) * 196, y = 54 + Math.sin(a) * 30; return rosette(x, y, 11, C.cream, C.sky, i % 2 ? C.redHi : C.gold); }).join('');
+  return `<svg viewBox="0 0 520 150" width="100%" aria-hidden="true" overflow="visible">
+    <path d="M150 96 L370 96 L390 142 L130 142Z" fill="url(#g-lacq)" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="M142 118 H378" stroke="url(#g-gold)" stroke-width="4"/><path d="M160 104 H360" stroke="#fff" stroke-opacity=".12" stroke-width="3"/>
+    <ellipse cx="260" cy="66" rx="246" ry="52" fill="${C.ink}"/><ellipse cx="260" cy="58" rx="240" ry="48" fill="url(#g-redl)" stroke="${C.ink}" stroke-width="3"/>
+    <ellipse cx="260" cy="58" rx="226" ry="40" fill="none" stroke="url(#g-gold)" stroke-width="3.4"/><ellipse cx="260" cy="58" rx="214" ry="34" fill="none" stroke="${C.cream}" stroke-width="2.4" stroke-dasharray="1 9" stroke-linecap="round"/>
+    <ellipse cx="260" cy="52" rx="170" ry="26" fill="#000" opacity=".28"/>${flowers}
+    <path d="M60 40 C130 22 250 20 340 26" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/></svg>`;
+}
+/** Three pots of paint (red, blue, black) and a jar of brushes. */
+export function benchPropsSvg() {
+  const pot = (x, col, hi) => `<g transform="translate(${x} 0)"><path d="M0 28 Q0 10 22 10 Q44 10 44 28 V50 Q44 60 22 60 Q0 60 0 50Z" fill="${C.cream}" stroke="${C.ink}" stroke-width="3"/><ellipse cx="22" cy="14" rx="19" ry="7" fill="${col}" stroke="${C.ink}" stroke-width="2.4"/><ellipse cx="17" cy="12.5" rx="7" ry="2.4" fill="${hi}" opacity=".8"/><path d="M4 40 H40" stroke="${C.gold}" stroke-width="3"/></g>`;
+  const brush = (x, rot, col) => `<g transform="translate(${x} 18) rotate(${rot})"><path d="M0 0 V-62" stroke="${C.ink}" stroke-width="9" stroke-linecap="round"/><path d="M0 0 V-62" stroke="#8a5a34" stroke-width="5" stroke-linecap="round"/><path d="M-5 -62 L0 -86 L5 -62Z" fill="${col}" stroke="${C.ink}" stroke-width="2.4" stroke-linejoin="round"/></g>`;
+  return `<svg viewBox="0 0 250 100" width="100%" aria-hidden="true" overflow="visible">${pot(0, '#C23A34', '#FF9C8F')}${pot(50, '#3F7FB3', '#BFE0F0')}${pot(100, '#24192A', '#7a6a8a')}
+    ${brush(196, -12, '#C23A34')}${brush(214, 8, '#3F7FB3')}<path d="M180 28 Q180 14 205 14 Q230 14 230 28 V62 Q230 70 205 70 Q180 70 180 62Z" fill="url(#g-b)" stroke="${C.ink}" stroke-width="3"/><path d="M184 44 H226" stroke="${C.gold}" stroke-width="3"/>
+    <path d="M10 92 q12 -14 24 0 q12 -14 24 0 M120 94 q10 -12 22 0" fill="none" stroke="#C9A36B" stroke-width="4" stroke-linecap="round"/></svg>`;
+}

@@ -807,3 +807,16 @@
   .talkscene .fig n2, .talkscene.talk .figs { gap: 0; }
   .talkscene.talk .fig.n2 { width: 150px; height: 150px; } .talkscene.talk .fig.audrey.n2 { width: 200px; height: 200px; } .talkscene.talk .figs { justify-content: space-between; padding: 0 6px; }
 }
+/* the Toy Bench: a lit turntable with pots and brushes, and a shelf of niches */
+.lathe.frame { background: radial-gradient(ellipse at 50% 38%, #4a2c2a, #231820 62%, #130d14); overflow: hidden; }
+.lathe .spotcone { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: linear-gradient(180deg, rgba(255, 230, 160, .30), rgba(255, 230, 160, 0) 78%); clip-path: polygon(38% 0, 62% 0, 92% 100%, 8% 100%); pointer-events: none; }
+.lathe .turntable { position: absolute; left: 50%; bottom: 14px; width: min(86%, 520px); transform: translateX(-50%); pointer-events: none; filter: drop-shadow(0 8px 0 rgba(0, 0, 0, .35)); }
+.lathe .turntable svg { display: block; }
+.lathe .swing { margin-bottom: 12px; position: relative; z-index: 2; } .lathe .swing svg { width: min(310px, 82%); }
+.lathe .benchprops { position: absolute; left: 16px; bottom: 18px; width: 200px; pointer-events: none; z-index: 3; opacity: .98; }
+.lathe .swing::before { display: none; }
+.shelfstrip { background: linear-gradient(180deg, #2a1a22, #150e14); gap: 8px; padding: 10px 12px 18px; }
+.shelfstrip::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 6px; height: 9px; border-radius: 5px; background: linear-gradient(180deg, var(--red-hi), var(--red-lo)); border: 2px solid var(--ink); box-shadow: 0 0 0 1.5px var(--gold-lo); }
+.shelfstrip .slot { border-radius: 34px 34px 8px 8px; background: radial-gradient(ellipse at 50% 30%, rgba(246, 215, 122, .18), rgba(0, 0, 0, .55) 70%); border: 2px solid var(--gold-lo); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .6); }
+.shelfstrip .slot.empty { opacity: .8; }
+@media (max-width: 600px) { .lathe .benchprops { width: 110px; left: 6px; bottom: 8px; } .lathe .swing { margin-bottom: 6px; } .lathe .swing svg { width: 160px; } }
