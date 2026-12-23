@@ -94,6 +94,11 @@ function prologue(n, g, W, H, layer, A) {
       house(g, x, y, 128 * s, 98 * s, { smoke: i % 2 === 0, lit: true });
       pines(g, x + 70 * s, x + 110 * s, y + 4, 50 * s, 100 * s, C.pine, C.pineHi, 30 * s, 16 * s, 3 + i + row);
     }
+    // a lantern path winds between the roofs, and big pines stand at both edges, so the village has a foreground
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 14 * u; g.lineCap = 'round'; g.beginPath(); g.moveTo(W * 0.05, A * 0.95); g.bezierCurveTo(W * 0.3, A * 0.74, W * 0.62, A * 0.98, W * 0.96, A * 0.7); g.stroke();
+    for (let i = 0; i < 6; i += 1) { const t = i / 5; const x = W * (0.07 + t * 0.88), y = A * (0.92 - Math.sin(t * Math.PI * 1.2) * 0.11 - t * 0.2); glow(g, x, y - 18 * u, 26 * u, '246,215,122', 0.7); lantern(g, x, y - 6 * u, 0.7 * u, true); }
+    nearPines(g, W, A * 1.02, u, 17);
+    grain(g, 0, 0, W, H, 0.06);
     return;
   }
   if (n === 3) { // the frozen fjord and Isby's lights

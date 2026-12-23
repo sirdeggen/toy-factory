@@ -509,7 +509,7 @@ export async function mountLine(app, params = {}) {
     rowv.tott('thinking'); later(() => rowv.tott('idle'), 1800);
     if (res.tired) app.say('line.tired'), rowv.tott('dizzy'), later(() => rowv.tott('idle'), 1300);
     else if (bonusOn) app.say('bonus.differs');
-    else if (P.n === 19 && step() > 0 && !story.cur?.beltSaid) { if (story.cur) story.cur.beltSaid = true; app.say('p19.hint'); }
+    else if (P.n === 19 && step() > 0 && !story.cur?.beltSaid) { if (story.cur) story.cur.beltSaid = true; app.say('p19.hint'); bGear.classList.add('pulse'); }
     else if (!closeSaid) { closeSaid = true; app.say('line.close'); }
 
   }
@@ -561,6 +561,7 @@ export async function mountLine(app, params = {}) {
   }
   function openGearbox() {
     if (busy()) return;
+    bGear.classList.remove('pulse');
     save();
     app.go('gear', { puzzle: P.id, from: 'line', gearsFrom: gears });
   }
