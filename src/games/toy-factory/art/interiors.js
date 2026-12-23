@@ -31,11 +31,11 @@ function skyThrough(g, th, wd, lw, lh) {
   const r = rng(wd.x | 0 || 3);
   g.save(); holePath(g, wd); g.clip();
   const dawn = th.sky === 'dawn';
-  sky(g, wd.x, wd.y, wd.w, wd.h + 40, dawn ? { top: '#2A4F86', mid: '#6FA0C8', low: '#E9B889', stars: 8, seed: 5 } : { stars: th.stars, seed: wd.x | 0 });
+  sky(g, wd.x, wd.y, wd.w, wd.h + 40, dawn ? { top: '#0f1a3e', mid: '#2b3f7a', low: '#c9697e', stars: 14, seed: 5 } : { stars: th.stars, seed: wd.x | 0 });
   if (th.moon && wd.kind === 'round') moon(g, wd.x + wd.w * 0.62, wd.y + wd.h * 0.38, wd.w * 0.18);
   // far pines and snow
   const base = wd.y + wd.h - 8;
-  pines(g, wd.x, wd.x + wd.w, base, wd.h * 0.2, wd.h * 0.42, dawn ? '#3C6E9A' : C.nightHi, dawn ? '#6FA0C8' : '#2A4F86', 20, 14, (wd.x | 0) + 3);
+  pines(g, wd.x, wd.x + wd.w, base, wd.h * 0.2, wd.h * 0.42, dawn ? '#1b2f63' : C.nightHi, dawn ? '#5b7fc0' : '#2A4F86', 20, 14, (wd.x | 0) + 3);
   pines(g, wd.x - 10, wd.x + wd.w + 10, base + 14, wd.h * 0.18, wd.h * 0.34, C.pine, C.pineHi, 30, 20, (wd.x | 0) + 9);
   snowGround(g, wd.x, wd.x + wd.w, base - 6, 40, 4);
   g.restore();
