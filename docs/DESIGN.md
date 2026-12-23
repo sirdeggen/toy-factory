@@ -249,7 +249,7 @@ Respellings for the voice: `Ylva` as `Ill-vah`, `Tott` as `Tot`, `tomte` as `tom
  "end.2": {"who": "narrator", "name": "", "text": "Aurora danced above. The runners sang on the ice.", "on": "ending beat 2"},
  "end.3": {"who": "narrator", "name": "", "text": "On the far shore, lanterns waited in the snow.", "on": "ending beat 3"},
  "end.4": {"who": "mommy", "name": "Mommy", "text": "We lit them so you could find the shore.", "on": "ending beat 4"},
- "end.5": {"who": "mia", "name": "Mia", "text": "Horses! They have dots and flowers, just like the card.", "on": "ending beat 5"},
+ "end.5": {"who": "mia", "name": "Mia", "text": "Horses! Red ones, blue ones, with dots and flowers. Thank you!", "on": "ending beat 5"},
  "end.6": {"who": "luke", "name": "Luke", "text": "Roosters, with flowers on their wings.", "on": "ending beat 6"},
  "end.7": {"who": "olivia", "name": "Olivia", "text": "Look inside the dolls!", "on": "ending beat 7"},
  "end.8": {"who": "narrator", "name": "", "text": "Hugh, Bella and Tristan carried the parcels home.", "on": "ending beat 8"},
