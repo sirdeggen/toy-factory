@@ -663,3 +663,14 @@
 .run .rtoy { width: 132px; height: 132px; bottom: 34px; }
 .run .runbelt { height: 70px; }
 @media (max-width: 600px) { .run .rtoy { width: 92px; height: 92px; } }
+
+/* the wall shows all of her patterns without scrolling: 9 by 3 on a wide screen, 6 by 5 on a tall one (a phone scrolls with a finger) */
+.strips { grid-template-columns: repeat(9, 1fr) !important; grid-auto-rows: 1fr !important; overflow: hidden !important; gap: 8px !important; touch-action: pan-y; }
+.pstrip { touch-action: pan-y; } .pstrip .pat { padding: 4px 4px 0 !important; }
+@media (max-aspect-ratio: 1/1) { .strips { grid-template-columns: repeat(6, 1fr) !important; } }
+@media (max-width: 600px) { .strips { grid-template-columns: repeat(3, 1fr) !important; grid-auto-rows: 104px !important; overflow-y: auto !important; } }
+
+@media (max-width: 560px) {
+  .talkscene .plaque { height: 274px; } .talkscene .figs, .talkscene.talk .figs { bottom: calc(300px + var(--si-b)); } .seal-toast.low { bottom: calc(314px + var(--si-b)); }
+  .crate-tabs { flex-direction: column; right: 4px; top: 4px; }
+}

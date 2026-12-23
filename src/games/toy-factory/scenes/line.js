@@ -141,9 +141,11 @@ export async function mountLine(app, params = {}) {
     if (free) { app.freeRow = freeRow; app.freeRail = rail.text(); }
     app.save();
   }
+  // on a phone the crate tabs (puzzle 17) stand in a column of their own at the right of the row
+  const sizeOpts = (W) => ({ reserve: W < 560 && P && P.crates.length > 1 ? 76 : 0 });
   function layoutAll() {
     const W = win.clientWidth, Hh = win.clientHeight;
-    if (W) rowv.size(W, Hh);
+    if (W) rowv.size(W, Hh, sizeOpts(W));
     fitRail();
     measureCarets();
   }
@@ -504,7 +506,7 @@ export async function mountLine(app, params = {}) {
     rowv.tott('thinking'); later(() => rowv.tott('idle'), 1800);
     if (res.tired) app.say('line.tired'), rowv.tott('dizzy'), later(() => rowv.tott('idle'), 1300);
     else if (bonusOn) app.say('bonus.differs');
-    else if (P.n === 19 && step() > 0 && !story.cur?.beltSaid) { if (story.cur) story.cur.beltSaid = true; app.say('p19.hint'); bGear.classList.add('pulse'); }
+    else if (P.n === 19 && step() === 1 && !story.cur?.beltSaid) { if (story.cur) story.cur.beltSaid = true; app.say('p19.hint'); bGear.classList.add('pulse'); }
     else if (!closeSaid) { closeSaid = true; app.say('line.close'); }
 
   }
@@ -692,7 +694,7 @@ export async function mountLine(app, params = {}) {
   function centreOfCaret(c) { return clampPt(c.x, c.y); }
   const onResize = () => { layoutAll(); };
   window.addEventListener('resize', onResize);
-  const winObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const w = win.clientWidth, hh = win.clientHeight; if (w && hh && (w !== lastWin[0] || hh !== lastWin[1])) { lastWin[0] = w; lastWin[1] = hh; rowv.size(w, hh); measureCarets(); } }) : null;
+  const winObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const w = win.clientWidth, hh = win.clientHeight; if (w && hh && (w !== lastWin[0] || hh !== lastWin[1])) { lastWin[0] = w; lastWin[1] = hh; rowv.size(w, hh, sizeOpts(w)); measureCarets(); } }) : null;
   const lastWin = [0, 0]; winObserver?.observe(win);
   // a first quiet nudge, never a penalty: after six seconds of nothing, the pot the Order asks for pulses (puzzles 1 and 2)
   let nudgeT = 0;

@@ -81,3 +81,14 @@ test('puzzle 19: the stored gears give belt step 3, and only step 3 fits the rai
   assert.ok(p.solutions.every((s) => same(run(parse(s), c.row, { step: 3 }).row, c.want)));
   assert.ok(size(parse(p.over[0].p)) > p.budget);
 });
+
+test('meet the teeth offers a gear that does not reach, and only the one that touches both solves it', async () => {
+  const { allSolutions, analyse, metAll } = await import('../src/games/toy-factory/gears.js');
+  const { byId, boardOf } = await import('../src/games/toy-factory/puzzles.js');
+  const board = boardOf(byId('meet-the-teeth'));
+  assert.deepEqual(board.tray, { 1: 1, 2: 1 });
+  assert.deepEqual(allSolutions(board), [{ '7,7': 2 }]);
+  const small = { '7,7': 1 };
+  assert.equal(analyse(board, small).valid, true);
+  assert.equal(metAll(board, small), false);
+});

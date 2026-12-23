@@ -103,7 +103,7 @@ export async function mountGear(app, params = {}) {
     const body = gearSvg(teethOf(r), R, { label: false, face, tooth });
     const inner = body.slice(0, body.indexOf('</g>') + 4);
     const spin = inner.replace(/^<g transform="rotate\([^)]*\)">/, '<g class="spin">').replace('</g>', `${extra}</g>`);
-    const fs = Math.max(16, R * 0.5);
+    const fs = Math.max(18, R * 0.5);
     return `<g class="gear ${kind}" data-peg="${peg}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})">${spin}<text y="${(fs * 0.34).toFixed(1)}" text-anchor="middle" font-family="Berkshire Swash" font-size="${fs.toFixed(1)}" fill="#0E0B0F" pointer-events="none">${kind === 'crank' ? '' : teethOf(r)}</text></g>`;
   }
   function arrowFor(peg, r, w, met1) {
@@ -131,7 +131,7 @@ export async function mountGear(app, params = {}) {
       const [px, py] = posOf(g.peg); const ok = metList[i]; const col = ok ? '#F6D77A' : '#F4EBD9';
       const w = g.speed !== undefined ? `x${g.speed}` : ''; const r = geo.u * 1.8;
       const dirTxt = g.dir ? (g.dir > 0 ? '\u21BB' : '\u21BA') : '';
-      return `<g class="goalmark" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><circle r="${r.toFixed(1)}" fill="none" stroke="#0E0B0F" stroke-width="6" stroke-dasharray="8 7" opacity=".7"/><circle r="${r.toFixed(1)}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="8 7"/><g transform="translate(${(r * 0.72).toFixed(1)} ${(-r * 0.72).toFixed(1)})"><circle r="${Math.max(15, geo.u * 0.7)}" fill="${ok ? '#E2B04A' : '#1A141C'}" stroke="#0E0B0F" stroke-width="2.4"/><text y="${Math.max(15, geo.u * 0.7) * 0.34}" text-anchor="middle" font-family="Berkshire Swash" font-size="${Math.max(15, geo.u * 0.66)}" fill="${ok ? '#0E0B0F' : '#F4EBD9'}">${w || dirTxt}</text></g></g>`;
+      return `<g class="goalmark" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><circle r="${r.toFixed(1)}" fill="none" stroke="#0E0B0F" stroke-width="6" stroke-dasharray="8 7" opacity=".7"/><circle r="${r.toFixed(1)}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="8 7"/><g transform="translate(${(r * 0.72).toFixed(1)} ${(-r * 0.72).toFixed(1)})"><circle r="${Math.max(17, geo.u * 0.78)}" fill="url(#g-gold)" stroke="#0E0B0F" stroke-width="2.6"/><circle r="${Math.max(17, geo.u * 0.78) - 4.5}" fill="${ok ? 'url(#g-gold)' : '#1A141C'}" stroke="#9A6A1E" stroke-width="1.6"/><circle cx="0" cy="${-(Math.max(17, geo.u * 0.78) - 2.4)}" r="1.5" fill="#0E0B0F"/><text y="${Math.max(17, geo.u * 0.78) * 0.36}" text-anchor="middle" font-family="Berkshire Swash" font-size="${Math.max(18, geo.u * 0.72)}" fill="${ok ? '#0E0B0F' : '#F6D77A'}">${w || dirTxt}</text></g></g>`;
     }).join('');
   }
   function render() {
@@ -191,7 +191,7 @@ export async function mountGear(app, params = {}) {
     trayEl.replaceChildren(...[1, 2, 3].filter((r) => (board.tray[r] || 0) > 0).map((r) => {
       const left = garden ? 99 : (board.tray[r] || 0) - used[r];
       const b = h(doc, 'button', `trayslot${left <= 0 ? ' empty' : ''}${selected?.size === r && !selected.from ? ' sel' : ''}`, '', { type: 'button', 'data-size': String(r), 'aria-label': `${teethOf(r)} tooth gear, ${garden ? 'as many as you like' : `${left} left`}` });
-      const R = [18, 30, 42][r - 1]; b.innerHTML = `<svg width="${R * 2 + 14}" height="${R * 2 + 14}" viewBox="${-R - 7} ${-R - 7} ${R * 2 + 14} ${R * 2 + 14}">${gearSvg(teethOf(r), R, { face: FACE[r], tooth: 3.2 })}</svg>${garden ? '' : `<span class="cnt">${Math.max(0, left)}</span>`}`;
+      const R = [24, 36, 48][r - 1]; b.innerHTML = `<svg width="${R * 2 + 14}" height="${R * 2 + 14}" viewBox="${-R - 7} ${-R - 7} ${R * 2 + 14} ${R * 2 + 14}">${gearSvg(teethOf(r), R, { face: FACE[r], tooth: 3.2 })}</svg>${garden ? '' : `<span class="cnt">${Math.max(0, left)}</span>`}`;
       return b;
     }));
   }

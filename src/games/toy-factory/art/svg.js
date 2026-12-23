@@ -184,7 +184,7 @@ export function gearSvg(teeth, r, { spin = 0, label = true, face = 'g-redl', inl
   g += spokes.map((d) => `<path d="${d}" fill="${C.ink}" opacity=".82"/>`).join('');
   if (inlay) for (let i = 0; i < 6; i += 1) { const a = (i / 6) * Math.PI * 2 + Math.PI / 6; g += `<circle cx="${(Math.cos(a) * R * 0.77).toFixed(1)}" cy="${(Math.sin(a) * R * 0.77).toFixed(1)}" r="${Math.max(1.1, R * 0.045)}" fill="${C.cream}"/>`; }
   g += `<circle r="${hub}" fill="url(#g-gold)" stroke="${C.ink}" stroke-width="1.6"/><path d="${path}" fill="url(#sheen-d)" transform="scale(.97)"/></g>`;
-  if (label) g += `<text y="${R * 0.09 + 3}" text-anchor="middle" font-family="Berkshire Swash" font-size="${Math.max(11, R * 0.34)}" fill="${C.ink}">${teeth}</text>`;
+  if (label) g += `<text y="${R * 0.09 + 3}" text-anchor="middle" font-family="Berkshire Swash" font-size="${Math.max(14, R * 0.46)}" fill="${C.ink}">${teeth}</text>`;
   return g;
 }
 

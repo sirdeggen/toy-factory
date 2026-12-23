@@ -65,10 +65,10 @@ export async function mountWall(app, params = {}) {
     const d = story.done[p.id]; const b = h(doc, 'button', 'pstrip', '', { type: 'button', 'aria-label': `Pattern: ${p.title}`, 'data-pattern': p.id });
     const art = h(doc, 'div', 'pat'); art.innerHTML = p.kind === 'gear' ? gearStripSvg(p.id, d.gears) : stripSvg(d.rail || p.solutions[0]);
     b.append(art, h(doc, 'span', 'ptag', p.title));
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); app.sfx.cue('tock'); app.go(p.kind === 'gear' ? 'gear' : 'line', { puzzle: p.id, watch: true, ret: { scene: 'wall', params } }); });
+    b.addEventListener('click', () => { app.sfx.cue('tock'); app.go(p.kind === 'gear' ? 'gear' : 'line', { puzzle: p.id, watch: true, ret: { scene: 'wall', params } }); });
     grid.append(b);
   });
-  S.free.patterns.forEach((pt, i) => { const b = h(doc, 'button', 'pstrip mine', '', { type: 'button', 'aria-label': `My pattern ${i + 1}` }); const art = h(doc, 'div', 'pat'); art.innerHTML = stripSvg(pt.rail); b.append(art, h(doc, 'span', 'ptag', 'Mine')); b.addEventListener('pointerdown', (e) => { e.preventDefault(); app.go('freeline', { pattern: pt, ret: { scene: 'wall', params } }); }); grid.append(b); });
+  S.free.patterns.forEach((pt, i) => { const b = h(doc, 'button', 'pstrip mine', '', { type: 'button', 'aria-label': `My pattern ${i + 1}` }); const art = h(doc, 'div', 'pat'); art.innerHTML = stripSvg(pt.rail); b.append(art, h(doc, 'span', 'ptag', 'Mine')); b.addEventListener('click', () => { app.go('freeline', { pattern: pt, ret: { scene: 'wall', params } }); }); grid.append(b); });
   frame.append(seals, grid);
   const back = tablet(doc, { label: 'Back', icon: 'back', kind: 'big', name: 'back', onPress: () => { const r = params.ret || { scene: 'hub', params: {} }; app.go(r.scene, r.params); } });
   const toSleigh = tablet(doc, { label: 'Sleigh', icon: 'sleigh', kind: 'big', name: 'hub:sleigh', onPress: () => app.go('sleigh', { ret: params.ret, night: params.night, ending: params.ending }) });

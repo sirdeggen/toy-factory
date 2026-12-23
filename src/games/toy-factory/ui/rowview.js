@@ -30,11 +30,11 @@ export function createRowView(app, { order = true, editable = false } = {}) {
     cellEl: (i) => toys.children[i] || null,
     ghostEl: (i) => gcells.children[i] || null,
     /** Lay out for a window of this size. */
-    size(W, Hh) {
+    size(W, Hh, { reserve = 0 } = {}) {
       u = clamp((Hh - 10) / 292, 0.55, 1.35);
       // Audrey has a column of her own on the right, outside the row, the order card and the belt's toys
       const A = W >= 560 ? Math.round(clamp(Math.min(Hh * 0.8, W * 0.2), 130, 250)) : 0;
-      const col = A ? Math.round(A * 0.66 + 10) : 0;
+      const col = A ? Math.round(A * 0.66 + 10) : reserve;
       const Wr = W - col;
       cell = Math.max(36, Math.min(104 * Math.max(1, u * 0.95), (Wr - 48) / Math.max(1, count)));
       const toy = Math.min(cell, 100 * u);
