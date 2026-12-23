@@ -50,6 +50,7 @@ export async function mountChoice(app, params) {
     app.sayLater(['c6.end.1', 'c6.end.2']); app.earn('lacquer');
     const shelf = S.free.shelf;
     const shelfRow = h(doc, 'div', 'seatshelf');
+    if (shelf.length) shelfRow.append(h(doc, 'span', 'shelflabel', 'From my shelf'));
     shelf.forEach((t, i) => { const b = tablet(doc, { label: '', kind: 'sm toytab', name: `seat:${i}`, aria: 'A toy of mine', onPress: () => { if (chosen) return; pickToy(t); } }); b.insertAdjacentHTML('beforeend', toySvg(t, 52)); shelfRow.append(b); });
     tablets.append(shelfRow);
     const row2 = h(doc, 'div', 'choicetabs2'); row2.append(T('Make one now', 'bench', 'choice:make', () => app.go('bench', { from: 'seat' })), T('Leave the seat empty', 'rest', 'choice:none', () => { chosen = true; story.choice.seat = 'none'; app.save(); app.sayLater(['c6.none']); setTimeout(() => app.goDest(afterChoice('seat', story, night)), 2800); }));

@@ -653,3 +653,11 @@
   .benchctl .tab.big { --h: 72px; } .benchctl .tab.col { --h: 64px; } .benchctl .tab.primary { --h: 72px; font-size: 22px; }
   .benchctl .acts { gap: 8px; }
 }
+.seatshelf { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; } .shelflabel { font: 400 20px/1 var(--display); color: var(--gold-hi); text-shadow: var(--txt-ink); padding: 0 10px; }
+/* the bench: a painted halo behind the toy on its lacquer stand */
+.lathe .swing::before { content: ''; position: absolute; left: 50%; top: 46%; width: 118%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; z-index: -1; background: radial-gradient(circle, rgba(246, 215, 122, .26), rgba(246, 215, 122, 0) 66%); box-shadow: inset 0 0 0 4px rgba(226, 176, 74, .5), inset 0 0 0 12px rgba(142, 27, 31, .55), inset 0 0 0 15px rgba(226, 176, 74, .4); -webkit-mask: radial-gradient(circle, #000 60%, transparent 72%); mask: radial-gradient(circle, #000 60%, transparent 72%); }
+.lathe .swing { position: relative; }
+/* the grown-ups' card: a fade where more text follows, a scroll bar you can see, a closing tablet of 84 px */
+.notecard .notebody { -webkit-mask-image: linear-gradient(180deg, #000 86%, transparent); mask-image: linear-gradient(180deg, #000 86%, transparent); padding-bottom: 28px; scrollbar-width: thin; scrollbar-color: var(--gold) rgba(0, 0, 0, .35); }
+.notecard .notebody::-webkit-scrollbar { width: 10px; } .notecard .notebody::-webkit-scrollbar-track { background: rgba(0, 0, 0, .35); border-radius: 6px; } .notecard .notebody::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 6px; border: 2px solid #1A141C; }
+.notecard .closebtn { --w: 84px; --h: 84px; }

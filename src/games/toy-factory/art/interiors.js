@@ -1,7 +1,7 @@
 // Interior pictures: the workshop in six moods (DESIGN.md 6.4). Each painter draws in two layers so that live aurora and
 // snow can sit between them: 'back' is what is seen through the windows, 'fore' is the wall with the windows cut out.
 import { PAL as C } from './palette.js';
-import { placeWindows, placeWall, placeColumns, placeFloor, eveShelves } from './places.js';
+import { placeWindows, placeWall, placeColumns, placeFloor, eveShelves, panelMotif } from './places.js';
 import { rng, vgrad, rrect, archPath, lacquer, beads, panel, glow, hangingLamp, lantern, sky, moon, pines, snowGround, grain, woodGrain, rosemalingBand, rosette, leaf, cScroll, aurora, gearShape, miniHorse, TAU } from './paint.js';
 
 export const THEMES = {
@@ -126,11 +126,7 @@ export function paintInterior(g, W, H, layer, night = 1, opts = {}) {
     for (let x = 14, i = 0; !plain && x < lw - 30; x += 150, i += 1) {
       panel(g, x, py, 136, ph, { r: 8, bead: ph > 100 });
       const cx = x + 68, cy = py + ph / 2, k = Math.min(1, ph / 150);
-      g.save(); g.globalAlpha = 0.62;
-      cScroll(g, cx - 30 * k, cy + 6 * k, 15 * k, 160, 7 * k, C.sky, C.ink); cScroll(g, cx + 30 * k, cy + 6 * k, 15 * k, 20, 7 * k, C.sky, C.ink);
-      leaf(g, cx - 14 * k, cy + 18 * k, 26 * k, Math.PI * 0.85, C.skyLo); leaf(g, cx + 14 * k, cy + 18 * k, 26 * k, Math.PI * 0.15, C.skyLo);
-      rosette(g, cx, cy, 24 * k, i % 2 ? C.cream : C.sky, i % 2 ? C.sky : C.cream, i % 3 === 0 ? C.redHi : C.gold);
-      g.restore();
+      panelMotif(g, night, i, cx, cy, k);
     }
     if (!plain) rosemalingBand(g, 20, lw - 20, py - 26, 13, 5 + night);
     else if (night !== 5) rosemalingBand(g, 20, lw - 20, py + 4, 13, 5 + night);

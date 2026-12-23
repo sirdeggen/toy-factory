@@ -461,7 +461,9 @@ export async function mountLine(app, params = {}) {
       if (ev.tile.t === 'stop') { if (stepOnce) { stepSession.i = i + 1; continue; } paused = true; setLabel(bPlay, 'Play'); await new Promise((r) => { resume = r; }); paused = false; resume = null; if (abort) return false; setLabel(bPlay, 'Stop'); continue; }
       await animateEvent(ev);
       if (stepSession) stepSession.i = i + 1;
-      if (stepOnce) { return i === evs.length - 1 ? true : 'more'; }
+      // a Step stops where something can be seen: the head of a doll and each lap marker run on to the next real move
+      const quiet = ev.lap !== undefined || ['rep', 'end'].includes(ev.tile.t);
+      if (stepOnce && !(quiet && i < evs.length - 1)) { return i === evs.length - 1 ? true : 'more'; }
     }
     return true;
   }

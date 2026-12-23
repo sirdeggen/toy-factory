@@ -150,7 +150,7 @@ function yard(g, W, H, layer, night, A) {
   for (let x = W * 0.02; x < W; x += 40 * u) { if (x > hx - 160 * u && x < hx + 160 * u) continue; g.fillRect(x, hy + 36 * u, 8 * u, 34 * u); g.strokeRect(x, hy + 36 * u, 8 * u, 34 * u); }
   g.beginPath(); g.moveTo(0, hy + 48 * u); g.lineTo(W, hy + 48 * u); g.moveTo(0, hy + 60 * u); g.lineTo(W, hy + 60 * u); g.stroke();
   snowGround(g, 0, W, hy + 74 * u, H, 40 + night);
-  lanternPost(g, W * (port ? 0.9 : 0.62), hy + 150 * u, u);
+  lanternPost(g, W * (port ? 0.9 : 0.8), hy + 150 * u, u);
   footprints(g, W * 0.28, hy + 150 * u, 7, 26 * u, 3 * u);
   grain(g, 0, 0, W, H, 0.06);
 }

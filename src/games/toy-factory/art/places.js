@@ -152,3 +152,43 @@ export function eveShelves(g, lw, wb) {
   glow(g, x0 + sw / 2, y - 40, 36, '246,215,122', 0.5);
 }
 export { glow, lantern, grain, gearShape, leaf, cScroll };
+
+// ------------------------------------------------------------------------------------------------ the painted panels
+/** What each wainscot panel carries: rosemaling in brush strokes, a painted horse, a nesting doll. One mix per night. */
+const MOTIFS = { 1: ['tulip', 'horse', 'rose', 'doll', 'tulip'], 2: ['rose', 'doll', 'tulip', 'horse'], 3: ['horse', 'tulip', 'doll', 'rose'], 4: ['rose', 'horse', 'tulip', 'doll'], 5: ['doll', 'rose', 'horse', 'tulip'], 6: ['doll', 'horse', 'rose', 'tulip', 'doll'] };
+const INKED = (g, w = 2.4) => { g.strokeStyle = ink; g.lineWidth = w; g.lineJoin = 'round'; };
+function ring(g, cx, cy, rx, ry) {
+  g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.strokeStyle = C.goldLo; g.lineWidth = 3; g.stroke();
+  g.setLineDash([1, 9]); g.lineCap = 'round'; g.strokeStyle = C.cream; g.lineWidth = 3.2; g.beginPath(); g.ellipse(cx, cy, rx - 7, ry - 7, 0, 0, TAU); g.stroke(); g.setLineDash([]); g.lineCap = 'butt';
+}
+export function panelMotif(g, night, i, cx, cy, k) {
+  const list = MOTIFS[night] || MOTIFS[1]; const kind = list[(i + night) % list.length]; const flip = i % 2 ? -1 : 1;
+  g.save(); g.globalAlpha = 0.9;
+  if (kind === 'rose') {
+    cScroll(g, cx - 34 * k * flip, cy + 4 * k, 17 * k, flip > 0 ? 160 : 20, 8 * k, C.sky, ink); cScroll(g, cx + 30 * k * flip, cy + 12 * k, 12 * k, flip > 0 ? 20 : 160, 6 * k, C.cream, ink);
+    leaf(g, cx - 18 * k, cy + 26 * k, 30 * k, Math.PI * 0.85, C.skyLo); leaf(g, cx + 20 * k, cy + 24 * k, 24 * k, Math.PI * 0.12, C.skyLo);
+    rosette(g, cx, cy - 2 * k, 27 * k, i % 2 ? C.cream : C.redHi, i % 2 ? C.sky : C.cream, C.gold);
+  } else if (kind === 'tulip') {
+    leaf(g, cx - 4 * k, cy + 38 * k, 46 * k, Math.PI * 0.62 * flip + (flip < 0 ? Math.PI * 0.76 : 0), C.skyLo); leaf(g, cx + 4 * k, cy + 38 * k, 40 * k, Math.PI * 0.38 * flip + (flip < 0 ? Math.PI * 1.24 : 0), C.sky);
+    INKED(g, 7 * k); g.beginPath(); g.moveTo(cx, cy + 44 * k); g.quadraticCurveTo(cx + 6 * k * flip, cy + 20 * k, cx, cy + 4 * k); g.stroke(); g.strokeStyle = C.skyLo; g.lineWidth = 3.4 * k; g.stroke();
+    const petal = (x, y, rx, ry, rot, col) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fillStyle = col; g.fill(); INKED(g, 2.4); g.stroke(); };
+    petal(cx - 15 * k, cy - 8 * k, 10 * k, 22 * k, -0.5, C.cream); petal(cx + 15 * k, cy - 8 * k, 10 * k, 22 * k, 0.5, C.sky); petal(cx, cy - 14 * k, 12 * k, 25 * k, 0, C.redHi);
+    g.fillStyle = C.goldHi; for (const [dx, dy] of [[0, -22], [-3, -12], [3, -12], [0, -3]]) { g.beginPath(); g.arc(cx + dx * k, cy + dy * k, 2.4 * k, 0, TAU); g.fill(); }
+    cScroll(g, cx - 34 * k, cy + 22 * k, 10 * k, 170, 6 * k, C.cream, ink); cScroll(g, cx + 34 * k, cy + 22 * k, 10 * k, 10, 6 * k, C.cream, ink);
+  } else if (kind === 'horse') {
+    ring(g, cx, cy, 50 * k, 58 * k);
+    g.save(); g.translate(cx, 0); g.scale(flip, 1); miniHorse(g, 0, cy + 22 * k, 1.75 * k, night % 2 ? C.redHi : C.sky); g.restore();
+    rosette(g, cx - 34 * k, cy - 44 * k, 10 * k, C.cream, C.sky, C.gold); rosette(g, cx + 34 * k, cy - 44 * k, 10 * k, C.cream, C.sky, C.gold);
+  } else {
+    ring(g, cx, cy, 44 * k, 60 * k);
+    const body = g.createLinearGradient(0, cy - 20 * k, 0, cy + 50 * k); body.addColorStop(0, C.redHi); body.addColorStop(1, C.red);
+    g.beginPath(); g.ellipse(cx, cy + 16 * k, 28 * k, 38 * k, 0, 0, TAU); g.fillStyle = body; g.fill(); INKED(g, 2.6); g.stroke();
+    g.beginPath(); g.ellipse(cx, cy + 24 * k, 19 * k, 24 * k, 0, 0, TAU); g.fillStyle = C.cream; g.fill(); INKED(g, 2); g.stroke();
+    rosette(g, cx, cy + 26 * k, 14 * k, C.redHi, C.cream, C.gold);
+    g.beginPath(); g.arc(cx, cy - 22 * k, 18 * k, 0, TAU); g.fillStyle = C.skin; g.fill(); INKED(g, 2.6); g.stroke();
+    g.beginPath(); g.arc(cx, cy - 25 * k, 19 * k, Math.PI * 1.02, Math.PI * 1.98); g.lineTo(cx + 19 * k, cy - 18 * k); g.quadraticCurveTo(cx, cy - 12 * k, cx - 19 * k, cy - 18 * k); g.closePath(); g.fillStyle = C.sky; g.fill(); INKED(g, 2.4); g.stroke();
+    g.fillStyle = ink; g.beginPath(); g.arc(cx - 6 * k, cy - 18 * k, 1.9 * k, 0, TAU); g.arc(cx + 6 * k, cy - 18 * k, 1.9 * k, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(194,58,52,.6)'; g.beginPath(); g.arc(cx - 11 * k, cy - 13 * k, 3 * k, 0, TAU); g.arc(cx + 11 * k, cy - 13 * k, 3 * k, 0, TAU); g.fill();
+  }
+  g.restore();
+}
