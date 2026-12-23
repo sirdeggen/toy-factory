@@ -13,6 +13,8 @@ import { byId, boardOf } from '../puzzles.js';
 import { analyse, metAll, meets, phases, phaseAt, frac, beltStep, teethOf } from '../gears.js';
 import { gearGuide, rung } from '../hints.js';
 import { WORDS_OF_PUZZLE, afterSolve } from '../story.js';
+import { isCompact, minHit, gardenPegs, minPegDistance, gearScale, pegButton } from '../layout.js';
+import { markScroller } from '../ui/scroll.js';
 
 const FACE = { 1: 'g-gold', 2: 'g-b', 3: 'g-redl' };
 const LOADS = { 'meet-the-teeth': ['Drum'], 'the-other-way': ['Drum'], 'two-routes': ['Drum', 'Brush wheel'], 'quicker-wheel': ['Brush wheel'], 'two-speeds': ['Drum', 'Quick brush'], 'nine-turns': ['Brush wheel'], 'last-sleigh': ['Carriage'] };
@@ -21,9 +23,7 @@ const peg2 = (id) => id.split(',').map(Number);
 export const badge = (w) => { const [n, d] = frac(Math.abs(w[0]), w[1]); if (n === 1 && d === 1) return ''; if (d === 1) return `x${n}`; if (n === 1) return `1/${d}`; return n > d ? `x${Math.floor(n / d)} ${n % d}/${d}` : `${n}/${d}`; };
 
 function gardenBoard(extra = []) {
-  const pegs = []; for (let y = 3; y <= 15; y += 4) for (let x = 3; x <= 19; x += 4) pegs.push([x, y]);
-  for (const e of [[5, 1], [9, 1], [13, 1], [17, 1], [5, 17], [9, 17], [13, 17], [17, 17]]) pegs.push(e);
-  return { pegs: [...pegs, ...extra], driver: { peg: '3,3', r: 2, dir: 1 }, fixed: [], tray: { 1: 99, 2: 99, 3: 99 }, goals: [], links: [] };
+  return { pegs: [...gardenPegs(), ...extra], driver: { peg: '3,3', r: 2, dir: 1 }, fixed: [], tray: { 1: 99, 2: 99, 3: 99 }, goals: [], links: [] };
 }
 
 export async function mountGear(app, params = {}) {
@@ -48,13 +48,16 @@ export async function mountGear(app, params = {}) {
   const timers = new Set(); const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
 
   // ---- DOM
-  const el = h(doc, 'div', `scene gearscene night${night}`);
+  const el = h(doc, 'div', `scene gearscene night${night}${garden ? ' garden' : ''}`);
   const H = hud(app, { title: garden ? 'Gear Garden' : `Night ${P.ch}`, sub: garden ? '' : P.title, hint: !garden && !replay, onHint: () => pressHint(), back: garden ? () => app.go('hub') : null });
-  const plate = h(doc, 'div', 'plate frame'); const bgHost = h(doc, 'div', 'bghost'); const svgHost = h(doc, 'div', 'svghost'); plate.append(bgHost, svgHost);
+  const plate = h(doc, 'div', 'plate frame'); const bgHost = h(doc, 'div', 'bghost'); const svgHost = h(doc, 'div', 'svghost');
+  // the board lies in a pan: as big as the window allows, and scrolled (and marked so) only where the pegs need more room
+  const pan = h(doc, 'div', 'pan'); const panin = h(doc, 'div', 'panin'); markScroller(pan); pan.append(panin);
+  plate.append(bgHost, pan); panin.append(svgHost);
   const pegLayer = h(doc, 'div', 'peglayer');
   // Tott and Audrey stand at the foot of the plate, watching the crank, whenever the board leaves room for them
   const figs = h(doc, 'div', 'gfigs', `<span class="gf gf-tott">${tottSvg(200, 'working')}</span><span class="gf gf-aud">${audreySvg(200, 'idle')}</span>`);
-  plate.insertBefore(figs, svgHost); plate.append(pegLayer);
+  plate.insertBefore(figs, pan); panin.append(pegLayer);
   const side = h(doc, 'div', 'gside');
   const goalCard = h(doc, 'div', 'goalcard frame'); const trayEl = h(doc, 'div', 'tray plank');
   const ln = strip(app, 'strip gstrip');
@@ -82,20 +85,18 @@ export async function mountGear(app, params = {}) {
   const bd = backdrop(app, el, (g, W, Hh, layer) => paintInterior(g, W, Hh, layer, night === 6 ? 6 : night, {}), { live: { aurora: false, snow: 0 }, onSize: () => layoutAll() });
 
   // ---- geometry
-  let geo = null;
+  let geo = null; let panned = false;
   function computeGeo() {
     const W = plate.clientWidth, Hh = plate.clientHeight; if (W < 50 || Hh < 50) return null;
-    const portrait = W < Hh * 0.95 && false; // the plate rotates when the screen is portrait
-
-    const rot = innerHeight > innerWidth;
+    const rot = innerHeight > innerWidth; // the plate rotates when the screen is portrait
+    const hit = minHit(innerWidth, innerHeight);
     const xs = board.pegs.map((p) => p[0]), ys = board.pegs.map((p) => p[1]);
-    const ex = Math.max(...xs) - Math.min(...xs), ey = Math.max(...ys) - Math.min(...ys);
-    const [bw, bh] = rot ? [ey, ex] : [ex, ey];
-    const u = Math.max(8, Math.min((W - 32) / (bw + 6), (Hh - 32) / (bh + 6)));
+    const fit = gearScale(board.pegs, W, Hh, { rot, hit }); const { u, bw, bh } = fit;
     const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-    const ox = (W - bw * u) / 2, oy = (Hh - bh * u) / 2;
+    const BW = fit.w, BH = fit.h; // the board's own size: the window's, or more where the pegs need it
+    const ox = (BW - bw * u) / 2, oy = (BH - bh * u) / 2;
     const P2 = (x, y) => (rot ? [ox + (maxY - y) * u, oy + (x - minX) * u] : [ox + (x - minX) * u, oy + (y - minY) * u]);
-    return { W, Hh, u, rot, P: P2, rot0: rot ? Math.PI / 2 : 0, mb: Hh - (oy + bh * u), ms: ox };
+    return { W: BW, Hh: BH, vW: W, vH: Hh, pan: fit.pan, u, rot, P: P2, rot0: rot ? Math.PI / 2 : 0, mb: BH - (oy + bh * u), ms: ox, peg: pegButton(u, minPegDistance(board.pegs), hit) };
   }
   const posOf = (peg) => { const [x, y] = peg2(peg); return geo.P(x, y); };
 
@@ -157,11 +158,13 @@ export async function mountGear(app, params = {}) {
     for (const g of an.gears) { const w = an.at(g.peg); const t = w && an.valid ? badge(w) : ''; if (t && g.peg !== board.driver.peg) { const [px, py] = posOf(g.peg); s += `<g class="spd" transform="translate(${px.toFixed(1)} ${(py + g.r * geo.u * 0.55).toFixed(1)})"><rect x="-27" y="-15" width="54" height="29" rx="14" fill="#0E0B0F"/><rect x="-25" y="-13" width="50" height="25" rx="12.5" fill="url(#g-gold)" stroke="#9A6A1E" stroke-width="1.4"/><circle cx="-18" cy="0" r="1.8" fill="#9A6A1E"/><circle cx="18" cy="0" r="1.8" fill="#9A6A1E"/><path d="M-14 -9 H12" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/><text y="6" text-anchor="middle" font-family="Berkshire Swash" font-size="18" fill="#0E0B0F">${t}</text></g>`; } }
     s += goalMarks(metList);
     s += '<g class="previewlayer"></g></svg>';
-    bgHost.innerHTML = `<svg class="boardsvg" width="${geo.W}" height="${geo.Hh}" viewBox="0 0 ${geo.W} ${geo.Hh}">${plateSvg(geo.W, geo.Hh)}</svg>`; placeFigs();
+    bgHost.innerHTML = `<svg class="boardsvg" width="${geo.vW}" height="${geo.vH}" viewBox="0 0 ${geo.vW} ${geo.vH}">${plateSvg(geo.vW, geo.vH)}</svg>`; placeFigs();
+    panin.style.width = `${geo.W}px`; panin.style.height = `${geo.Hh}px`; pan.classList.toggle('panning', geo.pan);
     svgHost.innerHTML = s; svg = svgHost.firstElementChild;
     spinEls.clear(); svg.querySelectorAll('.gear').forEach((g) => spinEls.set(g.dataset.peg, { spin: g.querySelector('.spin'), jam: jamPegs.has(g.dataset.peg) }));
     // peg buttons
-    pegLayer.replaceChildren(...board.pegs.map(([x, y]) => { const id = `${x},${y}`; const [px, py] = geo.P(x, y); const b = h(doc, 'button', 'pegbtn', '', { type: 'button', 'data-peg': id, 'aria-label': placed[id] ? `Peg, ${teethOf(placed[id])} tooth gear here` : `Peg ${id}, empty` }); b.style.left = `${px - 32}px`; b.style.top = `${py - 32}px`; return b; }));
+    pegLayer.replaceChildren(...board.pegs.map(([x, y]) => { const id = `${x},${y}`; const [px, py] = geo.P(x, y); const b = h(doc, 'button', 'pegbtn', '', { type: 'button', 'data-peg': id, 'aria-label': placed[id] ? `Peg, ${teethOf(placed[id])} tooth gear here` : `Peg ${id}, empty` }); b.style.left = `${px - geo.peg / 2}px`; b.style.top = `${py - geo.peg / 2}px`; b.style.width = b.style.height = `${geo.peg}px`; return b; }));
+    if (geo.pan && !panned) { panned = true; pan.scrollLeft = (geo.W - geo.vW) / 2; pan.scrollTop = (geo.Hh - geo.vH) / 2; } else if (!geo.pan) panned = false;
     applyAngles(0);
     updateGoalCard(metList); updateTray();
     const allMet = board.goals.length > 0 && metList.every(Boolean);
@@ -172,6 +175,7 @@ export async function mountGear(app, params = {}) {
   }
   function placeFigs() {
     // Tott and Audrey stand in the bottom corners, behind the gears, and step out of the picture where pegs would crowd them
+    if (geo.pan) { figs.hidden = true; return; }
     const size = Math.round(Math.max(0, Math.min(190, geo.Hh * 0.3)));
     const statics = [...board.pegs.map(([x, y]) => ({ at: geo.P(x, y), r: 16 })), ...[board.driver, ...(board.fixed || [])].map((g) => ({ at: posOf(g.peg), r: g.r * geo.u + 8 }))];
     const crowded = (x0) => statics.some(({ at, r }) => at[0] + r > x0 && at[0] - r < x0 + size && at[1] + r > geo.Hh - 16 - size && at[1] - r < geo.Hh - 16);
@@ -198,7 +202,7 @@ export async function mountGear(app, params = {}) {
     trayEl.replaceChildren(...[1, 2, 3].filter((r) => (board.tray[r] || 0) > 0).map((r) => {
       const left = garden ? 99 : (board.tray[r] || 0) - used[r];
       const b = h(doc, 'button', `trayslot${left <= 0 ? ' empty' : ''}${selected?.size === r && !selected.from ? ' sel' : ''}`, '', { type: 'button', 'data-size': String(r), 'aria-label': `${teethOf(r)} tooth gear, ${garden ? 'as many as you like' : `${left} left`}` });
-      const trayK = innerWidth < 600 ? 0.55 : innerHeight > innerWidth ? 0.8 : 1; const R = Math.round([32, 46, 62][r - 1] * trayK); b.innerHTML = `<svg width="${R * 2 + 14}" height="${R * 2 + 14}" viewBox="${-R - 7} ${-R - 7} ${R * 2 + 14} ${R * 2 + 14}">${gearSvg(teethOf(r), R, { face: FACE[r], tooth: 3.2 })}</svg>${garden ? '' : `<span class="cnt">${Math.max(0, left)}</span>`}`;
+      const trayK = isCompact(innerWidth, innerHeight) ? 0.45 : innerWidth < 600 ? 0.55 : innerHeight > innerWidth ? 0.8 : 1; const R = Math.round([32, 46, 62][r - 1] * trayK); b.innerHTML = `<svg width="${R * 2 + 14}" height="${R * 2 + 14}" viewBox="${-R - 7} ${-R - 7} ${R * 2 + 14} ${R * 2 + 14}">${gearSvg(teethOf(r), R, { face: FACE[r], tooth: 3.2 })}</svg>${garden ? '' : `<span class="cnt">${Math.max(0, left)}</span>`}`;
       return b;
     }));
   }
