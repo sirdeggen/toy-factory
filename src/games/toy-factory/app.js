@@ -110,8 +110,13 @@ export function createApp(root, { audio = null, onHome = () => {}, scenes, stora
   /** Continue from the saved position. */
   app.resume = () => app.goDest(resumeTarget(app.S.story));
 
+  // the wind bed and the spoken line stop while the page is hidden, and the bed returns only if it was playing
+  let bedWas = false;
+  const onVis = () => { if (doc.hidden) { bedWas = app.ambient.running; app.speech.cancel(); app.ambient.stop(); } else if (bedWas) { bedWas = false; app.ambient.sync(); } };
+  doc.addEventListener('visibilitychange', onVis);
+
   app.doors = doors;
-  app.destroy = () => { app.scene?.destroy?.(); app.ambient.stop(); app.speech.destroy(); host.remove(); };
+  app.destroy = () => { doc.removeEventListener('visibilitychange', onVis); app.scene?.destroy?.(); app.ambient.stop(); app.speech.destroy(); host.remove(); };
   app.hasSave = () => hasSave(app.S);
   app.fresh = () => { app.S = freshSession(); app.save(); };
   app.puzzle = (id) => byId(id);
