@@ -59,9 +59,11 @@ test('an Order ghost of a black doll stays dark with a pale rim and shows its do
   const ghost = toySvg({ k: 'D', c: 'k', d: 5, f: 1 }, 80, { ghost: true });
   assert.ok(!ghost.includes('#A592BE'), 'black is not painted lavender');
   assert.ok(ghost.includes('#1A1222'), 'a dark body');
-  const dots = [...ghost.matchAll(/<circle cx="[\d.]+" cy="[\d.]+" r="([\d.]+)" fill="#F4EBD9" stroke="#0E0B0F" stroke-width="2"/g)];
+  const dots = [...ghost.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="#F4EBD9" stroke="#0E0B0F" stroke-width="2"/g)];
   assert.equal(dots.length, 5);
-  for (const m of dots) assert.ok(Number(m[1]) >= 5, 'dots are at least 5 units wide');
+  for (const m of dots) assert.ok(Number(m[3]) >= 5, 'dots are at least 5 units wide');
+  // in two neat rows inside the body, none touching another and none on the swatch or the flower below
+  for (const a of dots) { assert.ok(Number(a[2]) < 92, 'above the apron flower'); for (const b of dots) if (a !== b) assert.ok(Math.hypot(a[1] - b[1], a[2] - b[2]) >= 2 * 5.2, 'dots do not touch'); }
 });
 test('a bare toy is raw pine: grain strokes and a brown mane', () => {
   assert.ok(toySvg({ k: 'H', c: '.', d: 0, f: 0 }).includes('#7A5230'));

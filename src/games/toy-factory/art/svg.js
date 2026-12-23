@@ -126,10 +126,13 @@ export function toySvg(t, size = 120, { ghost = false, ring = false, want = null
     body += dark ? `<g fill="${tint}">${parts}</g><g fill="none" stroke="#9C8BC0" stroke-width="5" stroke-linejoin="round" opacity=".85">${parts}</g>` : `<g fill="#fff" opacity=".2">${parts}</g><g fill="${tint}" opacity=".85">${parts}</g>`;
     body += `<g fill="none" stroke="${C.cream}" stroke-width="2.8" stroke-dasharray="5 3.6" stroke-linejoin="round" stroke-linecap="round">${parts}</g>`;
     if (t.k === 'D') body += `<g fill="none" stroke="${C.cream}" stroke-width="2.2" stroke-dasharray="4 3" opacity=".85"><path d="M36 48 C36 28 84 28 84 48 C84 66 36 66 36 48Z"/></g>`;
-    const gr = t.k === 'D' ? DOT_R.D + 3.2 : DOT_R[t.k] + 2;
-    SLOTS[t.k].slice(0, t.d).forEach(([x, y]) => { body += `<circle cx="${x}" cy="${y}" r="${gr}" fill="${C.cream}" stroke="${C.ink}" stroke-width="2"/>`; });
-    if (t.c !== '.') body += `<circle cx="60" cy="117" r="7.4" fill="${(FILL[t.c])[1]}" stroke="${C.cream}" stroke-width="2.6"/>`;
-    if (t.f) { const [fx, fy, fs] = FLOWER_AT[t.k]; body += chalkFlower(fx, fy, fs * 1.3); }
+    const gr = t.k === 'D' ? 5.2 : DOT_R[t.k] + 2;
+    // a doll's dots stand in neat rows on its body (the toy's own dots run round the apron hem, which on a small ghost is a clump)
+    const rowX = (n) => Array.from({ length: n }, (_, i) => 60 + (i - (n - 1) / 2) * 17);
+    const dollDots = (d) => (d <= 4 ? rowX(d).map((x) => [x, 78]) : [...rowX(Math.ceil(d / 2)).map((x) => [x, 71]), ...rowX(Math.floor(d / 2)).map((x) => [x, 85])]);
+    (t.k === 'D' ? dollDots(t.d) : SLOTS[t.k].slice(0, t.d)).forEach(([x, y]) => { body += `<circle cx="${x}" cy="${y}" r="${gr}" fill="${C.cream}" stroke="${C.ink}" stroke-width="2"/>`; });
+    if (t.c !== '.') body += `<circle cx="60" cy="118" r="7" fill="${(FILL[t.c])[1]}" stroke="${C.cream}" stroke-width="2.6"/>`;
+    if (t.f) { const [fx, fy, fs] = t.k === 'D' ? [60, 102, 11] : FLOWER_AT[t.k]; body += chalkFlower(fx, fy, fs * 1.3); }
     if (t.c !== '.') body += EMBLEM[t.c](...({ H: [78, 66, 5], R: [42, 70, 5], D: [60, 76, 3.4] }[t.k]));
     return `<svg width="${size}" height="${size}" viewBox="-4 -4 128 128"><ellipse cx="60" cy="112" rx="40" ry="6" fill="#000" opacity=".25"/>${body}</svg>`;
   }
