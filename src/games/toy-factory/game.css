@@ -57,7 +57,7 @@
 .plank { background: linear-gradient(180deg, #2C2230, #1A141C 60%, #100B12); border: 2px solid var(--ink); border-radius: 12px; box-shadow: inset 0 0 0 3px #1A141C, inset 0 0 0 4.6px var(--gold-lo), 0 4px 0 rgba(0, 0, 0, .5); }
 
 .plaque { position: relative; display: flex; align-items: center; gap: 12px; padding: 22px 26px; color: var(--cream); font: 700 28px/1.22 Andika, sans-serif; }
-.plaque .text { flex: 1; min-width: 0; cursor: pointer; }
+.plaque .text { flex: 1; min-width: 0; cursor: pointer; align-self: stretch; display: flex; align-items: center; min-height: 60px; }
 .plaque .name { position: absolute; left: 30px; top: -16px; padding: 5px 20px 4px; font: 400 20px/1 var(--display); color: var(--gold-hi); text-shadow: var(--txt-ink); background: var(--face-red); border: 2px solid var(--ink); clip-path: var(--plate); box-shadow: inset 0 0 0 2px var(--gold); }
 .plaque .name:empty { display: none; }
 
