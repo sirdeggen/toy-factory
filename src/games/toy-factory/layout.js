@@ -36,3 +36,24 @@ export function lineStack(W, H, ins = { top: 0, bottom: 0 }, { portrait = W < H 
   return { ...out, strip, rail, window: avail - hud - strip - rail - chest - gaps, short };
 }
 export const fitsLine = (W, H, ins) => { const s = lineStack(W, H, ins); return s.window >= LINE_MIN.window - 0.01 && s.strip >= LINE_MIN.strip; };
+
+// ---------------------------------------------------------------------------------------------- window shapes
+// Controls and words belong to the window; only the scenery belongs to the picture. A phone on its side (landscape and
+// no taller than 430 px) gets its own compact layout in compact.css (the same test as its media query); 56 px taps are
+// allowed there, 60 px everywhere else.
+export const COMPACT_MAX_H = 430;
+export const isCompact = (W, H) => W > H && H <= COMPACT_MAX_H;
+export const minHit = (W, H) => (isCompact(W, H) ? 56 : 60);
+/** The ten window shapes the game is built and checked for. */
+export const SHAPES = [[1024, 768], [768, 1024], [1180, 820], [1440, 900], [1920, 1080], [2560, 1080], [600, 1400], [390, 844], [844, 390], [667, 375]];
+export const SHAPE_INSETS = { 390: { top: 47, right: 0, bottom: 34, left: 0 }, 844: { top: 0, right: 47, bottom: 21, left: 47 } };
+
+/**
+ * The chest of a phone on its side is a panel at the right edge: tiles in as few columns as the height allows.
+ * n tiles, availH the height of the window, tile and gap in px. Returns { cols, rows, w } (w is the panel's width).
+ */
+export function chestGrid(n, availH, { tw = 56, th = 60, gap = 4, pad = 6 } = {}) {
+  const rows = Math.max(1, Math.floor((availH - 2 * pad + gap) / (th + gap)));
+  const cols = Math.max(1, Math.ceil(n / rows));
+  return { cols, rows, w: cols * tw + (cols - 1) * gap + 2 * pad };
+}

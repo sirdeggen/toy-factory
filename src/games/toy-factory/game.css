@@ -191,12 +191,12 @@
 .ftile { position: relative; flex: none; display: flex; flex-direction: column; gap: 4px; padding: 5px 8px 8px; border-radius: 14px; background: var(--face-red); border: 2px solid var(--ink); box-shadow: inset 0 0 0 2px var(--red-lo), inset 0 0 0 3.4px var(--gold), 0 3px 0 rgba(0,0,0,.55); transition: transform 120ms; touch-action: none; }
 .ftile.if { background: var(--face-lacq); box-shadow: inset 0 0 0 2px #1A141C, inset 0 0 0 3.4px var(--gold), 0 3px 0 rgba(0,0,0,.55); }
 .ftile.lifted { opacity: .55; }
-.fhead { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 2px; }
+.fhead { display: flex; align-items: center; gap: 6px; min-height: 64px; padding: 0 2px; }
 .fhead .doll svg { width: 30px; height: 26px; display: block; }
 .fhead .fword { font: 400 15px var(--display); color: var(--gold-hi); text-shadow: var(--txt-ink); }
 .belly { font: 400 24px/1 var(--display); color: var(--gold-hi); text-shadow: var(--txt-ink); min-width: 20px; text-align: center; }
 .rod { position: relative; display: flex; align-items: center; gap: 2px; height: 34px; padding: 0 6px; background: linear-gradient(180deg, #5C0F14, #3a0a0e); border: 2px solid var(--ink); border-radius: 17px; box-shadow: inset 0 0 0 1.5px var(--gold-lo); touch-action: none; cursor: pointer; }
-.rod::before { content: ''; position: absolute; inset: -14px -4px; }
+.rod::before { content: ''; position: absolute; inset: -16px -4px; }
 .bead { width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5a4a66, #2a2030); border: 1.5px solid var(--ink); flex: none; transition: transform 120ms; }
 .bead.lit { background: radial-gradient(circle at 35% 30%, var(--gold-hi), var(--gold) 55%, var(--gold-lo)); }
 .bead.flick { transform: translateY(-5px) scale(1.25); }
@@ -528,7 +528,7 @@
 .ftile.if { flex-direction: row; align-items: center; gap: 6px; padding: 5px 8px 5px 6px; }
 .ftile.if > .fhead { min-height: 0; padding: 0; }
 .room { min-height: 94px; padding: 3px 5px; }
-.fhead { min-height: 30px; }
+.fhead { min-height: 64px; }
 .line .railin .tile { --th: 88px; }
 @media (max-width: 600px) {
   .line .win { min-height: 150px; }
@@ -541,7 +541,7 @@
 .run .rtoy { bottom: 40px; width: 96px; height: 96px; }
 @media (max-aspect-ratio: 1/1) { .run .runbelt { bottom: calc(320px + var(--si-b)); } .run .figs { bottom: calc(296px + var(--si-b)); } .runfigs .fig { width: 200px !important; height: 200px !important; } }
 .socket { width: 72px; height: 72px; } .socket svg { width: 58px; height: 58px; } .socket .lamp-eye { width: 40px; height: 40px; }
-.rod::before { inset: -18px -4px; }
+.rod::before { inset: -16px -4px; }
 
 /* ---- the rail as a carved, red-painted track with a gold inlay line, and the empty places as ghost dolls */
 .line .railbox { background: radial-gradient(120% 140% at 50% 0%, #2a1c22 0, #170f15 55%, #0e090d 100%); border: 3px solid var(--ink); border-radius: 14px;

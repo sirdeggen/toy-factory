@@ -1,0 +1,8 @@
+/* a scroller fades the edge beyond which there is more (see ui/scroll.js) */
+.scroller { --fu: 0px; --fd: 0px; --fl: 0px; --fr: 0px; }
+.scroller.more-up { --fu: 22px; } .scroller.more-down { --fd: 22px; } .scroller.more-left { --fl: 22px; } .scroller.more-right { --fr: 22px; }
+.scroller.more-up, .scroller.more-down, .scroller.more-left, .scroller.more-right {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fu), #000 calc(100% - var(--fd)), transparent 100%), linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fu), #000 calc(100% - var(--fd)), transparent 100%), linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); mask-composite: intersect;
+}
+

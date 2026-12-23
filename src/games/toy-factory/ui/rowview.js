@@ -3,6 +3,7 @@ import { h, clamp } from './dom.js';
 import { toySvg } from '../art/svg.js';
 import { tottSvg, audreySvg } from '../art/people.js';
 import { show, same } from '../machine.js';
+import { isCompact, minHit } from '../layout.js';
 
 const KIND = { H: 'horse', R: 'rooster', D: 'doll' };
 const COL = { '.': 'Bare wood', r: 'Red', b: 'Blue', k: 'Black' };
@@ -36,14 +37,18 @@ export function createRowView(app, { order = true, editable = false } = {}) {
     ghostEl: (i) => gcells.children[i] || null,
     /** Lay out for a window of this size. */
     size(W, Hh, { reserve = 0 } = {}) {
-      u = clamp((Hh - 8) / 308, 0.55, 1.7);
+      // a phone on its side gives the window what is left over, so it may be a good deal smaller
+      const side = typeof innerWidth === 'number' && isCompact(innerWidth, innerHeight);
+      u = clamp((Hh - 8) / 308, side ? 0.3 : 0.55, 1.7);
       // Audrey has a column of her own on the right, outside the row, the order card and the belt's toys
       const tall = typeof innerHeight === 'number' && innerHeight > innerWidth;
-      const A = W >= 560 ? Math.round(clamp(tall ? Math.min(Hh * 0.55, W * 0.3) : Math.min(Hh * 0.8, W * 0.2), 130, 270)) : 0;
+      const A = W >= 560 && !side ? Math.round(clamp(tall ? Math.min(Hh * 0.55, W * 0.3) : Math.min(Hh * 0.8, W * 0.2), 130, 270)) : 0;
       const col = A ? Math.round(A * 0.66 + 10) : reserve;
       const Wr = W - col;
       cell = Math.max(36, Math.min(112 * Math.max(1, u * 0.98), (Wr - 48) / Math.max(1, count)));
-      const toy = Math.min(cell, 116 * u);
+      let toy = Math.min(cell, 116 * u);
+      // a row she edits is made of controls: each toy is a tap of the finger size or more
+      if (editable && typeof innerWidth === 'number') { const hit = minHit(innerWidth, innerHeight); cell = Math.max(cell, Math.min(hit, (Wr - 6) / Math.max(1, count))); toy = Math.max(toy, Math.min(hit, cell)); }
       el.style.setProperty('--u', u.toFixed(3)); el.style.setProperty('--cell', `${cell.toFixed(1)}px`); el.style.setProperty('--toy', `${toy.toFixed(1)}px`);
       aud.hidden = !A; aud.style.setProperty('--aud', `${A}px`); el.style.setProperty('--col', `${col}px`);
       el.style.setProperty('--ghost', `${Math.min(cell * 0.86, 66 * u).toFixed(1)}px`); el.style.setProperty('--rowl', `${((Wr - count * cell) / 2).toFixed(1)}px`); el.style.setProperty('--rown', String(count));

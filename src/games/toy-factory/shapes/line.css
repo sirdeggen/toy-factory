@@ -1,0 +1,46 @@
+/* the HUD of a phone is 76 px high above 560 px wide, so the window starts lower there */
+@media (min-width: 561px) and (max-width: 600px) { .line .hudspace, .gearscene .hudspace { height: 92px; } }
+
+/* a rail that wraps: its tiles keep their size, a loop's room wraps with them, and the box scrolls when it is too tall */
+.line .railbox.wrapmode { overflow-x: hidden; overflow-y: auto; touch-action: pan-y; }
+.line .railbox.wrapmode .toplist { flex-wrap: wrap; row-gap: 8px; align-content: flex-start; }
+.line .railbox.wrapmode .room { flex-wrap: wrap; }
+.line .railbox.wrapmode .ftile { max-width: 100%; }
+.line .railbox.wrapmode .railin { height: auto !important; }
+
+
+@media (orientation: landscape) and (max-height: 430px) {
+  /* ---- the Line scene: strip, window, rail and tools in the main column; the chest in a column of its own */
+  .line { --chestw: calc(var(--chestcols, 2) * 60px + 8px); display: grid; grid-template-columns: minmax(0, 1fr) var(--chestw); grid-template-rows: auto minmax(0, 1fr) auto auto; column-gap: 8px; row-gap: 5px; padding: calc(4px + var(--si-t)) var(--hudw) calc(4px + var(--si-b)) var(--edge); }
+  .line .hudspace { display: none; }
+  .line .strip { grid-column: 1; grid-row: 1; margin: 0; min-height: 56px; padding: 0 12px; }
+  .line .strip .stext { min-height: 56px; font-size: 22px; padding: 0; }
+  .line .win { grid-column: 1; grid-row: 2; margin: 0; min-height: 0; }
+  .line .railbox { grid-column: 1; grid-row: 3; margin: 0; min-height: 0; max-height: 116px; padding: 6px 8px; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; }
+  /* a loop is one line high here: its head (doll, bead rod, count) stands beside its room, and a full room wraps */
+  .line .railin .ftile { flex-direction: row; align-items: center; gap: 6px; padding: 4px 6px; max-width: 100%; }
+  .line .railin .ftile.if { align-items: flex-start; }
+  .line .railin .ftile .fhead { flex: none; min-height: 60px; }
+  .line .railin .room { flex-wrap: wrap; min-height: 62px; }
+  .line .railin .rod { height: 34px; } .line .railin .bead { width: 13px; height: 13px; }
+  .line .railin .toplist { flex-wrap: wrap; row-gap: 6px; align-content: flex-start; }
+  .line .railin { min-height: 62px; }
+  .line .toplist { min-height: 62px; }
+  .line .lower { display: contents; }
+  .line .lower > .chest { grid-column: 2; grid-row: 1 / span 4; margin: 0; align-self: stretch; padding: 6px; display: grid; grid-template-columns: repeat(var(--chestcols, 2), 56px); grid-auto-rows: 60px; gap: 4px; justify-content: center; align-content: start; overflow: hidden; }
+  .line .lower > .chest .shelf { display: contents; }
+  .line .lower > .chest::before { display: none; } .line .lower > .chest.one::after { display: none; } .line .lower > .chest.one { padding-bottom: 6px; }
+  .line :is(.chest, .chest.two, .railin, .hintpanel, .crate-tabs) .tile, .line :is(.chest, .chest.two, .railin, .hintpanel) .tile.stoppeg { --tw: 56px; --th: 60px; padding-top: 3px; }
+  .line :is(.chest, .chest.two, .railin, .hintpanel) .tile .tico { width: 34px; height: 30px; } .line :is(.chest, .chest.two, .railin, .hintpanel) .tile .word { font-size: 15px; margin-top: 0; }
+  .line .controls { grid-column: 1; grid-row: 4; width: auto; margin: 0; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 5px; }
+  .line .crow1, .line .crow2, .line .cslot { display: contents; }
+  .line .controls .tab { --w: 56px; --h: 56px; padding: 2px 0; font-size: 15px; } .line .controls .tab .ico { width: 22px; height: 22px; }
+  .line .controls .tab.big { --w: 72px; --h: 56px; font-size: 15px; padding: 2px 2px; } .line .controls .tab.big .ico { width: 22px; height: 22px; }
+  .line .controls .tab.primary, .line .controls .tab.big.primary { --w: 104px; --h: 56px; flex-direction: row; gap: 6px; padding: 2px 8px; font-size: 20px; } .line .controls .tab.primary .ico { width: 26px; height: 26px; }
+  .line .crow2 > [data-btn=play], .line .crow2 > [data-btn=next] { order: 9; margin-left: auto; }
+  .line .controls.has-next [data-btn=play] { --w: 56px; --h: 56px; min-width: 56px; }
+  .line .controls .tab[data-btn=next] { --w: 104px; }
+  .line .crate-tabs { flex-direction: column; right: 4px; top: 6px; gap: 6px; }
+  .line .crate-tabs .tab { --w: 56px; --h: 56px; }
+  .line .rowtools { top: -4px; right: 2px; gap: 6px; } .line .rowtools .tab { --w: 56px; --h: 56px; }
+}
