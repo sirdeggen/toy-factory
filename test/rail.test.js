@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRail, newNode, carets, pickCaret, samePlace } from '../src/games/toy-factory/rail.js';
+import { createRail, newNode, carets, pickCaret, pickInRoom, samePlace } from '../src/games/toy-factory/rail.js';
 
 test('insert, remove and the carets of frames', () => {
   const r = createRail({ budget: 8 });
@@ -63,4 +63,19 @@ test('an empty look prints as ?_( and parses back', () => {
   r.insert([], 0, newNode('if'));
   assert.equal(r.text(), '?_(|)');
   assert.equal(createRail({ budget: 4, text: '?_(|)' }).text(), '?_(|)');
+});
+
+test('a point inside any room picks that room, however far from its drop place, and the innermost room wins', () => {
+  const pts = [
+    { path: [], index: 0, x: 10, y: 50 }, { path: [], index: 1, x: 500, y: 50 },
+    { path: [0, 'body'], index: 0, x: 110, y: 50 }, { path: [0, 'body'], index: 1, x: 150, y: 50 },
+    { path: [0, 'body', 0, 'yes'], index: 0, x: 130, y: 50 },
+  ];
+  const outer = { key: JSON.stringify([0, 'body']), left: 100, top: 20, right: 330, bottom: 110 };
+  const inner = { key: JSON.stringify([0, 'body', 0, 'yes']), left: 120, top: 30, right: 200, bottom: 100 };
+  // the middle of a wide empty room is far from its left drop place: still inside it
+  assert.deepEqual(pickInRoom([outer], pts, 215, 65).path, [0, 'body']);
+  assert.equal(pickInRoom([outer], pts, 215, 65).index, 1);
+  assert.deepEqual(pickInRoom([outer, inner], pts, 160, 60).path, [0, 'body', 0, 'yes']);
+  assert.equal(pickInRoom([outer, inner], pts, 60, 60), null);
 });
