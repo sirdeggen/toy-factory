@@ -103,7 +103,7 @@ function prologue(n, g, W, H, layer, A) {
   }
   if (n === 2) { // Kallby from above: roofs and lit windows
     if (layer === 'back') { g.fillStyle = vgrad(g, 0, H, [[0, '#0d1d3c'], [1, '#16305A']]); g.fillRect(0, 0, W, H); sky(g, 0, 0, W, A * 0.2, { stars: 60 }); return; }
-    snowGround(g, 0, W, A * 0.34, H, 14);
+    snowGround(g, 0, W, A * 0.34, H, 14, true);
     const r = rng(5);
     for (let row = 0; row < 2; row += 1) for (let i = 0; i < 4 + row; i += 1) {
       const x = W * (0.14 + i * (row ? 0.19 : 0.23)) + (r() - 0.5) * 24 * u, y = A * (0.56 + row * 0.28); const s = (0.85 + row * 0.3) * u;

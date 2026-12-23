@@ -1,6 +1,7 @@
 // The picture-book scene: prologue, night openings and the ending (DESIGN.md 6.9 item 4 and 17).
 import { h } from '../ui/dom.js';
 import { talkKit } from '../ui/talkkit.js';
+import { tablet } from '../ui/tablet.js';
 import { beatsOf, afterTalk } from '../story.js';
 import { LINES } from '../lines.js';
 import { toySvg, gearSvg } from '../art/svg.js';
@@ -19,6 +20,16 @@ export async function mountTalk(app, params) {
   const night = key.startsWith('open') ? Number(key[4]) : key === 'ending' ? 6 : app.night();
   const ending = key === 'ending';
   const kit = talkKit(app, { pic: beats[0]?.pic, night, title: ending ? 'Midwinter Eve' : key === 'prologue' ? 'Kallby' : `Night ${night}`, sub: '', onNext: () => advance(), cls: `talk ${key}` });
+  // a child who has heard it before (or cannot wait to paint) can go on: the prologue skips to night one, a night's opening to its first puzzle.
+  // The skipped beats still write down their words. The ending has no skip.
+  const skip = (!ending) ? tablet(doc, { label: key === 'prologue' ? 'Skip' : 'Start work', icon: 'next', name: 'skip', onPress: () => skipTalk() }) : null;
+  if (skip) { kit.hud.el.querySelector('.right').prepend(skip); skip.classList.add('skiptab'); }
+  async function skipTalk() {
+    if (done || app.busy) return;
+    done = true; app.sfx.cue('tock');
+    for (const b of beats.slice(idx)) if (b.word) app.earn(b.word, 0);
+    await app.goDest(afterTalk(key, story));
+  }
   let letterEl = null; let done = false;
   // the thing she made is the hero of the ending pictures on the ice: the real sleigh, with every parcel she loaded
   let sleighEl = null;
@@ -32,6 +43,7 @@ export async function mountTalk(app, params) {
   const spoken = new Set();
   function showBeat() {
     const b = beats[idx]; if (!b) return;
+    if (skip) skip.hidden = idx < 1;
     const picKey = b.pic === 'letter' ? `open${night}` : b.pic;
     kit.setPic(picKey, night);
     drawSleigh(ending && (picKey === 'end1' || picKey === 'end3'));

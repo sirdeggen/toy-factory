@@ -190,11 +190,11 @@ export function pines(g, x0, x1, baseY, hMin, hMax, col, rim, step, jitter, seed
 /** The ground in every outdoor picture is glazed ice: a deep blue lacquer with a white specular sweep, a black keyline and a drift of snow along its edge. */
 export const ICE_STOPS = [[0, '#4F83B8'], [0.3, '#2B5790'], [1, '#12274C']];
 export function iceFill(g, x0, x1, y, y1) { g.fillStyle = vgrad(g, y, y1, ICE_STOPS); g.fillRect(x0, y, x1 - x0, y1 - y); }
-export function snowGround(g, x0, x1, y, depth, seed = 8) {
-  const r = rng(seed); const yb = y + Math.min(depth, 620); const W = x1 - x0;
+export function snowGround(g, x0, x1, y, depth, seed = 8, snow = false) {
+  const r = rng(seed); const yb = y + Math.min(depth, 620); const W = x1 - x0; const stops = snow ? [[0, '#F1F6FB'], [0.5, '#CFE0EE'], [1, '#8FB1CF']] : ICE_STOPS;
   const edge = (x) => y + Math.sin(x * 0.012 + seed) * 6;
   const poly = () => { g.beginPath(); g.moveTo(x0, yb + 40); g.lineTo(x0, edge(x0)); for (let x = x0; x <= x1; x += 20) g.lineTo(x, edge(x)); g.lineTo(x1, yb + 40); g.closePath(); };
-  g.save(); poly(); g.fillStyle = vgrad(g, y, yb, ICE_STOPS); g.fill(); g.clip();
+  g.save(); poly(); g.fillStyle = vgrad(g, y, yb, stops); g.fill(); g.clip();
   // the specular sweep and two short glints, flat bands as on lacquer
   g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.moveTo(x0 + W * 0.18, y); g.lineTo(x0 + W * 0.36, y); g.lineTo(x0 + W * 0.12, yb); g.lineTo(x0 - W * 0.06, yb); g.closePath(); g.fill();
   g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.moveTo(x0 + W * 0.42, y); g.lineTo(x0 + W * 0.47, y); g.lineTo(x0 + W * 0.3, yb); g.lineTo(x0 + W * 0.25, yb); g.closePath(); g.fill();
