@@ -145,7 +145,7 @@ function prologue(n, g, W, H, layer, A) {
 const YARD_SKY = { 1: 'evening', 2: 'night', 3: 'deep', 4: 'aurora', 5: 'dawn', 6: 'noon' };
 function yard(g, W, H, layer, night, A) {
   const u = unit(W, H); const port = H > W;
-  const hy = land(g, W, H, A, layer, { sky: YARD_SKY[night], horizon: port ? 0.62 : 0.5, moon: [2, 3, 4].includes(night), moonX: W * (night === 3 ? 0.18 : 0.84), moonY: Math.max(A * 0.17, 210), seed: 30 + night, farLights: night === 6 ? 4 : 0 });
+  const hy = land(g, W, H, A, layer, { sky: YARD_SKY[night], horizon: port ? 0.62 : 0.5, moon: [2, 3, 4].includes(night), moonX: W * (night === 3 ? 0.6 : 0.7), moonY: A < 650 ? 128 : Math.max(A * 0.17, 192), seed: 30 + night, farLights: night === 6 ? 4 : 0 });
   if (layer === 'back') return;
   nearPines(g, W, hy + 60 * u, u, 20 + night);
   // the workshop wall at the left with its lit windows and the door
@@ -155,7 +155,7 @@ function yard(g, W, H, layer, night, A) {
   for (let x = W * 0.02; x < W; x += 40 * u) { if (x > hx - 160 * u && x < hx + 160 * u) continue; g.fillRect(x, hy + 36 * u, 8 * u, 34 * u); g.strokeRect(x, hy + 36 * u, 8 * u, 34 * u); }
   g.beginPath(); g.moveTo(0, hy + 48 * u); g.lineTo(W, hy + 48 * u); g.moveTo(0, hy + 60 * u); g.lineTo(W, hy + 60 * u); g.stroke();
   snowGround(g, 0, W, hy + 74 * u, H, 40 + night);
-  lanternPost(g, W * (port ? 0.9 : 0.8), hy + 150 * u, u);
+  lanternPost(g, W * (port ? 0.95 : 0.94), hy + 150 * u, u);
   footprints(g, W * 0.28, hy + 150 * u, 7, 26 * u, 3 * u);
   grain(g, 0, 0, W, H, 0.06);
 }

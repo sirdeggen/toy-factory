@@ -91,7 +91,7 @@
 .hud .banner.frame { box-shadow: inset 0 0 0 3px #1A141C, inset 0 0 0 4.6px var(--gold), inset 0 0 0 8px #1A141C, inset 0 0 0 12px var(--red), inset 0 0 0 13px #1A141C, 0 4px 0 rgba(0,0,0,.45); padding: 0 26px; }
 .hud .banner.frame::before { display: none; }
 .sub { display: block; font: 700 13px Andika; opacity: .9; }
-.tab.primary .sub { font: 700 14px Andika; text-shadow: none; color: var(--cream); }
+.tab.primary .sub { font: 700 15px Andika; text-shadow: none; color: var(--cream); }
 
 .strip { position: relative; display: flex; align-items: center; gap: 12px; padding: 4px 18px; min-height: 44px; color: var(--cream); }
 .strip.empty { visibility: hidden; }
@@ -585,7 +585,7 @@
 .talkscene.talk .fig.n3 { width: 260px !important; height: 260px !important; } .talkscene.talk .fig.n3.audrey { width: 290px !important; height: 290px !important; }
 .seal-toast.low { top: auto; bottom: calc(214px + var(--si-b)); right: calc(28px + var(--si-r)); }
 @media (max-aspect-ratio: 1/1) {
-  .talkscene .plaque { height: 214px; padding-top: 30px; } .talkscene .plaque .text { min-height: 100px; }
+  .talkscene .plaque { height: 214px; padding-top: 30px; padding-bottom: 12px; } .talkscene .plaque .text { min-height: 70px; }
   .talkscene .figs { bottom: calc(240px + var(--si-b)); }
   .talkscene.talk .figs { bottom: calc(240px + var(--si-b)); }
   .seal-toast.low { bottom: calc(256px + var(--si-b)); }
@@ -674,3 +674,14 @@
   .talkscene .plaque { height: 274px; } .talkscene .figs, .talkscene.talk .figs { bottom: calc(300px + var(--si-b)); } .seal-toast.low { bottom: calc(314px + var(--si-b)); }
   .crate-tabs { flex-direction: column; right: 4px; top: 4px; }
 }
+
+/* the sleigh visit: parcels above the shelf toys, never on top of them */
+.visitstack { position: absolute; z-index: 9; left: 12px; right: 12px; bottom: calc(112px + var(--si-b)); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.visitstack .parcellist, .visitstack .shelftray { position: static; left: auto; right: auto; bottom: auto; justify-content: center; }
+.sleighhost.visit { width: min(480px, 50%); }
+.load .sleighhost { top: 244px; width: min(520px, 46%); }
+@media (max-aspect-ratio: 1/1) { .load .sleighhost { top: 160px; } }
+@media (max-width: 560px) { .load .figs { bottom: calc(322px + var(--si-b)); } .loadfigs .fig, .loadfigs .fig.audrey { width: 120px !important; height: 120px !important; } }
+/* the choice pictures keep the horse clear of the moon, which hangs at the right */
+.choice:not(.seat) .choicepic { right: 30%; }
+@media (max-aspect-ratio: 1/1) { .choice:not(.seat) .choicepic { right: 22%; } }

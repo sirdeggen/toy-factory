@@ -36,7 +36,8 @@ export async function mountSleigh(app, params = {}) {
   const back = tablet(doc, { label: 'Back', icon: 'back', kind: 'big', name: 'back', onPress: () => { const r = params.ret || { scene: 'rest', params: { night: params.night || app.night(), ending: params.ending, noPause: true } }; app.go(r.scene, r.params); } });
   const wall = tablet(doc, { label: 'Wall', icon: 'wall', kind: 'big', name: 'hub:wall', onPress: () => app.go('wall', { ret: params.ret, night: params.night, ending: params.ending }) });
   const bar = h(doc, 'div', 'visitbar'); bar.append(back, wall);
-  kit.el.append(strip, host, list, hooks, tray, bar);
+  const stack = h(doc, 'div', 'visitstack'); stack.append(list, tray);
+  kit.el.append(strip, host, hooks, stack, bar);
   function render() { draw(); tray.classList.toggle('placing', !!placing); hooks.classList.toggle('placing', !!placing); }
   function openCard(p) {
     card?.remove(); const child = CAST[CHILD[p.ch]]; const c = (crates(p)[0] || {}); const want = (c.want || p.parcel || 'Hr0-').split(' ');
