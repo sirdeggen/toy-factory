@@ -5,6 +5,7 @@ import { beatsOf, afterTalk } from '../story.js';
 import { LINES } from '../lines.js';
 import { toySvg, gearSvg } from '../art/svg.js';
 import { personSvg } from '../art/people.js';
+import { sleighSvg, loadedParcels } from '../art/sleigh.js';
 
 import { CAST } from '../../../cast.js';
 
@@ -19,15 +20,25 @@ export async function mountTalk(app, params) {
   const ending = key === 'ending';
   const kit = talkKit(app, { pic: beats[0]?.pic, night, title: ending ? 'Midwinter Eve' : key === 'prologue' ? 'Kallby' : `Night ${night}`, sub: '', onNext: () => advance(), cls: `talk ${key}` });
   let letterEl = null; let done = false;
+  // the thing she made is the hero of the ending pictures on the ice: the real sleigh, with every parcel she loaded
+  let sleighEl = null;
+  const drawSleigh = (on) => {
+    kit.el.classList.toggle('sleighbeat', on);
+    if (!on) { sleighEl?.remove(); sleighEl = null; return; }
+    if (sleighEl) return;
+    sleighEl = h(doc, 'div', 'sleighhero', sleighSvg(loadedParcels(story), { seat: story.choice.seat === 'toy' ? story.choice.seatToy : 'empty', extras: S.sleigh.extras, spare: story.choice.spare === 'gave', width: 620, tight: true }));
+    kit.figs.before(sleighEl);
+  };
   const spoken = new Set();
   function showBeat() {
     const b = beats[idx]; if (!b) return;
     const picKey = b.pic === 'letter' ? `open${night}` : b.pic;
     kit.setPic(picKey, night);
+    drawSleigh(ending && (picKey === 'end1' || picKey === 'end3'));
     letterEl?.remove(); letterEl = null; kit.el.classList.toggle('letterbeat', b.pic === 'letter');
     const who = LINES[b.line]?.who;
     const cast = b.pic === 'letter' ? [] : b.who;
-    kit.setFigures(b.pic === 'letter' ? ['audrey'] : key === 'prologue' || !cast.length ? cast : ['audrey', ...cast.filter((x) => x !== 'audrey')], 'idle');
+    kit.setFigures(b.pic === 'letter' ? ['audrey'] : key === 'prologue' ? (b.pic === 'pr2' ? [] : ['audrey']) : !cast.length ? cast : ['audrey', ...cast.filter((x) => x !== 'audrey')], 'idle');
     if (b.pic === 'letter') {
       const child = b.who[0]; const req = REQUEST[child];
       const pic = req ? toySvg(req, 120, {}) : child === 'bella' ? `<svg viewBox="-58 -58 116 116" width="120" height="120">${gearSvg(16, 46, { face: 'g-b', label: false })}</svg>` : toySvg({ k: 'H', c: 'b', d: 2, f: 1 }, 120, { chipped: true });

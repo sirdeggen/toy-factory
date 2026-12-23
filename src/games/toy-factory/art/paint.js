@@ -187,14 +187,28 @@ export function pines(g, x0, x1, baseY, hMin, hMax, col, rim, step, jitter, seed
     g.strokeStyle = rim; g.globalAlpha = 0.5; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, baseY - h); g.lineTo(x - w * 0.9, baseY - 6); g.stroke(); g.globalAlpha = 1;
   }
 }
+/** The ground in every outdoor picture is glazed ice: a deep blue lacquer with a white specular sweep, a black keyline and a drift of snow along its edge. */
+export const ICE_STOPS = [[0, '#4F83B8'], [0.3, '#2B5790'], [1, '#12274C']];
+export function iceFill(g, x0, x1, y, y1) { g.fillStyle = vgrad(g, y, y1, ICE_STOPS); g.fillRect(x0, y, x1 - x0, y1 - y); }
 export function snowGround(g, x0, x1, y, depth, seed = 8) {
-  const r = rng(seed);
-  g.fillStyle = C.snow; g.beginPath(); g.moveTo(x0, y + depth); g.lineTo(x0, y); for (let x = x0; x <= x1; x += 20) g.lineTo(x, y + Math.sin(x * 0.012) * 6); g.lineTo(x1, y + depth); g.fill();
-  g.fillStyle = 'rgba(76,134,179,.35)'; g.beginPath(); g.moveTo(x0, y + 14); for (let x = x0; x <= x1; x += 20) g.lineTo(x, y + 14 + Math.sin(x * 0.012 + 1) * 6); g.lineTo(x1, y + 30); g.lineTo(x0, y + 30); g.fill();
-  g.fillStyle = 'rgba(191,224,240,.8)'; for (let i = 0; i < ((x1 - x0) / 40) | 0; i += 1) g.fillRect(x0 + r() * (x1 - x0), y + 4 + r() * Math.max(8, depth - 6), 1.5, 1.5);
+  const r = rng(seed); const yb = y + Math.min(depth, 620); const W = x1 - x0;
+  const edge = (x) => y + Math.sin(x * 0.012 + seed) * 6;
+  const poly = () => { g.beginPath(); g.moveTo(x0, yb + 40); g.lineTo(x0, edge(x0)); for (let x = x0; x <= x1; x += 20) g.lineTo(x, edge(x)); g.lineTo(x1, yb + 40); g.closePath(); };
+  g.save(); poly(); g.fillStyle = vgrad(g, y, yb, ICE_STOPS); g.fill(); g.clip();
+  // the specular sweep and two short glints, flat bands as on lacquer
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.moveTo(x0 + W * 0.18, y); g.lineTo(x0 + W * 0.36, y); g.lineTo(x0 + W * 0.12, yb); g.lineTo(x0 - W * 0.06, yb); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.moveTo(x0 + W * 0.42, y); g.lineTo(x0 + W * 0.47, y); g.lineTo(x0 + W * 0.3, yb); g.lineTo(x0 + W * 0.25, yb); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(223,238,250,.5)'; g.lineWidth = 2; g.lineCap = 'round';
+  for (let i = 0; i < Math.max(4, (W / 160) | 0); i += 1) { const gx = x0 + r() * W; const gy = y + 26 + r() * Math.max(10, Math.min(depth, 400) - 40); g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + 40 + r() * 70, gy + (r() - 0.5) * 8); g.stroke(); }
+  g.strokeStyle = 'rgba(223,238,250,.22)'; g.lineWidth = 1.2; for (let i = 0; i < Math.max(5, (W / 120) | 0); i += 1) { const gx = x0 + r() * W; const gy = y + 20 + r() * Math.max(10, Math.min(depth, 400) - 30); g.beginPath(); g.moveTo(gx, gy); g.quadraticCurveTo(gx + 40, gy - 6, gx + 90 + r() * 60, gy + 4); g.stroke(); }
+  g.restore();
+  // the drift along the edge, with its keyline
+  g.fillStyle = C.snow; g.beginPath(); g.moveTo(x0, edge(x0) - 3); for (let x = x0; x <= x1; x += 20) g.lineTo(x, edge(x) - 3); for (let x = x1; x >= x0; x -= 20) g.lineTo(x, edge(x) + 5 + ((x / 20) % 2) * 3); g.closePath(); g.fill();
+  g.strokeStyle = C.ink; g.lineWidth = 2.6; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x0, edge(x0) + 6); for (let x = x0; x <= x1; x += 20) g.lineTo(x, edge(x) + 5 + ((x / 20) % 2) * 3); g.stroke();
+  g.fillStyle = 'rgba(191,224,240,.8)'; for (let i = 0; i < ((x1 - x0) / 40) | 0; i += 1) g.fillRect(x0 + r() * (x1 - x0), y + 14 + r() * Math.max(8, Math.min(depth, 300) - 16), 1.8, 1.8);
 }
 /** Footprint ovals across the snow. */
-export function footprints(g, x, y, n, dx, dy) { g.fillStyle = 'rgba(76,134,179,.4)'; for (let i = 0; i < n; i += 1) { g.beginPath(); g.ellipse(x + dx * i, y + dy * i + (i % 2) * 7, 6, 3.4, 0.2, 0, TAU); g.fill(); } }
+export function footprints(g, x, y, n, dx, dy) { g.fillStyle = 'rgba(14,26,52,.45)'; for (let i = 0; i < n; i += 1) { g.beginPath(); g.ellipse(x + dx * i, y + dy * i + (i % 2) * 7, 6, 3.4, 0.2, 0, TAU); g.fill(); } }
 
 /** A small timber house with a steep snowy roof, a red door and two gold windows. (x, y) is the bottom centre. */
 export function house(g, x, y, w, h, { smoke = true, lit = true } = {}) {

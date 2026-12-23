@@ -2,7 +2,7 @@
 // ('back' = sky, 'fore' = land) of a W x H picture; A is the height of the part that stays visible above the plaque.
 import { PAL as C } from './palette.js';
 import { paintInterior } from './interiors.js';
-import { rng, vgrad, rrect, lacquer, LACQ, glow, lantern, sky, moon, pines, snowGround, footprints, house, sleighShape, rosette, grain, woodGrain, aurora, TAU, hexA } from './paint.js';
+import { iceFill, rng, vgrad, rrect, lacquer, LACQ, REDL, glow, lantern, sky, moon, pines, snowGround, footprints, house, sleighShape, rosette, grain, woodGrain, aurora, TAU, hexA } from './paint.js';
 
 const unit = (W, H) => (W >= H ? Math.min(W / 1024, H / 768) : Math.min(W / 768, H / 1024));
 const SKIES = {
@@ -20,7 +20,7 @@ function land(g, W, H, A, layer, o = {}) {
   const sk = SKIES[o.sky || 'night'];
   if (layer === 'back') {
     sky(g, 0, 0, W, hy + 40, { top: sk.top, mid: sk.mid, low: sk.low, stars: sk.stars, seed: o.seed || 11 });
-    g.fillStyle = C.snow; g.fillRect(0, hy, W, H - hy);
+    iceFill(g, 0, W, hy, H);
     if (o.moon !== false) moon(g, o.moonX ?? W * 0.8, o.moonY ?? A * 0.22, (o.moonR || 40) * u);
     return hy;
   }
@@ -34,6 +34,20 @@ const nearPines = (g, W, y, u, seed = 9) => { pines(g, -30, W * 0.2, y, 130 * u,
 
 function lanternPost(g, x, y, u) { g.fillStyle = C.ink; g.fillRect(x - 3 * u, y - 120 * u, 6 * u, 120 * u); g.fillStyle = C.red; g.fillRect(x - 7 * u, y - 14 * u, 14 * u, 14 * u); lantern(g, x, y - 112 * u, 1.1 * u, true); }
 
+
+/** The far shore: a row of small dark houses with lit windows and a thread of smoke, drawn along the line at y. */
+function farVillage(g, x0, x1, y, u, seed = 3) {
+  const r = rng(seed); let x = x0;
+  while (x < x1) {
+    const w = (22 + r() * 22) * u, h = (14 + r() * 12) * u;
+    g.fillStyle = '#0d1d3c'; g.strokeStyle = '#06101f'; g.lineWidth = 1.6; g.fillRect(x, y - h, w, h); g.strokeRect(x, y - h, w, h);
+    g.beginPath(); g.moveTo(x - 3 * u, y - h); g.lineTo(x + w / 2, y - h - 11 * u); g.lineTo(x + w + 3 * u, y - h); g.closePath(); g.fillStyle = '#16305A'; g.fill(); g.stroke();
+    if (r() > 0.25) { glow(g, x + w * 0.5, y - h * 0.45, 16 * u, '246,215,122', 0.8); g.fillStyle = C.goldHi; g.fillRect(x + w * 0.3, y - h * 0.7, w * 0.22, h * 0.34); }
+    if (r() > 0.6) { g.fillStyle = C.goldHi; g.fillRect(x + w * 0.68, y - h * 0.7, w * 0.14, h * 0.3); }
+    x += w + (10 + r() * 26) * u;
+  }
+}
+
 // ---------------------------------------------------------------------------------------------- the title
 function title(g, W, H, layer) {
   const u = unit(W, H); const port = H > W;
@@ -43,7 +57,7 @@ function title(g, W, H, layer) {
     sky(g, 0, 0, W, hy + 30, { stars: 190, seed: 21 });
     // the moon sits clear of the sign: right of it on a wide screen, in the open sky beside the house on a tall one
     moon(g, phone ? W * 0.8 : port ? W * 0.82 : W * 0.78, phone ? H * 0.38 : port ? H * 0.31 : H * 0.4, (phone ? 34 : port ? 46 : 40) * u);
-    g.fillStyle = C.snow; g.fillRect(0, hy, W, H - hy);
+    iceFill(g, 0, W, hy, H);
     return;
   }
   pines(g, 0, W, hy - 4 * u, 70 * u, 130 * u, '#16305A', '#2A4F86', 22 * u, 14 * u, 4);
@@ -77,9 +91,11 @@ function prologue(n, g, W, H, layer, A) {
     if (layer === 'back') {
       sky(g, 0, 0, W, hy + 30, { top: '#050a18', mid: '#0d1d3c', low: '#0d1d3c', stars: 240, seed: 3 });
       const band = vgrad(g, hy - 150 * u, hy, [[0, 'rgba(76,134,179,0)'], [0.7, 'rgba(76,134,179,.8)'], [1, 'rgba(240,184,148,.9)']]); g.fillStyle = band; g.fillRect(0, hy - 150 * u, W, 150 * u + 2);
-      g.fillStyle = C.snow; g.fillRect(0, hy, W, H - hy);
+      iceFill(g, 0, W, hy, H);
+      moon(g, W * 0.78, A * 0.29, 44 * u);
     } else {
       pines(g, 0, W, hy - 2, 50 * u, 90 * u, '#16305A', '#2A4F86', 20 * u, 12 * u, 6);
+      farVillage(g, W * 0.06, W * 0.64, hy - 2, u * 1.1, 9);
       snowGround(g, 0, W, hy, H - hy, 5);
       pines(g, -20, W + 20, hy + 70 * u, 100 * u, 200 * u, C.pine, C.pineHi, 60 * u, 40 * u, 12);
     }
@@ -104,16 +120,23 @@ function prologue(n, g, W, H, layer, A) {
   if (n === 3) { // the frozen fjord and Isby's lights
     const hy = A * 0.5;
     if (layer === 'back') {
-      sky(g, 0, 0, W, hy + 20, { stars: 160, seed: 8 }); moon(g, W * 0.2, A * 0.2, 36 * u);
-      g.fillStyle = vgrad(g, hy, H, [[0, '#2A4F86'], [0.3, '#7fb4d6'], [1, '#DDE8F2']]); g.fillRect(0, hy, W, H - hy);
+      sky(g, 0, 0, W, hy + 20, { stars: 160, seed: 8 }); moon(g, W * 0.82, A * 0.27, 36 * u);
+      iceFill(g, 0, W, hy, H);
       return;
     }
     pines(g, 0, W, hy + 4, 30 * u, 60 * u, '#0d1d3c', '#16305A', 16 * u, 10 * u, 4);
-    for (let i = 0; i < 7; i += 1) { const x = W * (0.2 + i * 0.11); glow(g, x, hy - 4, 26 * u, '246,215,122', 0.85); g.fillStyle = C.goldHi; g.fillRect(x - 3 * u, hy - 8 * u, 6 * u, 5 * u); g.fillStyle = '#16305A'; g.fillRect(x - 12 * u, hy - 3 * u, 24 * u, 8 * u); }
+    farVillage(g, W * 0.3, W * 0.98, hy + 3, u * 1.15, 4);
     g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; const r = rng(2); for (let i = 0; i < 12; i += 1) { g.beginPath(); const x = r() * W, y = hy + 30 * u + r() * (A - hy - 40 * u); g.moveTo(x, y); g.lineTo(x + 60 * u, y + (r() - 0.5) * 30 * u); g.lineTo(x + 110 * u, y + (r() - 0.5) * 40 * u); g.stroke(); }
     // the buried road: a long mound with posts
     g.fillStyle = vgrad(g, A * 0.6, A, [[0, '#F4F8FC'], [1, '#B9CFE2']]); g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(W * 0.1, A * 0.92); g.quadraticCurveTo(W * 0.4, A * 0.62, W * 0.9, hy + 20 * u); g.lineTo(W * 0.9, hy + 40 * u); g.quadraticCurveTo(W * 0.45, A * 0.8, W * 0.2, A * 0.98); g.closePath(); g.fill(); g.stroke();
     for (let i = 0; i < 5; i += 1) { const t = i / 4; const x = W * (0.16 + t * 0.7), y = A * (0.92 - t * 0.32); g.fillStyle = C.ink; g.fillRect(x - 2 * u, y - 40 * u * (1 - t * 0.5), 4 * u, 40 * u * (1 - t * 0.5)); g.fillStyle = C.red; g.fillRect(x - 4 * u, y - 44 * u * (1 - t * 0.5), 8 * u, 8 * u * (1 - t * 0.5)); }
+    // the signpost to Isby stands in the drift at the left, its arrow plate painted red with a gold edge
+    { const px = W * 0.37, py = A * 0.88; g.fillStyle = C.ink; g.fillRect(px - 5 * u, py - 150 * u, 10 * u, 150 * u); g.fillStyle = '#5a3a2a'; g.fillRect(px - 2.5 * u, py - 150 * u, 5 * u, 150 * u);
+      g.save(); g.translate(px + 8 * u, py - 128 * u); g.rotate(-0.05);
+      g.beginPath(); g.moveTo(0, -20 * u); g.lineTo(96 * u, -20 * u); g.lineTo(124 * u, 0); g.lineTo(96 * u, 20 * u); g.lineTo(0, 20 * u); g.closePath(); g.fillStyle = vgrad(g, -20 * u, 20 * u, [[0, C.redHi], [1, C.redLo]]); g.fill(); g.strokeStyle = C.ink; g.lineWidth = 4; g.stroke();
+      g.strokeStyle = C.gold; g.lineWidth = 2; g.beginPath(); g.moveTo(5 * u, -14 * u); g.lineTo(94 * u, -14 * u); g.lineTo(114 * u, 0); g.lineTo(94 * u, 14 * u); g.lineTo(5 * u, 14 * u); g.closePath(); g.stroke();
+      g.fillStyle = C.goldHi; g.font = `${Math.round(24 * u)}px "Berkshire Swash", serif`; g.textBaseline = 'middle'; g.fillText('Isby', 14 * u, 2 * u); g.restore();
+      g.fillStyle = C.snow; g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.ellipse(px, py + 2 * u, 70 * u, 16 * u, 0, 0, TAU); g.fill(); g.stroke(); }
     return;
   }
   if (n === 4) { // a lone sleigh in a shed under cloth
@@ -133,11 +156,16 @@ function prologue(n, g, W, H, layer, A) {
     glow(g, W * 0.82, A * 0.32, 160 * u, '246,215,122', 0.25); lantern(g, W * 0.82, A * 0.2, 1.4 * u, true);
     return;
   }
-  // 5: six lanterns on a string, the first lit
-  if (layer === 'back') { sky(g, 0, 0, W, A, { stars: 200, seed: 15, top: '#050a18', mid: '#0d1d3c', low: '#16305A' }); return; }
-  pines(g, 0, W, A * 0.96, 90 * u, 190 * u, C.pine, C.pineHi, 44 * u, 26 * u, 2);
-  g.strokeStyle = C.ink; g.lineWidth = 3.4; g.beginPath(); g.moveTo(-10, A * 0.28); g.quadraticCurveTo(W * 0.5, A * 0.5, W + 10, A * 0.24); g.stroke();
-  for (let i = 0; i < 6; i += 1) { const t = (i + 0.7) / 6.6; const x = W * t; const y = A * (0.28 + 0.22 * Math.sin(t * Math.PI) - 0.04 * t); lantern(g, x, y + 52 * u, 1.5 * u, i === 0); }
+  // 5: six lanterns hang from a carved beam, the first one lit, over the village and the ice
+  const hy = A * 0.66;
+  if (layer === 'back') { sky(g, 0, 0, W, hy + 20, { stars: 200, seed: 15, top: '#050a18', mid: '#0d1d3c', low: '#16305A' }); iceFill(g, 0, W, hy, H); return; }
+  pines(g, 0, W, hy - 2, 50 * u, 90 * u, '#16305A', '#2A4F86', 20 * u, 12 * u, 6);
+  farVillage(g, W * 0.04, W * 0.96, hy - 2, u * 1.2, 5);
+  snowGround(g, 0, W, hy, H - hy, 5);
+  // the beam: red lacquer with a gold keyline and a painted flower at each end
+  const by = Math.max(100, A * 0.17), bh = 30 * u; lacquer(g, -10, by, W + 20, bh, 8, REDL, { line: 3.4, sheen: 0.3 });
+  g.strokeStyle = C.gold; g.lineWidth = 2.4; g.beginPath(); g.moveTo(10, by + bh / 2); g.lineTo(W - 10, by + bh / 2); g.stroke();
+  for (let i = 0; i < 6; i += 1) { const t = (i + 0.7) / 6.6; const x = W * t; rosette(g, x, by + bh / 2, bh * 0.34, C.cream, C.sky, C.gold); g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(x, by + bh); g.lineTo(x, by + bh + (46 + (i % 2) * 22) * u); g.stroke(); lantern(g, x, by + bh + (74 + (i % 2) * 22) * u, 1.5 * u, i === 0); }
   grain(g, 0, 0, W, H, 0.05);
 }
 
@@ -165,16 +193,14 @@ function ending(n, g, W, H, layer, A) {
   const u = unit(W, H);
   if (n === 1) { // the ice at blue noon under a huge aurora
     const hy = A * 0.58;
-    if (layer === 'back') { sky(g, 0, 0, W, hy + 20, { top: '#16305A', mid: '#4C86B3', low: '#f0b894', stars: 40, seed: 3 }); g.fillStyle = vgrad(g, hy, H, [[0, '#9ec6e0'], [1, '#DDE8F2']]); g.fillRect(0, hy, W, H - hy); return; }
+    if (layer === 'back') { sky(g, 0, 0, W, hy + 20, { top: '#16305A', mid: '#4C86B3', low: '#f0b894', stars: 40, seed: 3 }); iceFill(g, 0, W, hy, H); return; }
     pines(g, 0, W, hy + 6, 40 * u, 80 * u, '#3C6E9A', '#6fa0c8', 18 * u, 12 * u, 5);
     g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; const r = rng(7); for (let i = 0; i < 14; i += 1) { const x = r() * W, y = hy + 20 * u + r() * (H - hy - 40 * u); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 80 * u, y + (r() - 0.5) * 30 * u); g.stroke(); }
-    sleighShape(g, W * 0.56, A * 0.86, 2.0 * u);
-    g.strokeStyle = 'rgba(244,235,217,.85)'; g.lineWidth = 3; for (const dy of [-6, 10]) { g.beginPath(); g.moveTo(W * 0.46 - 150 * u, A * 0.84 + (24 + dy) * u); g.lineTo(-10, A * 0.84 + (24 + dy) * u + 16 * u); g.stroke(); }
     return;
   }
   if (n === 2) { // the far shore with lanterns
     const hy = A * 0.55;
-    if (layer === 'back') { sky(g, 0, 0, W, hy + 20, { top: '#0b1530', mid: '#2a3f78', low: '#9fb0d0', stars: 70 }); g.fillStyle = C.snow; g.fillRect(0, hy, W, H - hy); return; }
+    if (layer === 'back') { sky(g, 0, 0, W, hy + 20, { top: '#0b1530', mid: '#2a3f78', low: '#9fb0d0', stars: 70 }); iceFill(g, 0, W, hy, H); return; }
     pines(g, 0, W, hy + 4, 60 * u, 120 * u, '#16305A', '#2A4F86', 22 * u, 14 * u, 6);
     snowGround(g, 0, W, hy + 40 * u, H, 12);
     for (let i = 0; i < 9; i += 1) { const x = W * (0.06 + i * 0.11); const y = hy + (70 + (i % 3) * 22) * u; g.fillStyle = C.ink; g.fillRect(x - 2 * u, y - 46 * u, 4 * u, 46 * u); lantern(g, x, y - 36 * u, 0.9 * u, true); }
@@ -183,17 +209,16 @@ function ending(n, g, W, H, layer, A) {
   }
   if (n === 3) { // the children carrying parcels by the shore
     const hy = A * 0.58;
-    if (layer === 'back') { sky(g, 0, 0, W, hy + 20, SKIES.noon && { top: '#16305A', mid: '#4C86B3', low: '#f0b894', stars: 30 }); g.fillStyle = C.snow; g.fillRect(0, hy, W, H - hy); return; }
+    if (layer === 'back') { sky(g, 0, 0, W, hy + 20, SKIES.noon && { top: '#16305A', mid: '#4C86B3', low: '#f0b894', stars: 30 }); iceFill(g, 0, W, hy, H); return; }
     pines(g, 0, W, hy + 4, 60 * u, 120 * u, '#3C6E9A', '#6fa0c8', 22 * u, 14 * u, 7);
     snowGround(g, 0, W, hy + 30 * u, H, 4);
     for (let i = 0; i < 6; i += 1) lantern(g, W * (0.06 + i * 0.17), hy + 40 * u, 0.9 * u, true);
-    sleighShape(g, W * 0.5, hy + 150 * u, 1.3 * u);
     return;
   }
   if (n === 4) return paintInterior(g, W, H, layer, 6, { props: true, lamp: false });
   // 5: a lit window across the ice and a child opening a parcel
   const hy = A * 0.5;
-  if (layer === 'back') { sky(g, 0, 0, W, hy + 20, { stars: 200, seed: 33 }); g.fillStyle = vgrad(g, hy, H, [[0, '#2A4F86'], [1, '#9ec6e0']]); g.fillRect(0, hy, W, H - hy); return; }
+  if (layer === 'back') { sky(g, 0, 0, W, hy + 20, { stars: 200, seed: 33 }); iceFill(g, 0, W, hy, H); return; }
   pines(g, 0, W, hy + 4, 30 * u, 70 * u, '#0d1d3c', '#16305A', 16 * u, 10 * u, 9);
   house(g, W * 0.5, hy + 60 * u, 190 * u, 150 * u, { smoke: true });
   // a lit window, big, with a child at the sill
@@ -232,6 +257,7 @@ export function paintPicture(key, g, W, H, layer, { A = H, night = 1 } = {}) {
 }
 export const LIVE_OF = (key) => {
   if (key === 'title') return { aurora: true, snow: 40, top: 360, alphaK: 1 };
+  if (key === 'pr1') return { aurora: true, snow: 24, top: 340 };
   if (key === 'open4' || key === 'open6' || key === 'yard4' || key === 'yard6' || key === 'end1' || key === 'end2') return { aurora: true, snow: key.startsWith('yard') ? 30 : 0, top: 360 };
   if (key === 'open5') return { aurora: false, snow: 110 };
   if (/^(open1|open3|yard[1235]|pr[13])$/.test(key)) return { aurora: false, snow: 36 };

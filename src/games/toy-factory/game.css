@@ -714,3 +714,24 @@
 .sleighvisit .visitfigs .fig { width: 140px !important; height: 140px !important; margin: 0 !important; } .sleighvisit .visitfigs .fig.audrey { width: 175px !important; height: 175px !important; }
 .sleighvisit.hashooks .visitfigs { display: none; }
 @media (max-aspect-ratio: 1/1) { .sleighvisit .visitfigs { display: none; } }
+/* the ending pictures on the ice: the real sleigh in the middle, the people at the two edges, nothing in front of its head */
+.sleighhero { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: calc(196px + var(--si-b)); width: min(600px, 56%); pointer-events: none; }
+.sleighhero svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 9px 0 rgba(10, 20, 40, .28)); }
+.sleighhero::after { content: ''; position: absolute; left: 4%; right: 2%; bottom: -10px; height: 22px; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, rgba(10, 24, 60, .5), rgba(10, 24, 60, 0) 70%); z-index: -1; }
+.talkscene.sleighbeat .figs { justify-content: space-between !important; padding: 0 18px !important; z-index: 4; }
+.talkscene.sleighbeat .fig, .talkscene.talk.sleighbeat .fig { width: 230px !important; height: 230px !important; } .talkscene.sleighbeat .fig.audrey, .talkscene.talk.sleighbeat .fig.audrey { width: 270px !important; height: 270px !important; }
+.talkscene.sleighbeat .fig.fig1 { order: 3; } .talkscene.sleighbeat .fig.fig0 { order: 1; }
+@media (max-aspect-ratio: 1/1) { .sleighhero { width: 96%; bottom: calc(520px + var(--si-b)); } .talkscene.sleighbeat .fig, .talkscene.talk.sleighbeat .fig { width: 250px !important; height: 250px !important; } }
+@media (max-width: 600px) { .sleighhero { width: 100%; bottom: calc(512px + var(--si-b)); } .talkscene.sleighbeat .fig, .talkscene.talk.sleighbeat .fig { width: 150px !important; height: 150px !important; } .talkscene.sleighbeat .fig.audrey, .talkscene.talk.sleighbeat .fig.audrey { width: 190px !important; height: 190px !important; } }
+/* the line strip is one big target: the whole plank repeats the line (64 px high) */
+.strip, .loadstrip { min-height: 64px; padding-top: 0; padding-bottom: 0; }
+.strip .stext, .loadstrip .stext { align-self: stretch; min-height: 64px; display: flex; align-items: center; }
+.strip .sname, .loadstrip .sname { align-self: center; }
+@media (max-width: 600px) { .line .strip { min-height: 64px; padding: 0 12px; } }
+/* resting: the three friends stand to the right of the sleigh, none in front of its hull */
+@media (min-aspect-ratio: 1/1) { .rest .restfigs { justify-content: flex-end; gap: 0; padding: 0 22px; } .rest .restfigs .fig { width: 160px !important; height: 160px !important; } .rest .restfigs .fig.audrey { width: 215px !important; height: 215px !important; } }
+/* every figure stands on its own shadow */
+.fig { position: relative; } .fig::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 2%; height: 7%; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, rgba(5, 12, 30, .55), rgba(5, 12, 30, 0) 72%); z-index: -1; }
+/* the prologue: Audrey stands at the left of the picture, looking out */
+.talkscene.prologue .figs { justify-content: flex-start !important; padding-left: 40px !important; }
+.talkscene.prologue .fig.audrey { width: 300px !important; height: 300px !important; }
