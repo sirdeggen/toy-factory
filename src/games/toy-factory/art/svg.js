@@ -91,6 +91,11 @@ const SLOTS = {
 };
 const FLOWER_AT = { H: [32, 70, 12], R: [66, 75, 10], D: [60, 91, 11] };
 const DOT_R = { H: 2.8, R: 2.6, D: 2.5 };
+// the grain of raw pine, drawn only on a bare toy: long dark strokes along the body, so that it reads as unpainted wood
+const GRAIN = (d) => `<g fill="none" stroke="#7A5230" stroke-width="1.5" stroke-linecap="round" opacity=".55">${d}</g>`;
+const GRAIN_H = GRAIN('<path d="M26 62 C44 58 70 60 88 62 M26 72 C44 68 68 72 86 70 M30 82 C46 80 66 82 84 80"/><path d="M88 26 L94 62 M84 32 L90 58"/><path d="M30 96 V104 M50 96 V104 M68 96 V104 M83 96 V104"/>');
+const GRAIN_R = GRAIN('<path d="M30 70 C44 62 70 62 88 72 M28 80 C44 72 72 74 86 84 M38 88 C50 84 70 86 80 92"/>');
+const GRAIN_D = GRAIN('<path d="M34 22 C30 44 28 64 34 90 M46 14 C42 44 40 76 46 108 M74 14 C78 44 80 76 74 108 M86 22 C90 44 92 64 86 90"/>');
 const SILHOUETTE = { H: HORSE, R: ROOSTER, D: DOLL };
 const chalkFlower = (x, y, s) => `<g fill="none" stroke="${C.cream}" stroke-width="1.5" stroke-dasharray="2.4 2.4" stroke-linecap="round">${Array.from({ length: 5 }, (_, i) => { const a = (i * 72 - 90) * Math.PI / 180; return `<circle cx="${(x + Math.cos(a) * s * 0.55).toFixed(1)}" cy="${(y + Math.sin(a) * s * 0.55).toFixed(1)}" r="${(s * 0.38).toFixed(1)}"/>`; }).join('')}<circle cx="${x}" cy="${y}" r="${(s * 0.24).toFixed(1)}"/></g>`;
 
@@ -115,40 +120,44 @@ export function toySvg(t, size = 120, { ghost = false, ring = false, want = null
   const parts = SILHOUETTE[t.k];
   let body = '';
   if (ghost) {
-    // chalk: a pale body so that even a black toy shows on the dark card, a bright dashed outline, big dots, and the colour as a solid swatch below
-    const tint = t.c === 'k' ? '#A592BE' : (FILL[t.c] || FILL['.'])[0];
-    body += `<g fill="#fff" opacity=".18">${parts}</g><g fill="${tint}" opacity=".8">${parts}</g>`;
+    // chalk on the dark card: a body that shows its colour (a black toy stays dark with a pale rim, it is never painted lavender),
+    // a bright dashed outline, big ink-ringed dots, a big flower, and the colour as a solid swatch below
+    const dark = t.c === 'k'; const tint = dark ? '#1A1222' : (FILL[t.c] || FILL['.'])[0];
+    body += dark ? `<g fill="${tint}">${parts}</g><g fill="none" stroke="#9C8BC0" stroke-width="5" stroke-linejoin="round" opacity=".85">${parts}</g>` : `<g fill="#fff" opacity=".2">${parts}</g><g fill="${tint}" opacity=".85">${parts}</g>`;
     body += `<g fill="none" stroke="${C.cream}" stroke-width="2.8" stroke-dasharray="5 3.6" stroke-linejoin="round" stroke-linecap="round">${parts}</g>`;
-    SLOTS[t.k].slice(0, t.d).forEach(([x, y]) => { body += `<circle cx="${x}" cy="${y}" r="${DOT_R[t.k] + 1.8}" fill="${C.cream}" stroke="${C.ink}" stroke-width="1.6"/>`; });
+    if (t.k === 'D') body += `<g fill="none" stroke="${C.cream}" stroke-width="2.2" stroke-dasharray="4 3" opacity=".85"><path d="M36 48 C36 28 84 28 84 48 C84 66 36 66 36 48Z"/></g>`;
+    const gr = t.k === 'D' ? DOT_R.D + 3.2 : DOT_R[t.k] + 2;
+    SLOTS[t.k].slice(0, t.d).forEach(([x, y]) => { body += `<circle cx="${x}" cy="${y}" r="${gr}" fill="${C.cream}" stroke="${C.ink}" stroke-width="2"/>`; });
     if (t.c !== '.') body += `<circle cx="60" cy="117" r="7.4" fill="${(FILL[t.c])[1]}" stroke="${C.cream}" stroke-width="2.6"/>`;
-    if (t.f) body += chalkFlower(...FLOWER_AT[t.k]);
+    if (t.f) { const [fx, fy, fs] = FLOWER_AT[t.k]; body += chalkFlower(fx, fy, fs * 1.3); }
     if (t.c !== '.') body += EMBLEM[t.c](...({ H: [78, 66, 5], R: [42, 70, 5], D: [60, 76, 3.4] }[t.k]));
-    return `<svg width="${size}" height="${size}" viewBox="-4 -4 128 128" opacity=".92"><ellipse cx="60" cy="112" rx="40" ry="6" fill="#000" opacity=".25"/>${body}</svg>`;
+    return `<svg width="${size}" height="${size}" viewBox="-4 -4 128 128"><ellipse cx="60" cy="112" rx="40" ry="6" fill="#000" opacity=".25"/>${body}</svg>`;
   }
+  const bare = t.c === '.'; const mane = bare ? '#7A5230' : C.cream;
   const flowerAt = FLOWER_AT[t.k];
   const flower = t.f ? (chipped ? chippedFlower(...flowerAt, (FILL[t.c] || FILL['.'])[1]) : goldFlower(...flowerAt)) : '';
   const dots = SLOTS[t.k].slice(0, t.d).map(([x, y]) => dotAt(x, y, DOT_R[t.k])).join('');
   const motif = Number.isInteger(t.m) ? motifSvg(t.k, t.m) : '';
   const emblem = t.c !== '.' ? EMBLEM[t.c](...({ H: [78, 66, 5], R: [42, 70, 5], D: [60, 76, 3.4] }[t.k])) : '';
   if (t.k === 'H') {
-    body = out(HORSE) + paint(HORSE, fill);
+    body = out(HORSE) + paint(HORSE, fill) + (bare ? GRAIN_H : '');
     body += gloss('M26 56 C30 48 70 48 86 52 C70 54 40 54 26 62Z');
     body += `<rect x="43" y="50" width="26" height="38" fill="${C.cream}" opacity=".95"/><rect x="43" y="50" width="26" height="38" fill="none" stroke="${C.gold}" stroke-width="2.4"/><rect x="47" y="54" width="18" height="30" fill="none" stroke="${C.sky}" stroke-width="1.4" stroke-dasharray="3 2"/>`;
     body += motif + dots + flower;
     body += `<path d="M78 40 q10 -2 18 -10" stroke="${C.gold}" stroke-width="2.4" fill="none"/><circle cx="106" cy="24" r="2.8" fill="${C.ink}"/><circle cx="105" cy="23" r=".9" fill="#fff"/>`;
     body += emblem;
-    body += `<path d="M82 14 C72 8 66 16 70 22 C62 22 60 32 68 34 C60 38 62 48 70 48 C64 54 68 62 76 60 L84 54 L86 20Z" fill="${C.cream}" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/><path d="M72 20 q4 -3 8 -1 M68 32 q4 -3 9 0 M69 46 q4 -3 8 0" stroke="${C.sky}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    body += `<path d="M82 14 C72 8 66 16 70 22 C62 22 60 32 68 34 C60 38 62 48 70 48 C64 54 68 62 76 60 L84 54 L86 20Z" fill="${mane}" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/><path d="M72 20 q4 -3 8 -1 M68 32 q4 -3 9 0 M69 46 q4 -3 8 0" stroke="${bare ? '#3E2814' : C.sky}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
     body += `<path d="M93 30 L104 22 M98 34 L112 28" stroke="${C.gold}" stroke-width="2.2" fill="none"/>`;
   } else if (t.k === 'R') {
-    body = out(ROOSTER) + paint(ROOSTER, fill);
+    body = out(ROOSTER) + paint(ROOSTER, fill) + (bare ? GRAIN_R : '');
     body += `<path d="M10 32 C24 38 34 50 42 62" stroke="${C.cream}" stroke-width="2" fill="none"/><path d="M4 56 C18 58 28 66 36 72" stroke="${C.cream}" stroke-width="2" fill="none"/>`;
     body += `<path d="M96 32 L116 40 L97 48Z" fill="url(#g-gold)"/><circle cx="82" cy="16" r="5" fill="${C.redHi}"/><circle cx="91" cy="14" r="5" fill="${C.redHi}"/><circle cx="76" cy="21" r="4" fill="${C.redHi}"/>`;
     body += `<path d="M52 78 C52 62 76 60 84 70 C80 90 56 92 52 78Z" fill="${C.cream}" opacity=".95" stroke="${C.gold}" stroke-width="2"/>`;
     body += motif + dots + flower + gloss('M34 60 C40 50 70 46 86 56 C66 56 46 60 34 70Z');
     body += `<circle cx="90" cy="34" r="2.8" fill="${C.ink}"/><circle cx="89" cy="33" r=".9" fill="#fff"/>` + emblem;
   } else {
-    body = out(DOLL, 8) + paint(DOLL, fill);
-    body += `<path d="M31 46 C30 14 90 14 89 46 C88 74 32 74 31 46Z" fill="url(#g-gold)" stroke="${C.ink}" stroke-width="2.4"/>`;
+    body = out(DOLL, 8) + paint(DOLL, fill) + (bare ? GRAIN_D : '');
+    body += `<path d="M31 46 C30 14 90 14 89 46 C88 74 32 74 31 46Z" fill="${bare ? 'url(#g-redl)' : 'url(#g-gold)'}" stroke="${C.ink}" stroke-width="2.4"/>`;
     body += Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (1.08 + i * 0.105); return `<circle cx="${(60 + Math.cos(a) * 26).toFixed(1)}" cy="${(46 + Math.sin(a) * 26).toFixed(1)}" r="2.2" fill="${C.cream}" stroke="${C.ink}" stroke-width=".8"/>`; }).join('');
     body += `<path d="M36 48 C36 28 84 28 84 48 C84 66 36 66 36 48Z" fill="${C.skin}" stroke="${C.ink}" stroke-width="2.2"/>`;
     body += `<circle cx="50" cy="48" r="2.7" fill="${C.ink}"/><circle cx="70" cy="48" r="2.7" fill="${C.ink}"/><circle cx="49" cy="47" r=".9" fill="#fff"/><circle cx="69" cy="47" r=".9" fill="#fff"/><circle cx="44" cy="55" r="4.4" fill="${C.redHi}" opacity=".6"/><circle cx="76" cy="55" r="4.4" fill="${C.redHi}" opacity=".6"/><path d="M54 59 q6 4.6 12 0" stroke="${C.red}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
