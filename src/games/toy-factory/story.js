@@ -99,13 +99,22 @@ export function earnWord(story, word) {
 /** The word seals puzzle number n earns at its first match. */
 export const WORDS_OF_PUZZLE = { 1: ['attribute'], 3: ['sequence'], 4: ['gear'], 5: ['idler'], 7: ['loop'], 9: ['bug'], 10: ['nested'], 11: ['if'], 14: ['ratio'], 16: ['chain'] };
 
-/** Text under Continue on the title. */
-export function continueLabel(story, puzzleTitle) {
-  const night = Math.max(1, ...[0].concat(PUZZLES.filter((p) => !story.done[p.id]).map((p) => p.ch).slice(0, 1)));
+/** Text under Continue on the title: where Continue will take her, in a few plain words. */
+export function continueLabel(story) {
   if (story.ended) return 'The story so far';
-  const at = story.at;
-  if (at && (at.scene === 'rest' || at.scene === 'hub')) return 'Rest';
-  const p = at?.puzzle ? byId(at.puzzle) : null;
-  return p ? `Night ${p.ch} . ${p.title}` : `Night ${night}`;
+  const t = resumeTarget(story);
+  const night = t.night || nightOf(story);
+  switch (t.scene) {
+    case 'line': case 'gear': return `Night ${byId(t.puzzle)?.ch || night}: ${byId(t.puzzle)?.title || 'the machine'}`;
+    case 'talk': return t.key === 'prologue' ? 'The story begins' : t.key === 'ending' ? 'Midwinter Eve' : `Night ${night}: the opening`;
+    case 'load': return `Night ${night}: loading the sleigh`;
+    case 'run': return `Night ${night}: the line runs`;
+    case 'rest': return `Night ${night}: a rest`;
+    case 'choice': return { chip: 'A chipped horse', seat: 'The last seat' }[t.kind] || 'The spare horse';
+    case 'chip': return 'Mending the horse';
+    case 'hub': return 'The workshop';
+    default: return `Night ${night}`;
+  }
 }
+const nightOf = (story) => (PUZZLES.find((p) => !story.done[p.id])?.ch ?? 6);
 export { LINES, byNumber };

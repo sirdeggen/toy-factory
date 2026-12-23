@@ -8,7 +8,6 @@ import { tottSvg, audreySvg } from '../art/people.js';
 import { goldFlower } from '../art/svg.js';
 import { VOICE_CREDIT } from '../../../sound.js';
 import { continueLabel } from '../story.js';
-import { byId } from '../puzzles.js';
 
 export async function mountTitle(app, params = {}) {
   const { doc, S } = app;
@@ -35,7 +34,7 @@ export async function mountTitle(app, params = {}) {
     : [tablet(doc, { label: 'Begin', icon: 'next', kind: 'primary', name: 'begin', onPress: () => start() }), tablet(doc, { label: 'Free play', icon: 'bench', kind: 'row', name: 'freeplay', onPress: () => app.go('hub') })];
   row.append(...begin);
   el.append(sign, friends, top, row);
-  function label() { const p = S.story.at?.puzzle ? byId(S.story.at.puzzle) : null; return continueLabel(S.story, p?.title); }
+  function label() { return continueLabel(S.story); }
   async function start() { if (app.busy) return; app.sfx.cue('tock'); app.ambient.sync(); app.reset(); app.S.story.started = true; app.S.story.at = { scene: 'talk', night: 1, beat: 0, puzzle: null, key: 'prologue' }; app.save(); await app.go('talk', { key: 'prologue' }); }
   async function cont() { if (app.busy) return; app.sfx.cue('tock'); app.ambient.sync(); await app.resume(); }
   let overlay = null; let screen = 'title';

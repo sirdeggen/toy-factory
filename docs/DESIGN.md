@@ -279,6 +279,7 @@ Respellings for the voice: `Ylva` as `Ill-vah`, `Tott` as `Tot`, `tomte` as `tom
  "freeline.say": {"who": "narrator", "name": "Tott", "text": "Any row, any tiles. I do what the tiles say.", "on": "the Free Line opens (first time per visit)"},
  "garden.say": {"who": "narrator", "name": "Tott", "text": "Gears, as many as you like. Watch them turn.", "on": "the Gear Garden opens"},
  "wall.say": {"who": "narrator", "name": "Ylva", "text": "Every pattern you wrote hangs here. Tap one to watch.", "on": "the Wall opens"},
+ "wall.dup": {"who": "narrator", "name": "Ylva", "text": "That pattern already hangs here.", "on": "Hang on the wall is pressed for a pattern that is already on the Wall"},
  "sleigh.say": {"who": "narrator", "name": "Ylva", "text": "Every parcel you made is on the sleigh.", "on": "the Sleigh visit opens"},
  "p01.teach": {"who": "narrator", "name": "Tott", "text": "Now I will do it by myself. Watch.", "on": "Teach Tott is pressed in puzzle 1"},
  "load.done": {"who": "narrator", "name": "Ylva", "text": "All aboard. Tott has tucked a blanket round them.", "on": "the last parcel is on the sleigh"},

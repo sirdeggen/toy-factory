@@ -115,10 +115,12 @@ export function toySvg(t, size = 120, { ghost = false, ring = false, want = null
   const parts = SILHOUETTE[t.k];
   let body = '';
   if (ghost) {
-    body += `<g fill="none" stroke="${C.cream}" stroke-width="2" stroke-dasharray="4 3.4" stroke-linejoin="round" stroke-linecap="round" opacity=".9">${parts}</g>`;
-    const tint = (FILL[t.c] || FILL['.'])[0];
-    body += `<g fill="${tint}" opacity=".78">${parts}</g>`;
-    SLOTS[t.k].slice(0, t.d).forEach(([x, y]) => { body += `<circle cx="${x}" cy="${y}" r="${DOT_R[t.k] + 0.6}" fill="${C.cream}"/>`; });
+    // chalk: a pale body so that even a black toy shows on the dark card, a bright dashed outline, big dots, and the colour as a solid swatch below
+    const tint = t.c === 'k' ? '#A592BE' : (FILL[t.c] || FILL['.'])[0];
+    body += `<g fill="#fff" opacity=".18">${parts}</g><g fill="${tint}" opacity=".8">${parts}</g>`;
+    body += `<g fill="none" stroke="${C.cream}" stroke-width="2.8" stroke-dasharray="5 3.6" stroke-linejoin="round" stroke-linecap="round">${parts}</g>`;
+    SLOTS[t.k].slice(0, t.d).forEach(([x, y]) => { body += `<circle cx="${x}" cy="${y}" r="${DOT_R[t.k] + 1.8}" fill="${C.cream}" stroke="${C.ink}" stroke-width="1.6"/>`; });
+    if (t.c !== '.') body += `<circle cx="60" cy="117" r="7.4" fill="${(FILL[t.c])[1]}" stroke="${C.cream}" stroke-width="2.6"/>`;
     if (t.f) body += chalkFlower(...FLOWER_AT[t.k]);
     if (t.c !== '.') body += EMBLEM[t.c](...({ H: [78, 66, 5], R: [42, 70, 5], D: [60, 76, 3.4] }[t.k]));
     return `<svg width="${size}" height="${size}" viewBox="-4 -4 128 128" opacity=".92"><ellipse cx="60" cy="112" rx="40" ry="6" fill="#000" opacity=".25"/>${body}</svg>`;

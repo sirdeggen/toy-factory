@@ -103,8 +103,8 @@ export async function mountLine(app, params = {}) {
   } else shelfB.hidden = true;
 
   // controls
-  const bUndo = tablet(doc, { label: 'Undo', icon: 'undo', name: 'undo', repeat: true, onPress: () => { if (paused) stopRun(); if (busy()) return; if (rail.undo()) { app.sfx.cue('tock'); changed(); } } });
-  const bClear = tablet(doc, { label: 'Clear', icon: 'clear', name: 'clear', onPress: () => { if (paused) stopRun(); if (busy()) return; if (rail.clear()) { app.sfx.cue('tock'); changed(); } } });
+  const bUndo = tablet(doc, { label: 'Undo', icon: 'undo', name: 'undo', repeat: true, onPress: () => { if (paused) stopRun(); if (busy()) return; if (rail.undo()) { app.sfx.cue('tock'); staleFull(); changed(); } } });
+  const bClear = tablet(doc, { label: 'Clear', icon: 'clear', name: 'clear', onPress: () => { if (paused) stopRun(); if (busy()) return; if (rail.clear()) { app.sfx.cue('tock'); staleFull(); changed(); } } });
   const bHand = tablet(doc, { label: 'Hand', icon: 'hand', name: 'hand', onPress: () => toggleHand() });
   const bFast = tablet(doc, { label: 'Fast', icon: 'fast', name: 'fast', onPress: () => { fast = !fast; bFast.classList.toggle('on', fast); app.sfx.cue('tock'); } });
   const bStep = tablet(doc, { label: 'Step', icon: 'step', name: 'step', onPress: () => doStep() });
@@ -114,7 +114,7 @@ export async function mountLine(app, params = {}) {
   const bPlay = tablet(doc, { label: 'Play', icon: 'play', kind: 'primary', name: 'play', onPress: () => (paused ? resume?.() : running ? stopRun() : doPlay()) });
   const bStop = bPlay;
   const bNext = tablet(doc, { label: params.watch ? 'Back' : 'Next', icon: params.watch ? 'back' : 'next', kind: 'primary', name: 'next', onPress: () => goNext() });
-  const bWall = tablet(doc, { label: 'Hang on the wall', icon: 'wall', kind: 'primary', name: 'hang', onPress: () => hangOnWall() });
+  const bWall = tablet(doc, { label: 'Wall', aria: 'Hang on the wall', icon: 'wall', kind: 'primary', name: 'hang', onPress: () => hangOnWall() });
   const bShuffle = tablet(doc, { label: 'Shuffle', icon: 'shuffle', name: 'shuffle', kind: 'sm', onPress: () => shuffleRow() });
   const bShelf = tablet(doc, { label: 'My shelf', icon: 'bench', name: 'fromshelf', kind: 'sm', onPress: () => rowFromShelf() });
   const crow1 = h(doc, 'div', 'crow1'); const crow2 = h(doc, 'div', 'crow2');
@@ -215,11 +215,18 @@ export async function mountLine(app, params = {}) {
   function markLifted() { const sel = selected?.from; if (!sel) return; const n = listAt(rail.tree, sel.path)?.[sel.index]; const e = railEls.nodeEls.get(n); e?.classList.add('lifted'); }
   function changed(keepHint = false) {
     if (!keepHint) clearHint();
-    drawRail(); save();
+    drawRail(); save(); nudge();
     setPlayState();
-    if (hand) { /* hand mode keeps its own live row */ } else { liveRow = startRow(); liveP = step() < 0 ? liveRow.length - 1 : 0; renderRow(); rowv.setP(liveP, false); rowv.ringAll(false); matched = false; }
+    if (hand) replayByHand(); else { liveRow = startRow(); liveP = step() < 0 ? liveRow.length - 1 : 0; renderRow(); rowv.setP(liveP, false); rowv.ringAll(false); matched = false; }
     bUndo.classList.toggle('off', !rail.canUndo()); bClear.classList.toggle('off', !rail.tree.length);
     updateButtons();
+  }
+  // by hand, the toy follows the rail: after an Undo or a Clear the rail is replayed on a fresh toy, so what she sees is what is written
+  function replayByHand() {
+    const r = run(rail.tree, startRow(), { step: step() });
+    liveRow = r.row; liveP = r.p;
+    const want = crateWant(); const now = !!want && rail.size() > 0 && same(liveRow, want);
+    matched = now; renderRow({ rings: now }); rowv.ringAll(now); rowv.setP(liveP, false);
   }
   function setPlayState() { setLabel(bPlay, running ? 'Stop' : 'Play'); bPlay.querySelector('.ico')?.remove(); bPlay.insertAdjacentHTML('afterbegin', ICONS[running ? 'stop' : 'play']); }
   function updateButtons() {
@@ -243,6 +250,7 @@ export async function mountLine(app, params = {}) {
     if (code === 'f' && !story.words.includes('rosemaling') && P?.n === 3) { app.earn('rosemaling'); }
     return true;
   }
+  const staleFull = () => { if (app.line?.id?.startsWith('rail.full')) app.sayText(null); };
   function bounce() { railbox.classList.remove('bounce'); void railbox.offsetWidth; railbox.classList.add('bounce'); }
   function useByHand(code) {
     if (busy()) return;
@@ -260,7 +268,7 @@ export async function mountLine(app, params = {}) {
     if (code === 'n') { rowv.cogTurn(); rowv.setP(liveP); } else { rowv.paintStroke(at); }
     renderRow({ animate: [at] });
    
-    drawRail(); save(); updateButtons();
+    drawRail(); save(); updateButtons(); nudge();
     if (rail.size() === 1 && !story.cur.handSaid) { story.cur.handSaid = true; app.say('p01.hand'); }
     later(() => rowv.tott('idle'), 700);
     const want = crateWant();
@@ -303,7 +311,7 @@ export async function mountLine(app, params = {}) {
   // ---- pointer engine
   let down = null;
   el.addEventListener('pointerdown', (e) => {
-    lastActivity = performance.now();
+    lastActivity = performance.now(); nudge();
     if (paused && e.target.closest('[data-tile],.rod,.socket')) stopRun();
     if (popup && !e.target.closest('.pop')) closePopup();
     const t = e.target.closest('[data-tile]');
@@ -424,7 +432,8 @@ export async function mountLine(app, params = {}) {
     evs.forEach((ev, i) => { ev.after = evs[i + 1] ? evs[i + 1].before : res.row; ev.pAfter = evs[i + 1] ? evs[i + 1].p : res.p; });
     return { evs, res };
   }
-  const delayFor = (ev) => (ev.lap !== undefined ? (fast ? 40 : 110) : ['rep', 'end', 'if'].includes(ev.tile.t) ? (fast ? 60 : 200) : fast ? 160 : 450);
+  // a long row (eight toys or more) hurries on from the third toy, so even the last sleigh takes about eight seconds
+  const delayFor = (ev) => { const f = fast || (liveRow.length >= 8 && ev.p >= 2); return ev.lap !== undefined ? (f ? 40 : 110) : ['rep', 'end', 'if'].includes(ev.tile.t) ? (f ? 60 : 200) : f ? 160 : 450; };
   async function animateEvent(ev) {
     const tile = ev.tile;
     const tEl = railEls.nodeEls.get(tile);
@@ -498,6 +507,7 @@ export async function mountLine(app, params = {}) {
     rowv.tott('thinking'); later(() => rowv.tott('idle'), 1800);
     if (res.tired) app.say('line.tired'), rowv.tott('dizzy'), later(() => rowv.tott('idle'), 1300);
     else if (bonusOn) app.say('bonus.differs');
+    else if (P.n === 19 && step() > 0 && !story.cur?.beltSaid) { if (story.cur) story.cur.beltSaid = true; app.say('p19.hint'); }
     else if (!closeSaid) { closeSaid = true; app.say('line.close'); }
 
   }
@@ -619,7 +629,7 @@ export async function mountLine(app, params = {}) {
     const nodes = []; const collect = (list) => list.forEach((n) => { nodes.push(n); if (n.body) collect(n.body); if (n.yes) { collect(n.yes); collect(n.no); } }); collect(preview.tree);
     const rr = renderTree(doc, body, preview.tree, { lookWord: lookName });
     rr.nodeEls.forEach((e2, n) => { e2.classList.add('ghostt'); if (n._n) e2.insertAdjacentHTML('beforeend', `<b class="gnum">${n._n}</b>`); });
-    const doit = tablet(doc, { label: 'Do it for me', icon: 'hand', kind: 'row', name: 'doit', onPress: () => doItForMe() }); hintPanel.append(doit);
+    const doit = tablet(doc, { label: 'Show me', aria: 'Do it for me', icon: 'hand', kind: 'row', name: 'doit', w: 150, onPress: () => doItForMe() }); hintPanel.append(doit);
     let n = 0; for (const e of g.edits) { n += 1; if (e.type !== 'insert' && n <= 9) ghostFor(e, n); }
   }
   async function doItForMe() {
@@ -646,6 +656,7 @@ export async function mountLine(app, params = {}) {
   function hangOnWall() {
     if (busy() || !free) return;
     const pats = S.free.patterns; const entry = { rail: rail.text(), row: freeRow };
+    if (pats.some((p) => p.rail === entry.rail && p.row === entry.row)) { app.sfx.cue('tock'); app.say('wall.dup'); return; }
     const arr = [...pats]; if (arr.length >= 6) arr.shift(); arr.push(entry);
     S.free.patterns = arr; app.save(); app.sfx.cue('seal'); app.say('wall.say');
   }
@@ -676,7 +687,7 @@ export async function mountLine(app, params = {}) {
     swatch: (lk) => centre(el.querySelector(`.pop [data-look="${lk}"]`)),
     toy: (i) => centre(rowv.cellEl(i)),
     startAction: { play: () => bPlay.click() },
-    destroy() { destroyed = true; timers.forEach(clearTimeout); bd.destroy(); abort = true; resume?.(); window.removeEventListener('resize', onResize); clearInterval(idleTimer); winObserver?.disconnect(); },
+    destroy() { destroyed = true; clearTimeout(nudgeT); timers.forEach(clearTimeout); bd.destroy(); abort = true; resume?.(); window.removeEventListener('resize', onResize); clearInterval(idleTimer); winObserver?.disconnect(); },
     start() { layoutAll(); },
   };
   function clampPt(x, y) { return { x: Math.round(x), y: Math.round(y) }; }
@@ -685,6 +696,15 @@ export async function mountLine(app, params = {}) {
   window.addEventListener('resize', onResize);
   const winObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const w = win.clientWidth, hh = win.clientHeight; if (w && hh && (w !== lastWin[0] || hh !== lastWin[1])) { lastWin[0] = w; lastWin[1] = hh; rowv.size(w, hh); measureCarets(); } }) : null;
   const lastWin = [0, 0]; winObserver?.observe(win);
+  // a first quiet nudge, never a penalty: after six seconds of nothing, the pot the Order asks for pulses (puzzles 1 and 2)
+  let nudgeT = 0;
+  const nudge = () => {
+    clearTimeout(nudgeT); chestEl.querySelectorAll('.nudge').forEach((n) => n.classList.remove('nudge', 'pulsering'));
+    if (!P || replay || solved || (P.n !== 1 && P.n !== 2)) return;
+    const want = rail.size() === 0 ? (P.n === 1 ? 'Pr' : 'Pb') : P.n === 2 && rail.text() === 'Pb' ? 'n' : null;
+    if (!want) return;
+    nudgeT = setTimeout(() => { if (!destroyed && !busy()) chestEl.querySelector(`[data-tile="${want}"]`)?.classList.add('nudge', 'pulsering'); }, 6000);
+  };
   const idleTimer = setInterval(() => {
     if (destroyed || running || document.hidden) return;
     if (performance.now() - lastActivity > 25000 && idleCount < 2) { idleCount += 1; lastActivity = performance.now(); rowv.tott('thinking'); later(() => rowv.tott('idle'), 1600); }
@@ -702,6 +722,7 @@ export async function mountLine(app, params = {}) {
     if (!replay) app.setAt({ scene: 'line', puzzle: P.id });
     if (!app.params.silentIntro) later(() => { app.say(`p${num2(P.n)}.intro`); if (P.n === 17 && story.choice.chip === 'sent') app.sayLater([`p17.intro`, 'p17.chip']); }, 250);
   } else app.say('freeline.say');
+  nudge();
   if (hintLevel && P && !solved) later(showHint, 200);
   if (params.watch) { later(() => { if (!destroyed) doPlay(); }, 1100); }
   if (params.pattern) { freeRow = params.pattern.row; rail.load(params.pattern.rail); app.freeRow = freeRow; drawRail(); resetRow(); later(() => doPlay(), 1100); }

@@ -135,13 +135,13 @@ export async function mountRest(app, params) {
   const sleighHost = h(doc, 'div', 'sleighhost big'); sleighHost.innerHTML = sleighSvg(loadedParcels(story), { seat: story.choice.seat === 'toy' ? story.choice.seatToy : 'empty', extras: S.sleigh.extras, spare: story.choice.spare === 'gave', width: 560, chipped: story.choice.chip === 'sent' && !story.done['returned-toys'] });
   const tabs = h(doc, 'div', 'resttabs');
   const stay = tablet(doc, { label: 'Stay and look', icon: 'watch', kind: 'big rest', name: 'rest-stay', onPress: () => app.go('sleigh', { ret: { scene: 'rest', params: { night, ending, noPause: true } }, night, ending }) });
-  const nextN = ending ? tablet(doc, { label: 'Begin the story again', icon: 'next', kind: 'big rest', name: 'rest-next', onPress: () => app.go('title', { confirm: true }) }) : night < 6 ? tablet(doc, { label: 'Next night', icon: 'next', kind: 'big rest', name: 'rest-next', onPress: () => { app.goDest(nextNightTalk(night)); } }) : null;
+  const nextN = ending ? tablet(doc, { label: 'Begin again', icon: 'next', kind: 'big rest', name: 'rest-next', onPress: () => app.go('title', { confirm: true }) }) : night < 6 ? tablet(doc, { label: 'Next night', icon: 'next', kind: 'big rest', name: 'rest-next', onPress: () => { app.goDest(nextNightTalk(night)); } }) : null;
   const free = tablet(doc, { label: 'Free play', icon: 'bench', kind: 'big rest', name: 'rest-free', onPress: () => app.go('hub') });
   tabs.append(stay, ...(nextN ? [nextN] : []), free);
   let pause = null;
   kit.el.append(sleighHost, strip, tabs);
   if (nextN && ending) nextN.addEventListener('pointerdown', (e) => { e.stopPropagation(); }, true);
-  if (ending) { nextN.replaceWith((() => { const b = tablet(doc, { label: 'Begin the story again', icon: 'next', kind: 'big rest', name: 'rest-next', onPress: () => app.go('title', { confirm: true }) }); return b; })()); }
+  if (ending) { nextN.replaceWith((() => { const b = tablet(doc, { label: 'Begin again', icon: 'next', kind: 'big rest', name: 'rest-next', onPress: () => app.go('title', { confirm: true }) }); return b; })()); }
   app.setAt({ scene: 'rest', night });
   if (params.ending) app.sayLater(['end.11']);
   else {

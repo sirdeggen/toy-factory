@@ -111,3 +111,19 @@ test('the chain line says what the board shows: the stages multiply, the chain o
   assert.match(LINES['p16.done'].text, /turn together/);
   assert.doesNotMatch(LINES['p16.done'].text, /speeds multiply/);
 });
+
+test('Continue says where she will land, in plain words, for every kind of place', async () => {
+  const { continueLabel } = await import('../src/games/toy-factory/story.js');
+  const s = story(); s.started = true;
+  assert.equal(continueLabel(s), 'The story begins');
+  s.at = { scene: 'talk', night: 1, beat: 2, puzzle: null, key: 'open1' };
+  assert.equal(continueLabel(s), 'Night 1: the opening');
+  s.at = { scene: 'line', night: 1, beat: 0, puzzle: 'six-dots', key: null };
+  assert.equal(continueLabel(s), 'Night 3: Six dots');
+  for (const p of PUZZLES.filter((x) => x.ch <= 2)) s.done[p.id] = { rail: null, gears: null, ribbon: null, shown: false };
+  s.at = { scene: 'load', night: 2, beat: 0, puzzle: null, key: null };
+  assert.equal(continueLabel(s), 'Night 2: loading the sleigh');
+  s.at = { scene: 'rest', night: 2, beat: 0, puzzle: null, key: null };
+  assert.equal(continueLabel(s), 'Night 2: a rest');
+  s.ended = true; assert.equal(continueLabel(s), 'The story so far');
+});

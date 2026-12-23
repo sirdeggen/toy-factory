@@ -14,7 +14,7 @@ export function hud(app, { title = '', sub = '', hint = false, read = true, onHi
   const right = h(doc, 'div', 'right');
   if (back) right.append(tablet(doc, { label: 'Back', icon: 'back', name: 'back', onPress: () => { app.sfx.cue('tock'); back(); } }));
   if (hint) right.append(tablet(doc, { label: 'Hint', icon: 'hint', name: 'hint', onPress: () => { app.sfx.cue('hint'); onHint?.(); } }));
-  if (read) right.append(tablet(doc, { label: 'Read again', icon: 'read', name: 'read', onPress: () => app.readAgain() }));
+  if (read) right.append(tablet(doc, { label: 'Repeat', aria: 'Read again', icon: 'read', name: 'read', onPress: () => app.readAgain() }));
   const voice = tablet(doc, { label: 'Voice', icon: 'voice', name: 'voice', onPress: () => { app.toggle('voice'); sync(); } });
   const sound = tablet(doc, { label: 'Sound', icon: 'sound', name: 'sound', onPress: () => { app.toggle('sound'); sync(); } });
   const sync = () => { voice.classList.toggle('off-state', !app.S.set.voice); sound.classList.toggle('off-state', !app.S.set.sound); voice.setAttribute('aria-pressed', String(app.S.set.voice)); sound.setAttribute('aria-pressed', String(app.S.set.sound)); };

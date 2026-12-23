@@ -635,3 +635,21 @@
 @media (max-aspect-ratio: 1/1) { .hub .hubobjs { top: 160px; bottom: calc(480px + var(--si-b)); } }
 @media (max-width: 600px) { .hub .hubobjs { top: 90px; bottom: calc(110px + var(--si-b)); } }
 @media (max-width: 600px) { .hub .hubfigs { display: none !important; } .hub .hubobjs { top: 96px; } }
+/* the bench on a phone: five single rows of 64 px tablets that all fit the frame */
+@media (max-width: 600px) {
+  .lathe.frame { top: 84px; height: 190px; } .lathe .swing svg { width: 170px; }
+  .benchctl.frame { top: 282px; bottom: calc(86px + var(--si-b)); padding: 18px 6px 6px; gap: 3px; justify-content: flex-start; }
+  .benchctl .crow { flex-wrap: nowrap; gap: 4px; justify-content: center; }
+  .benchctl .tab.big, .benchctl .tab.big.flowtab { --w: 104px; --h: 64px; flex-direction: column; font-size: 15px; padding: 2px; gap: 0; }
+  .benchctl .tab.big svg { width: 28px; height: 28px; }
+  .benchctl .tab.col { --w: 78px; --h: 64px; font-size: 15px; }
+  .benchctl .crow.motifs .tab { --w: 80px; --h: 64px; font-size: 15px; }
+  .benchctl .tab.primary { --w: 150px; --h: 64px; font-size: 18px; }
+  .benchctl .acts { width: 100%; justify-content: center; margin-top: 2px; }
+}
+.benchctl .tab.big.flowtab { font-size: 15px; }
+@media (min-width: 601px) and (min-aspect-ratio: 1/1) {
+  .benchctl.frame { padding: 24px 18px 14px; gap: 4px; }
+  .benchctl .tab.big { --h: 72px; } .benchctl .tab.col { --h: 64px; } .benchctl .tab.primary { --h: 72px; font-size: 22px; }
+  .benchctl .acts { gap: 8px; }
+}

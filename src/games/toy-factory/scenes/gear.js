@@ -260,7 +260,7 @@ export async function mountGear(app, params = {}) {
     board.goals.forEach((gl) => ring(gl.peg)); ring(first.peg, first.type === 'remove');
     const ghost = (e, n) => { const [px, py] = posOf(e.peg); if (e.type === 'add') layer.insertAdjacentHTML('beforeend', `<g class="hintg" opacity=".55" transform="translate(${px} ${py})">${gearSvg(teethOf(e.r), e.r * geo.u, { face: FACE[e.r], tooth: Math.max(4, geo.u * 0.15) })}<circle r="13" cx="${e.r * geo.u * 0.6}" cy="${-e.r * geo.u * 0.6}" fill="#F6D77A" stroke="#0E0B0F" stroke-width="2"/><text x="${e.r * geo.u * 0.6}" y="${-e.r * geo.u * 0.6 + 5}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="14" fill="#0E0B0F">${n}</text></g>`); else ring(e.peg, true); };
     if (hint === 2) { ghost(first, 1); showTapHint(first); }
-    if (hint >= 3) { hintEdits.forEach((e, i) => ghost(e, i + 1)); hintInfo.replaceChildren(tablet(doc, { label: 'Do it for me', icon: 'hand', kind: 'row', name: 'doit', onPress: () => doItForMe() })); }
+    if (hint >= 3) { hintEdits.forEach((e, i) => ghost(e, i + 1)); hintInfo.replaceChildren(tablet(doc, { label: 'Show me', aria: 'Do it for me', icon: 'hand', kind: 'row', name: 'doit', w: 150, onPress: () => doItForMe() })); }
 
   }
   function showTapHint(e) { const b = pegLayer.querySelector(`[data-peg="${e.peg}"]`); b?.classList.add('hint'); b?.setAttribute('data-hintedit', e.type); }
