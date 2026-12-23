@@ -31,16 +31,17 @@ export function createRowView(app, { order = true, editable = false } = {}) {
     ghostEl: (i) => gcells.children[i] || null,
     /** Lay out for a window of this size. */
     size(W, Hh, { reserve = 0 } = {}) {
-      u = clamp((Hh - 10) / 292, 0.55, 1.35);
+      u = clamp((Hh - 8) / 308, 0.55, 1.7);
       // Audrey has a column of her own on the right, outside the row, the order card and the belt's toys
-      const A = W >= 560 ? Math.round(clamp(Math.min(Hh * 0.8, W * 0.2), 130, 250)) : 0;
+      const tall = typeof innerHeight === 'number' && innerHeight > innerWidth;
+      const A = W >= 560 ? Math.round(clamp(tall ? Math.min(Hh * 0.55, W * 0.3) : Math.min(Hh * 0.8, W * 0.2), 130, 270)) : 0;
       const col = A ? Math.round(A * 0.66 + 10) : reserve;
       const Wr = W - col;
-      cell = Math.max(36, Math.min(104 * Math.max(1, u * 0.95), (Wr - 48) / Math.max(1, count)));
-      const toy = Math.min(cell, 100 * u);
+      cell = Math.max(36, Math.min(112 * Math.max(1, u * 0.98), (Wr - 48) / Math.max(1, count)));
+      const toy = Math.min(cell, 116 * u);
       el.style.setProperty('--u', u.toFixed(3)); el.style.setProperty('--cell', `${cell.toFixed(1)}px`); el.style.setProperty('--toy', `${toy.toFixed(1)}px`);
       aud.hidden = !A; aud.style.setProperty('--aud', `${A}px`); el.style.setProperty('--col', `${col}px`);
-      el.style.setProperty('--ghost', `${Math.min(cell * 0.78, 56 * u).toFixed(1)}px`); el.style.setProperty('--rowl', `${((Wr - count * cell) / 2).toFixed(1)}px`); el.style.setProperty('--rown', String(count));
+      el.style.setProperty('--ghost', `${Math.min(cell * 0.86, 66 * u).toFixed(1)}px`); el.style.setProperty('--rowl', `${((Wr - count * cell) / 2).toFixed(1)}px`); el.style.setProperty('--rown', String(count));
       ord.classList.toggle('tight', (Wr - count * cell) / 2 < 92);
       view.setP(p, false);
     },
@@ -86,7 +87,12 @@ export function createRowView(app, { order = true, editable = false } = {}) {
     },
     glad() { aud.innerHTML = audreySvg(240, 'glad'); setTimeout(() => { aud.innerHTML = audreySvg(240, 'idle'); }, 1800); view.tott('glad'); carriage.classList.add('hop'); setTimeout(() => carriage.classList.remove('hop'), 260); },
     cogTurn() { carriage.classList.remove('cog'); void carriage.offsetWidth; carriage.classList.add('cog'); },
-    paintStroke(i) { const c = toys.children[i]; if (!c) return; c.classList.remove('wipe'); void c.offsetWidth; c.classList.add('wipe'); },
+    paintStroke(i) {
+      const c = toys.children[i]; if (!c) return; c.classList.remove('wipe'); void c.offsetWidth; c.classList.add('wipe');
+      // a splash of the paint that just went on, and the brush dips
+      c.querySelector('.splash')?.remove(); const sp = h(doc, 'i', 'splash'); c.append(sp); requestAnimationFrame(() => { sp.dataset.c = (c.dataset.toy || '')[1] || '.'; }); setTimeout(() => sp.remove(), 700);
+      carriage.classList.remove('dab'); void carriage.offsetWidth; carriage.classList.add('dab'); setTimeout(() => carriage.classList.remove('dab'), 520);
+    },
     pulse(i, on = true) { const c = toys.children[i]; c?.classList.toggle('hintring', on); },
     editable,
   };

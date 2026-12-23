@@ -90,12 +90,20 @@ export async function mountLine(app, params = {}) {
   const fly = h(doc, 'div', 'fly'); fly.hidden = true;
   const space = h(doc, 'div', 'hudspace');
   el.append(H.el, space, win, ln.el, railbox, lower, hintPanel, fly);
-  app.setSink((line) => ln.set(line));
+  // on a wide screen the spoken line is written in the banner (the window gets the strip's height); when a line would
+  // not fit in two lines there, the strip comes back for as long as that line is up, so that no line is ever cut
+  const fitLine = () => {
+    const wide = H.btext.offsetParent !== null && getComputedStyle(H.btext).display !== 'none';
+    const over = wide && H.btext.scrollHeight > H.btext.clientHeight + 3;
+    el.classList.toggle('stripon', over); if (wide || over) layoutAll();
+  };
+  app.setSink((line) => { ln.set(line); H.setLine(line); el.classList.remove('stripon'); if (line) requestAnimationFrame(fitLine); });
 
   // the chest
   const tileCodes = chest.filter((c) => !['rep', 'if', 'end'].includes(c));
   tileCodes.forEach((c) => shelfA.append(tileEl(doc, c)));
   const frames = chest.filter((c) => ['rep', 'if', 'end'].includes(c));
+  chestEl.classList.toggle('one', !(frames.length || hasStop));
   if (frames.length || hasStop) {
     frames.forEach((c) => shelfB.append(tileEl(doc, c)));
     if (hasStop) shelfB.append(tileEl(doc, 'stop'));
@@ -117,9 +125,8 @@ export async function mountLine(app, params = {}) {
   const bShuffle = tablet(doc, { label: 'Shuffle', icon: 'shuffle', name: 'shuffle', kind: 'sm', onPress: () => shuffleRow() });
   const bShelf = tablet(doc, { label: 'My shelf', icon: 'bench', name: 'fromshelf', kind: 'sm', onPress: () => rowFromShelf() });
   const crow1 = h(doc, 'div', 'crow1'); const crow2 = h(doc, 'div', 'crow2');
-  crow1.append(bUndo, bClear);
+  crow1.append(bUndo, bClear, bHand);
   if (hasStepFast) crow1.append(bFast, bStep);
-  crow2.append(bHand);
   const slot = h(doc, 'div', 'cslot'); if (gearbox) slot.append(bGear);
   slot.append(bAnother, bTeach, bWall);
   crow2.append(slot, bPlay, bNext);
@@ -171,7 +178,7 @@ export async function mountLine(app, params = {}) {
     free.querySelectorAll(':scope > .gslot').forEach((g) => g.remove());
     const nat = free.scrollWidth, natH = free.scrollHeight;
     let k = Math.min(1, box / Math.max(1, nat));
-    const phone = innerWidth < 600; const room = (el.clientHeight || 700) - (phone ? 80 : 92) - (phone ? 150 : 160) - (ln.el.offsetHeight || 46) - (lower.offsetHeight || 170) - 28 - (phone ? 30 : 60);
+    const phone = innerWidth < 600; const room = (el.clientHeight || 700) - (phone ? 80 : 92) - (phone ? 150 : 160) - (ln.el.offsetParent ? ln.el.offsetHeight : 0) - (lower.offsetHeight || 170) - 28 - (phone ? 30 : 60);
     // prefer a 200 px window; give it up (down to 160 px) only to keep the tiles at 88 percent or more
     const kw = k; const k200 = Math.max(90, Math.min(230, room - 40)) / Math.max(1, natH); const k160 = Math.max(90, Math.min(230, room)) / Math.max(1, natH);
     k = Math.min(kw, k200);
@@ -192,7 +199,7 @@ export async function mountLine(app, params = {}) {
     const tw = (railin.querySelector('.tile')?.offsetWidth || chestEl.querySelector('.tile')?.offsetWidth || 72) + 8;
     const n = Math.max(0, Math.min(remaining, Math.floor((room - end - (end ? 8 : 0) + 8) / tw), 12));
     const th = railin.querySelector('.tile')?.offsetHeight || 88;
-    for (let i = 0; i < n; i += 1) list.append(h(doc, 'div', 'gslot', `<svg viewBox="0 0 60 80" aria-hidden="true"><ellipse cx="30" cy="52" rx="22" ry="25"/><circle cx="30" cy="22" r="14"/><path d="M12 48 Q30 58 48 48"/></svg><b>${used + i + 1}</b>`, { 'aria-hidden': 'true' }));
+    for (let i = 0; i < n; i += 1) list.append(h(doc, 'div', 'gslot', `<b>${used + i + 1}</b>`, { 'aria-hidden': 'true' }));
     list.querySelectorAll(':scope > .gslot').forEach((g) => { g.style.height = `${th}px`; g.style.width = `${tw - 8}px`; });
   }
   function drawRail() {
