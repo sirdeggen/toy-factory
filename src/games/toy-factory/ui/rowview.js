@@ -22,6 +22,11 @@ export function createRowView(app, { order = true, editable = false } = {}) {
   const belt = h(doc, 'div', 'belt');
   const aud = h(doc, 'div', 'audrey-peek', audreySvg(240, 'idle'));
   el.append(rack, aud, carriage, ord, toys, belt);
+  const pendingSplash = new Map();
+  const splash = (i) => {
+    const c = toys.children[i]; const tone = pendingSplash.get(i); pendingSplash.delete(i); if (!c) return;
+    c.querySelector('.splash')?.remove(); const sp = h(doc, 'i', 'splash', '', { 'data-c': tone || (c.dataset.toy || '')[1] || '.' }); c.append(sp); setTimeout(() => sp.remove(), 700);
+  };
   let count = 0; let shown = []; let ghostShown = []; let u = 1; let cell = 100; let p = 0; let tottState = 'idle';
   const view = {
     el, toys, carriage,
@@ -64,6 +69,7 @@ export function createRowView(app, { order = true, editable = false } = {}) {
         c.setAttribute('aria-label', describeToy(t)); c.dataset.toy = show(t);
         if (animate.includes(i) && shown[i] !== undefined) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
         shown[i] = sig;
+        if (pendingSplash.has(i)) splash(i);
       });
     },
     setOrder(want) {
@@ -87,10 +93,12 @@ export function createRowView(app, { order = true, editable = false } = {}) {
     },
     glad() { aud.innerHTML = audreySvg(240, 'glad'); setTimeout(() => { aud.innerHTML = audreySvg(240, 'idle'); }, 1800); view.tott('glad'); carriage.classList.add('hop'); setTimeout(() => carriage.classList.remove('hop'), 260); },
     cogTurn() { carriage.classList.remove('cog'); void carriage.offsetWidth; carriage.classList.add('cog'); },
-    paintStroke(i) {
+    paintStroke(i, tone = null) {
       const c = toys.children[i]; if (!c) return; c.classList.remove('wipe'); void c.offsetWidth; c.classList.add('wipe');
-      // a splash of the paint that just went on, and the brush dips
-      c.querySelector('.splash')?.remove(); const sp = h(doc, 'i', 'splash'); c.append(sp); requestAnimationFrame(() => { sp.dataset.c = (c.dataset.toy || '')[1] || '.'; }); setTimeout(() => sp.remove(), 700);
+      // a splash of what just went on (the toy's own colour, cream for a dab, gold for a flower), and the brush dips;
+      // the cell is redrawn right after this call, so the splash is added once more by setRow
+      pendingSplash.set(i, tone);
+      requestAnimationFrame(() => { if (pendingSplash.has(i)) splash(i); });
       carriage.classList.remove('dab'); void carriage.offsetWidth; carriage.classList.add('dab'); setTimeout(() => carriage.classList.remove('dab'), 520);
     },
     pulse(i, on = true) { const c = toys.children[i]; c?.classList.toggle('hintring', on); },

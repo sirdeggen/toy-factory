@@ -66,7 +66,7 @@ export function createApp(root, { audio = null, onHome = () => {}, scenes, stora
     app.save();
     setTimeout(() => {
       app.sfx.cue('seal');
-      const t = h(doc, 'div', `seal-toast${app.scene?.el?.classList.contains('talkscene') ? ' low' : ''}`, `<span>${word}</span>`);
+      const t = h(doc, 'div', `seal-toast${app.scene?.el?.classList.contains('talkscene') && !app.scene.el.querySelector('.loadstrip') ? ' low' : ''}`, `<span>${word}</span>`);
       host.append(t); setTimeout(() => t.remove(), 3200);
     }, delay);
     return true;

@@ -51,7 +51,7 @@ export async function mountSleigh(app, params = {}) {
   const wall = tablet(doc, { label: 'Wall', icon: 'wall', kind: 'big', name: 'hub:wall', onPress: () => app.go('wall', { ret: params.ret, night: params.night, ending: params.ending }) });
   const bar = h(doc, 'div', 'visitbar'); bar.append(back, wall);
   const stack = h(doc, 'div', 'visitstack'); stack.append(list);
-  const hookbar = h(doc, 'div', 'hookbar', '<span class="hlab">My toys</span>'); hookbar.append(tray, h(doc, 'span', 'hlab', 'Hooks'), hooks); hookbar.hidden = !(S.free.shelf.length || S.sleigh.extras.length);
+  const hookbar = h(doc, 'div', 'hookbar'); const group = (name, body) => { const g = h(doc, 'div', 'hgroup'); g.append(h(doc, 'span', 'hlab', name), body); return g; }; hookbar.append(group('My toys', tray), group('Hooks', hooks)); hookbar.hidden = !(S.free.shelf.length || S.sleigh.extras.length);
   kit.el.append(strip, host, hookbar, stack, bar);
   kit.setFigures(['tott', 'audrey', 'ylva'], 'glad'); kit.figs.classList.add('visitfigs'); kit.el.classList.toggle('hashooks', !hookbar.hidden);
   function render() { draw(); drawHooks(); tray.classList.toggle('placing', !!placing); hooks.classList.toggle('placing', !!placing); }

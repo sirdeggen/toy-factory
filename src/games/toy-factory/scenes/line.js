@@ -272,7 +272,7 @@ export async function mountLine(app, params = {}) {
     const idx = r.p === liveP && code !== 'n' ? liveP : liveP;
     rowv.tott('working');
     const at = code === 'n' ? liveP - step() : liveP;
-    if (code === 'n') { rowv.cogTurn(); rowv.setP(liveP); } else { rowv.paintStroke(at); }
+    if (code === 'n') { rowv.cogTurn(); rowv.setP(liveP); } else { rowv.paintStroke(at, code === 'd' ? 'd' : code === 'f' ? 'g' : code === 'c' ? 'w' : null); }
     renderRow({ animate: [at] });
    
     drawRail(); save(); updateButtons(); nudge();
@@ -455,7 +455,7 @@ export async function mountLine(app, params = {}) {
     else if (tile.t === 'if') { const yes = look(tile, ev.before[ev.p]); app.sfx.cue(yes ? 'askYes' : 'askNo'); tEl?.classList.add(yes ? 'said-yes' : 'said-no'); }
     else if (['paint', 'dab', 'flower', 'cloth'].includes(tile.t)) {
       app.sfx.cue({ paint: 'paint', dab: 'dab', flower: 'flower', cloth: 'cloth' }[tile.t]);
-      if (ev.p >= 0 && ev.p < ev.after.length) { liveRow = ev.after.map((t) => ({ ...t })); if (tile.t === 'paint') rowv.paintStroke(ev.p); renderRow({ animate: [ev.p] }); }
+      if (ev.p >= 0 && ev.p < ev.after.length) { liveRow = ev.after.map((t) => ({ ...t })); if (tile.t === 'paint') rowv.paintStroke(ev.p); else if (tile.t === 'dab') rowv.paintStroke(ev.p, 'd'); else if (tile.t === 'flower') rowv.paintStroke(ev.p, 'g'); renderRow({ animate: [ev.p] }); }
     } else if (tile.t === 'stop') { /* paused by the caller */ }
 
     await wait(reducedMotion() ? Math.min(delayFor(ev), 160) : delayFor(ev));
