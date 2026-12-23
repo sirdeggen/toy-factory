@@ -1,0 +1,11 @@
+/* the title and its two cards */
+@media (orientation: landscape) and (max-height: 430px) {
+  /* a phone on its side: the three buttons stand in one row, under the sign */
+  .titlebtns { bottom: calc(6px + var(--si-b)); gap: 10px; flex-wrap: nowrap; }
+  .titlebtns .tab.primary { --w: 250px; } .titlebtns .tab.row { --w: 150px; }
+  .notecard { height: calc(100% - 12px); padding: 24px 22px 18px; }
+  .notecard h2 { font-size: 26px; margin-bottom: 4px; }
+  .notecard .closebtn { --w: 64px; --h: 56px; right: 14px; top: 14px; }
+  .notecard .notebody { margin-right: 76px; font-size: 18px; }
+  .confirmcard { padding: 14px 24px 16px; gap: 6px; } .confirmcard .storybook { height: 96px; width: 120px; } .confirmcard .storybook svg { height: 96px; width: auto; }
+}

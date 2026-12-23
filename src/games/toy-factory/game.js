@@ -6,6 +6,7 @@ import './shapes/gear.css';
 import './shapes/hub.css';
 import './shapes/yard.css';
 import './shapes/visit.css';
+import './shapes/title.css';
 import { createApp } from './app.js';
 import { SCENES } from './scenes/index.js';
 import { installHook } from './test-hook.js';

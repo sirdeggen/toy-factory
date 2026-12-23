@@ -8,6 +8,7 @@ import { tottSvg, audreySvg } from '../art/people.js';
 import { goldFlower } from '../art/svg.js';
 import { VOICE_CREDIT } from '../../../sound.js';
 import { continueLabel } from '../story.js';
+import { markScroller } from '../ui/scroll.js';
 
 export async function mountTitle(app, params = {}) {
   const { doc, S } = app;
@@ -56,6 +57,7 @@ export async function mountTitle(app, params = {}) {
     if (overlay) return; screen = 'grownups'; app.sfx.cue('tock');
     overlay = h(doc, 'div', 'overlay');
     const card = h(doc, 'div', 'notecard frame', `<h2>For grown-ups</h2><div class="notebody"><h3>What this teaches</h3><p>First programming without a screen full of code: a sequence of steps (order matters), loops (repeat), a question that picks what happens (if), and finding a mistake by stepping through (debugging). Toy attributes (kind, colour, marks) are the data. Gears: touching gears turn opposite ways, idlers, tooth ratio and speed, chains. It also practises close comparison with a picture, and mending.</p><h3>A question to talk about</h3><p>"Which tile did Tott need twice? Could one tile do the job of two?" or "What happens if you swap two tiles?"</p><h3>Something to do away from the screen</h3><p>Wrap something small in paper for someone, or sort a handful of buttons by colour, then by size, saying the rule aloud. A real pair of gears (two jar lids with cardboard teeth) shows the opposite turning.</p><h3>Credits</h3><p>Code-drawn art, sound and story made for Audrey. Fonts: Berkshire Swash and Andika (SIL Open Font Licence, files in the fonts folder). ${VOICE_CREDIT}</p></div>`);
+    markScroller(card.querySelector('.notebody'));
     const close = tablet(doc, { label: 'Close', icon: 'close', name: 'close', onPress: () => closeOverlay() }); close.classList.add('closebtn');
     card.append(close); overlay.append(card); el.append(overlay);
   }
