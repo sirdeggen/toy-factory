@@ -40,6 +40,7 @@ export async function mountGear(app, params = {}) {
     if (!replay && !cur) story.cur = { id: P.id, rail: '', gears: {}, hint: 0, hand: false, crate: 0 };
   }
   else if (S.free.garden?.gears) placed = { ...S.free.garden.gears };
+  else if (garden) placed = { '7,3': 2 }; // the first visit: one gear already turns beside the crank, so the board is not an empty field of pegs
   const names = P ? LOADS[P.id] || [] : [];
   const night = P ? P.ch : 2;
   const undo = []; let selected = null; let drag = null; let met = false; let solvedAt = 0; let solved = !!(replay && P.kind !== 'both'); let hint = P && !replay && story.cur?.id === P.id ? story.cur.hint : 0;
