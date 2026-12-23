@@ -37,17 +37,19 @@ function lanternPost(g, x, y, u) { g.fillStyle = C.ink; g.fillRect(x - 3 * u, y 
 // ---------------------------------------------------------------------------------------------- the title
 function title(g, W, H, layer) {
   const u = unit(W, H); const port = H > W;
-  const hy = H * (port ? 0.66 : 0.72);
+  const phone = W < 600;
+  const hy = H * (phone ? 0.6 : port ? 0.64 : 0.72);
   if (layer === 'back') {
     sky(g, 0, 0, W, hy + 30, { stars: 190, seed: 21 });
-    moon(g, port ? W * 0.74 : W * 0.76, port ? H * 0.2 : H * 0.23, (port ? 46 : 40) * u);
+    // the moon sits clear of the sign: right of it on a wide screen, in the open sky beside the house on a tall one
+    moon(g, phone ? W * 0.8 : port ? W * 0.82 : W * 0.78, phone ? H * 0.38 : port ? H * 0.31 : H * 0.4, (phone ? 34 : port ? 46 : 40) * u);
     g.fillStyle = C.snow; g.fillRect(0, hy, W, H - hy);
     return;
   }
   pines(g, 0, W, hy - 4 * u, 70 * u, 130 * u, '#16305A', '#2A4F86', 22 * u, 14 * u, 4);
   g.fillStyle = vgrad(g, hy - 120 * u, hy, [[0, 'rgba(42,79,134,0)'], [1, 'rgba(42,79,134,.6)']]); g.fillRect(0, hy - 120 * u, W, 120 * u);
   // the workshop
-  const hx = port ? W * 0.45 : W * 0.43, hw = (port ? 400 : 360) * u, hh = (port ? 280 : 270) * u;
+  const hx = phone ? W * 0.5 : port ? W * 0.46 : W * 0.43, hw = (phone ? 330 : port ? 400 : 360) * u, hh = (phone ? 220 : port ? 280 : 270) * u;
   glow(g, hx, hy - 30 * u, 280 * u, '246,215,122', 0.16);
   pines(g, hx - hw * 0.9, hx + hw * 0.9, hy + 8 * u, 90 * u, 150 * u, C.pine, C.pineHi, 34 * u, 20 * u, 31);
   snowGround(g, 0, W, hy, H - hy, 8);
@@ -57,11 +59,13 @@ function title(g, W, H, layer) {
   footprints(g, W * 0.12, H * 0.9, 6, 22 * u, -8 * u);
   nearPines(g, W, hy + 40 * u, u);
   // the sleigh with parcels, a lantern post
-  const sx = port ? W * 0.2 : W * 0.8, sy = port ? H * 0.9 : H * 0.8;
-  sleighShape(g, sx, sy, (port ? 1.05 : 0.95) * u);
+  const sx = phone ? W * 0.24 : port ? W * 0.2 : W * 0.8, sy = phone ? H * 0.745 : port ? H * 0.835 : H * 0.8;
+  sleighShape(g, sx, sy, (phone ? 0.78 : port ? 1.05 : 0.95) * u);
   const gifts = [[-40, -30, C.sky], [-8, -38, '#6E4F6E'], [26, -30, C.red], [-22, -66, C.gold]];
   gifts.forEach(([dx, dy, col], i) => { const gx = sx + dx * u, gy = sy + dy * u; g.fillStyle = col; rrect(g, gx - 14 * u, gy - 12 * u, 28 * u, 22 * u, 4); g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2.4; g.stroke(); g.fillStyle = C.cream; g.fillRect(gx - 2 * u, gy - 12 * u, 4 * u, 22 * u); if (i === 3) rosette(g, gx, gy - 12 * u, 6 * u); });
-  lanternPost(g, port ? W * 0.62 : W * 0.66, hy + 70 * u, u);
+  lanternPost(g, phone ? W * 0.82 : port ? W * 0.64 : W * 0.66, hy + (phone ? 40 : 70) * u, u);
+  // a drift of painted snow under the buttons, so they stand on something
+  const bandH = phone ? 190 : port ? 130 : 120; g.fillStyle = vgrad(g, H - bandH - 30, H, [[0, 'rgba(191,224,240,0)'], [0.4, '#C9DDEC'], [1, '#9DBAD2']]); g.beginPath(); g.moveTo(0, H - bandH + 10); g.quadraticCurveTo(W * 0.25, H - bandH - 22, W * 0.5, H - bandH + 4); g.quadraticCurveTo(W * 0.78, H - bandH + 28, W, H - bandH - 8); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 3; g.stroke();
   grain(g, 0, 0, W, H, 0.06);
 }
 

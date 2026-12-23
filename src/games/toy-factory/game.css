@@ -307,7 +307,7 @@
 .titlescene .brackets i { position: absolute; top: 28px; width: 12px; height: 78px; background: linear-gradient(90deg, var(--lacq-hi), #0A070C); border: 2px solid var(--ink); border-radius: 4px; }
 .titlescene .sign { position: absolute; left: 150px; top: 100px; width: 440px; height: 120px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; z-index: 5; }
 .titlescene .brackets { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-.titlescene .sign h1 { margin: 0; font: 400 64px/1 var(--display); color: var(--gold-hi); text-shadow: var(--txt-ink), 0 4px 0 var(--gold-lo); white-space: nowrap; }
+.titlescene .sign h1 { margin: 0; flex: 1; text-align: center; font: 400 64px/1 var(--display); color: var(--gold-hi); text-shadow: var(--txt-ink), 0 4px 0 var(--gold-lo); white-space: nowrap; }
 .titlescene .sign .rose svg { display: block; }
 .titlescene .friends { position: absolute; left: 12px; bottom: 118px; width: 330px; height: 230px; pointer-events: none; z-index: 4; }
 .titlescene .friends .f { position: absolute; bottom: 0; filter: drop-shadow(0 6px 0 rgba(0,0,0,.3)); }
@@ -328,12 +328,19 @@
 .notecard h3 { margin: 14px 0 4px; font: 400 21px var(--display); color: var(--gold); } .notecard p { margin: 0; }
 .notecard .closebtn { position: absolute; right: 22px; top: 22px; }
 @media (max-aspect-ratio: 1/1) {
-  .titlescene .sign { left: 104px; top: 330px; width: 560px; height: 150px; }
-  .titlescene .sign h1 { font-size: 56px; }
-  .titlescene .friends { left: auto; right: 6px; bottom: 150px; width: 260px; transform: scale(.9); transform-origin: right bottom; }
+  .titlescene .sign { left: 50%; margin-left: -300px; top: 112px; width: 600px; height: 138px; }
+  .titlescene .sign h1 { font-size: 64px; }
+  .titlescene .friends { left: auto; right: 14px; bottom: 150px; width: 300px; transform: none; }
   .titlebtns { bottom: calc(24px + var(--si-b)); }
 }
-@media (max-width: 600px) { .titlescene .sign { left: 5%; width: 90%; top: 22%; height: 100px; } .titlescene .sign h1 { font-size: 34px; } .titlescene .sign .rose { display: none; } }
+@media (max-width: 600px) {
+  .titlescene .sign { left: 3%; margin-left: 0; width: 94%; top: 92px; height: 96px; padding: 0 10px; }
+  .titlescene .sign h1 { font-size: 40px; flex: 1; text-align: center; } .titlescene .sign .rose svg { width: 30px; height: 30px; }
+  .titlescene .toprow { gap: 6px; }
+  .titlescene .friends { right: 4px; bottom: 214px; width: 230px; height: 210px; transform: scale(.82); transform-origin: right bottom; }
+  .titlebtns { bottom: calc(16px + var(--si-b)); gap: 8px; }
+  .titlebtns .tab.primary { --w: min(100%, 352px); order: -1; } .titlebtns .tab.row { --w: 168px; }
+}
 
 /* ---- run, choice, load, rest */
 .runbelt { position: absolute; left: 0; right: 0; bottom: calc(250px + var(--si-b)); height: 70px; background: linear-gradient(180deg, #2C2230, #0E0B0F 60%); border-top: 3px solid var(--gold); border-bottom: 3px solid var(--gold-lo); z-index: 4; overflow: visible; }
@@ -568,3 +575,10 @@
 .gfigs .gf { width: var(--fs, 150px); height: var(--fs, 150px); display: block; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .4)); }
 .gfigs .gf svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .gearscene .svghost { z-index: 2; pointer-events: none; }
+@media (max-aspect-ratio: 1/1) {
+  .scene.titlescene .friends { left: auto; right: 10px; bottom: 150px; width: 420px; height: 300px; }
+}
+@media (max-width: 600px) {
+  .scene.titlescene .friends { right: 0; bottom: 206px; width: 420px; height: 300px; transform: scale(.62); transform-origin: right bottom; }
+  .scene.titlescene .friends .tott { left: 230px; }
+}

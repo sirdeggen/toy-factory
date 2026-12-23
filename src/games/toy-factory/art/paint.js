@@ -149,19 +149,24 @@ export function sky(g, x, y, w, h, { seed = 11, stars = 150, top = '#060D1E', mi
   g.globalAlpha = 1;
 }
 /** Three flat aurora ribbons: a sine-sum lower edge, an upper edge 26 to 50 px higher, an ink outline and a bright line. */
+// Curtains of light: hundreds of vertical rays that hang up from a bright hem which waves across the sky. Each ray is one
+// scaled rectangle with the same unit gradient, so the whole sky is cheap enough to redraw twenty times a second.
 export function aurora(g, x, y, w, h, phase = 0, { alphaK = 1 } = {}) {
+  const hex = (c, a) => { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
   AURORA.forEach(([deep, edge], k) => {
-    const base = [0.62, 0.74, 0.48][k], amp = [h * 0.07, h * 0.06, h * 0.05][k], a = [0.92, 0.8, 0.7][k] * alphaK;
-    const ys = [], ls = []; const step = Math.max(3, w / 220);
-    for (let xx = 0; xx <= w + step; xx += step) {
-      ys.push(y + h * base + Math.sin(xx * 0.007 + base * 9 + phase) * amp + Math.sin(xx * 0.019 + 2 - phase * 1.3) * amp * 0.3);
-      ls.push(h * 0.12 + h * 0.07 * Math.sin(xx * 0.012 + base * 5 + phase * 0.7) + h * 0.03 * Math.sin(xx * 0.031));
+    const base = [0.62, 0.74, 0.48][k], amp = [h * 0.07, h * 0.06, h * 0.05][k], a = [0.9, 0.78, 0.66][k] * alphaK;
+    const step = Math.max(2.4, w / 300);
+    g.save();
+    const gr = g.createLinearGradient(0, -1, 0, 0);
+    gr.addColorStop(0, hex(deep, 0)); gr.addColorStop(0.5, hex(deep, 0.5)); gr.addColorStop(0.88, hex(edge, 0.95)); gr.addColorStop(1, hex('#ffffff', 0.9));
+    g.fillStyle = gr;
+    for (let xx = 0, i = 0; xx <= w + step; xx += step, i += 1) {
+      const hem = y + h * base + Math.sin(xx * 0.007 + base * 9 + phase) * amp + Math.sin(xx * 0.019 + 2 - phase * 1.3) * amp * 0.3;
+      const len = h * 0.2 + h * 0.1 * Math.sin(xx * 0.012 + base * 5 + phase * 0.7) + h * 0.045 * Math.sin(xx * 0.031);
+      const ray = 0.5 + 0.5 * Math.sin(i * 1.9 + k * 2.3) * Math.sin(i * 0.43 - phase * 3 + k);
+      g.globalAlpha = a * (0.38 + 0.62 * ray);
+      g.save(); g.translate(x + xx, hem); g.scale(1, len); g.fillRect(0, -1, step + 0.6, 1); g.restore();
     }
-    g.save(); g.globalAlpha = a; g.beginPath(); ys.forEach((yy, i) => (i ? g.lineTo(x + i * step, yy) : g.moveTo(x, yy)));
-    for (let i = ys.length - 1; i >= 0; i -= 1) g.lineTo(x + i * step, ys[i] - ls[i]); g.closePath();
-    g.fillStyle = vgrad(g, y + h * base - h * 0.3, y + h * base + 10, [[0, deep], [1, edge]]); g.fill();
-    g.strokeStyle = C.ink; g.lineWidth = 1.6; g.stroke();
-    g.strokeStyle = '#fff'; g.globalAlpha = a * 0.8; g.lineWidth = 2; g.beginPath(); ys.forEach((yy, i) => (i ? g.lineTo(x + i * step, yy - 3) : g.moveTo(x, yy - 3))); g.stroke();
     g.restore();
   });
 }
