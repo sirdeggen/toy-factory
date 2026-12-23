@@ -198,7 +198,7 @@ export async function mountGear(app, params = {}) {
     trayEl.replaceChildren(...[1, 2, 3].filter((r) => (board.tray[r] || 0) > 0).map((r) => {
       const left = garden ? 99 : (board.tray[r] || 0) - used[r];
       const b = h(doc, 'button', `trayslot${left <= 0 ? ' empty' : ''}${selected?.size === r && !selected.from ? ' sel' : ''}`, '', { type: 'button', 'data-size': String(r), 'aria-label': `${teethOf(r)} tooth gear, ${garden ? 'as many as you like' : `${left} left`}` });
-      const R = [32, 46, 62][r - 1]; b.innerHTML = `<svg width="${R * 2 + 14}" height="${R * 2 + 14}" viewBox="${-R - 7} ${-R - 7} ${R * 2 + 14} ${R * 2 + 14}">${gearSvg(teethOf(r), R, { face: FACE[r], tooth: 3.2 })}</svg>${garden ? '' : `<span class="cnt">${Math.max(0, left)}</span>`}`;
+      const trayK = innerWidth < 600 ? 0.55 : innerHeight > innerWidth ? 0.8 : 1; const R = Math.round([32, 46, 62][r - 1] * trayK); b.innerHTML = `<svg width="${R * 2 + 14}" height="${R * 2 + 14}" viewBox="${-R - 7} ${-R - 7} ${R * 2 + 14} ${R * 2 + 14}">${gearSvg(teethOf(r), R, { face: FACE[r], tooth: 3.2 })}</svg>${garden ? '' : `<span class="cnt">${Math.max(0, left)}</span>`}`;
       return b;
     }));
   }

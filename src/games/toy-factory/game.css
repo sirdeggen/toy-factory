@@ -836,3 +836,4 @@
   .talkscene.talk .figs { padding: 0 8px; gap: 0; justify-content: space-around; }
   .talkscene.talk .fig.n3 { width: 215px !important; height: 215px !important; } .talkscene.talk .fig.n3.audrey { width: 250px !important; height: 250px !important; }
 }
+@media (max-width: 600px) { .gearscene { --gsh: 106px; } .gside .tray { min-height: 96px; padding: 8px; } .gside .goalcard { padding: 20px 14px 8px; min-height: 0; } .gside .goalcard .goalrow { font-size: 15px; } .gstrip { padding: 2px 12px; } .gstrip .stext { padding: 0; } }

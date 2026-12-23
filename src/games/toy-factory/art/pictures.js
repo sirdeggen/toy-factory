@@ -73,13 +73,19 @@ function title(g, W, H, layer) {
   footprints(g, W * 0.12, H * 0.9, 6, 22 * u, -8 * u);
   nearPines(g, W, hy + 40 * u, u);
   // the sleigh with parcels, a lantern post
-  const sx = phone ? W * 0.24 : port ? W * 0.2 : W * 0.8, sy = phone ? H * 0.745 : port ? H * 0.835 : H * 0.8;
-  sleighShape(g, sx, sy, (phone ? 0.78 : port ? 1.05 : 0.95) * u);
+  const F = phone ? 1.1 : port ? 1.15 : 1.4; const uu = u * F;
+  const sx = phone ? W * 0.26 : port ? W * 0.24 : W * 0.82, sy = phone ? H * 0.745 : port ? H * 0.835 : H * 0.8;
+  sleighShape(g, sx, sy, (phone ? 0.78 : port ? 1.05 : 0.95) * uu);
   const gifts = [[-40, -30, C.sky], [-8, -38, '#6E4F6E'], [26, -30, C.red], [-22, -66, C.gold]];
-  gifts.forEach(([dx, dy, col], i) => { const gx = sx + dx * u, gy = sy + dy * u; g.fillStyle = col; rrect(g, gx - 14 * u, gy - 12 * u, 28 * u, 22 * u, 4); g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2.4; g.stroke(); g.fillStyle = C.cream; g.fillRect(gx - 2 * u, gy - 12 * u, 4 * u, 22 * u); if (i === 3) rosette(g, gx, gy - 12 * u, 6 * u); });
+  gifts.forEach(([dx, dy, col], i) => { const gx = sx + dx * uu, gy = sy + dy * uu; g.fillStyle = col; rrect(g, gx - 14 * uu, gy - 12 * uu, 28 * uu, 22 * uu, 4); g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2.4; g.stroke(); g.fillStyle = C.cream; g.fillRect(gx - 2 * uu, gy - 12 * uu, 4 * uu, 22 * uu); if (i === 3) rosette(g, gx, gy - 12 * uu, 6 * uu); });
   lanternPost(g, phone ? W * 0.82 : port ? W * 0.64 : W * 0.66, hy + (phone ? 40 : 70) * u, u);
   // a drift of painted snow under the buttons, so they stand on something
-  const bandH = phone ? 190 : port ? 130 : 120; g.fillStyle = vgrad(g, H - bandH - 30, H, [[0, 'rgba(191,224,240,0)'], [0.4, '#C9DDEC'], [1, '#9DBAD2']]); g.beginPath(); g.moveTo(0, H - bandH + 10); g.quadraticCurveTo(W * 0.25, H - bandH - 22, W * 0.5, H - bandH + 4); g.quadraticCurveTo(W * 0.78, H - bandH + 28, W, H - bandH - 8); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 3; g.stroke();
+  const bandH = phone ? 190 : port ? 130 : 120; g.fillStyle = vgrad(g, H - bandH - 30, H, [[0, 'rgba(191,224,240,0)'], [0.4, '#C9DDEC'], [1, '#9DBAD2']]); g.beginPath(); g.moveTo(0, H - bandH + 10); g.quadraticCurveTo(W * 0.25, H - bandH - 22, W * 0.5, H - bandH + 4); g.quadraticCurveTo(W * 0.78, H - bandH + 28, W, H - bandH - 8); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2.8; g.stroke();
+  // the drift is painted like the rest: a blue shadow band under its crest, ski tracks, and the tops of a fence at both ends
+  g.save(); g.clip(); g.fillStyle = 'rgba(76,134,179,.35)'; g.beginPath(); g.moveTo(0, H - bandH + 30); g.quadraticCurveTo(W * 0.3, H - bandH + 4, W * 0.55, H - bandH + 26); g.quadraticCurveTo(W * 0.8, H - bandH + 50, W, H - bandH + 22); g.lineTo(W, H - bandH + 44); g.quadraticCurveTo(W * 0.8, H - bandH + 72, W * 0.55, H - bandH + 50); g.quadraticCurveTo(W * 0.3, H - bandH + 28, 0, H - bandH + 54); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(76,134,179,.55)'; g.lineWidth = 2; g.lineCap = 'round'; for (const k of [0.3, 0.45]) { g.beginPath(); g.moveTo(W * 0.04, H - bandH * k); g.quadraticCurveTo(W * 0.3, H - bandH * (k + 0.1), W * 0.62, H - bandH * (k - 0.05)); g.stroke(); }
+  g.restore();
+  for (const [x0, n] of [[W * 0.01, 5], [W * 0.84, 5]]) for (let i = 0; i < n; i += 1) { const x = x0 + i * 26 * u; g.fillStyle = '#2C2230'; g.fillRect(x, H - bandH - 16 * u + (i % 2) * 3, 10 * u, 30 * u); g.strokeStyle = C.ink; g.lineWidth = 2.2; g.strokeRect(x, H - bandH - 16 * u + (i % 2) * 3, 10 * u, 30 * u); }
   grain(g, 0, 0, W, H, 0.06);
 }
 

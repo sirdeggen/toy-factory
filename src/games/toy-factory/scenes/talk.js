@@ -43,7 +43,6 @@ export async function mountTalk(app, params) {
   const spoken = new Set();
   function showBeat() {
     const b = beats[idx]; if (!b) return;
-    if (skip) skip.hidden = idx < 1;
     const picKey = b.pic === 'letter' ? `open${night}` : b.pic;
     kit.setPic(picKey, night);
     drawSleigh(ending && (picKey === 'end1' || picKey === 'end3'));

@@ -10,9 +10,9 @@ import { swatchSvg, lookName, tileIcon, WORD } from '../art/tiles.js';
 
 import { paintInterior } from '../art/interiors.js';
 import { createRail, newNode, pickCaret, pickInRoom, codeOf, listAt } from '../rail.js';
-import { run, row as parseRow, same, show, look } from '../machine.js';
+import { run, row as parseRow, same, show, look, parse } from '../machine.js';
 import { lineGuide, applyEdit, rung, firstDifferent } from '../hints.js';
-import { byId, boardOf } from '../puzzles.js';
+import { byId, boardOf, solvesPuzzle } from '../puzzles.js';
 import { beltStep } from '../gears.js';
 import { WORDS_OF_PUZZLE, afterSolve } from '../story.js';
 import { reducedMotion } from '../art/bake.js';
@@ -45,7 +45,10 @@ export async function mountLine(app, params = {}) {
   let cur = !replay && story.cur?.id === P?.id ? story.cur : null;
   if (P && !replay && !cur) cur = story.cur = { id: P.id, rail: '', gears: {}, hint: 0, hand: P.hand === true, crate: 0 };
   const mine = cur || { rail: '', gears: {}, hint: 0, hand: false, crate: 0 };
-  const rail = createRail({ budget, text: free ? (app.freeRail || '') : replay ? (rec.rail || P.solutions[0]) : (mine.rail || P.given || '') });
+  // a rail she saved before a puzzle changed may no longer do the job (puzzle 19 now wants a flower); watching it shows a working one
+  const savedWorks = (text) => { try { return solvesPuzzle(P, parse(text), P.kind === 'both' ? beltStep(boardOf(P), rec.gears || {}) : 1); } catch { return false; } };
+  const replayRail = replay ? (rec.rail && (P.kind !== 'both' || savedWorks(rec.rail)) ? rec.rail : P.solutions[0]) : '';
+  const rail = createRail({ budget, text: free ? (app.freeRail || '') : replay ? replayRail : (mine.rail || P.given || '') });
   if (P && cur && !cur.rail && P.given) cur.rail = P.given;
   let hand = P ? mine.hand : false;
   let hintLevel = P ? mine.hint : 0;
