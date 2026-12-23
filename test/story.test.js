@@ -94,3 +94,20 @@ test('a saved run scene survives a reload (the save keeps it and falls back to t
   doc.story.at = { scene: 'bogus' };
   assert.equal(parseSave(JSON.stringify(doc)).story.at.key, 'open1');
 });
+
+test('a choice that is already made is never offered twice after a reload', async () => {
+  const { resumeTarget } = await import('../src/games/toy-factory/story.js');
+  const s = story(); s.started = true;
+  for (const p of PUZZLES.filter((x) => x.ch <= 2)) s.done[p.id] = { rail: null, gears: null, ribbon: null, shown: false };
+  s.at = { scene: 'choice', night: 3, beat: 0, puzzle: null, key: 'spare' };
+  assert.deepEqual(resumeTarget(s), { scene: 'choice', night: 2, kind: 'spare' });
+  s.choice.spare = 'kept';
+  assert.equal(resumeTarget(s).scene, 'load');
+  s.at = { scene: 'choice', night: 4, beat: 0, puzzle: null, key: 'chip' };
+  s.choice.chip = 'sent';
+  assert.equal(resumeTarget(s).scene, 'load');
+});
+test('the chain line says what the board shows: the stages multiply, the chain only joins', () => {
+  assert.match(LINES['p16.done'].text, /turn together/);
+  assert.doesNotMatch(LINES['p16.done'].text, /speeds multiply/);
+});

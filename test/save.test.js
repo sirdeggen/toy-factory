@@ -106,3 +106,13 @@ test('200 seeded random mutations of a valid save load without throwing', () => 
     assert.ok(Array.isArray(s.free.shelf) && s.story.done && typeof s.set.voice === 'boolean');
   }
 });
+
+test('a word seal is written down with the puzzle that teaches it, even in an older save', async () => {
+  const { WORDS_OF_PUZZLE } = await import('../src/games/toy-factory/story.js');
+  const s = freshSession(); s.story.started = true;
+  for (const p of PUZZLES.filter((x) => x.n <= 7)) s.story.done[p.id] = { rail: null, gears: null, ribbon: null, shown: false };
+  s.story.words = ['tomte'];
+  const back = parseSave(JSON.stringify(s));
+  for (const n of [1, 3, 4, 5, 7]) for (const w of WORDS_OF_PUZZLE[n]) assert.ok(back.story.words.includes(w), w);
+  assert.ok(!back.story.words.includes('if'));
+});

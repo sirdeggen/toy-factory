@@ -327,7 +327,12 @@ export async function mountLine(app, params = {}) {
     }
     // a tile on the rail
     if (selected?.from && selected.from.index === d.index && key(selected.from.path) === key(d.path)) return clearSelection();
-    if (selected && !selected.from) { const c = pickCaret(carPts, d.el.getBoundingClientRect().left + 4, d.el.getBoundingClientRect().top + 30, 80); if (c) return placeSelected(c); }
+    if (selected && !selected.from) {
+      // a tile set down on a doll, an Until or an If goes into the room she touched, however wide the room is
+      const inRoom = d.el.classList.contains('ftile') ? roomCaret(carPts, d.x, d.y) : null;
+      if (inRoom) return placeSelected(inRoom);
+      const c = pickCaret(carPts, d.el.getBoundingClientRect().left + 4, d.el.getBoundingClientRect().top + 30, 80); if (c) return placeSelected(c);
+    }
     selectTile(d.code, { path: d.path, index: d.index });
   }
   function tapEmpty(e) {
@@ -356,7 +361,18 @@ export async function mountLine(app, params = {}) {
   }
   function nearestCaret(x, y) {
     const usable = dragging?.src === 'rail' ? carPts.filter((c) => !insideOwn(c, dragging)) : carPts;
-    return pickCaret(usable, x, y, MAGNET);
+    return roomCaret(usable, x, y) || pickCaret(usable, x, y, MAGNET);
+  }
+  /** The nearest drop place of the innermost room under the point, at any distance (null when no room is under it). */
+  function roomCaret(points, x, y) {
+    if (!railEls) return null;
+    let best = null, area = Infinity;
+    for (const [k, e] of railEls.listEls) {
+      if (k === '[]') continue;
+      const r = e.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && r.width * r.height < area) { area = r.width * r.height; best = k; }
+    }
+    return best ? pickCaret(points.filter((c) => key(c.path) === best), x, y, 1e9) : null;
   }
   const insideOwn = (c, d) => { const own = [...d.path, d.index]; return c.path.length > own.length && own.every((v, i) => c.path[i] === v); };
   function endDrag(e, cancel) {
@@ -433,7 +449,7 @@ export async function mountLine(app, params = {}) {
   }
   function checkAll(tree) {
     const list = crateList();
-    return list.map((c) => { const r = run(tree, parseRow(c.row), { step: step() }); return { ok: same(r.row, parseRow(c.want)), tired: r.tired, row: r.row }; });
+    return list.map((c) => { const r = run(tree, parseRow(c.row), { step: step() }); return { ok: !!c.want && same(r.row, parseRow(c.want)), tired: r.tired, row: r.row }; });
   }
   async function doPlay() {
     if (busy() && !paused) return;
@@ -464,10 +480,9 @@ export async function mountLine(app, params = {}) {
   }
   function finish(tree, res) {
     rowv.tott('idle');
+    if (free) { renderRow(); return; }
     const outs = checkAll(tree);
     const ok = outs.every((o) => o.ok);
-    const cur0 = outs[clamp(crateIdx, 0, outs.length - 1)];
-    if (free) { renderRow(); return; }
     if (ok) return onMatch(tree);
     matched = false; updateButtons();
     renderRow({ compare: true });
@@ -487,7 +502,7 @@ export async function mountLine(app, params = {}) {
     if (bonusOn) app.say('bonus.ok');
     else if (first) {
       app.say(`p${num2(P.n)}.done`);
-      for (const w of WORDS_OF_PUZZLE[P.n] || []) later(() => { app.earn(w); }, 1200);
+      for (const w of WORDS_OF_PUZZLE[P.n] || []) app.earn(w, 1200);
       const railText = stripStops(rail.text());
       story.done[P.id] = { rail: railText, gears: P.kind === 'both' ? { ...gears } : null, ribbon: null, shown: false };
       story.cur = null; cur = null; hintLevel = 0;

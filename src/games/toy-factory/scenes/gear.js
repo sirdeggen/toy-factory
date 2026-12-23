@@ -217,7 +217,7 @@ export async function mountGear(app, params = {}) {
     if (P.kind === 'both') { later(() => app.say('p19.hint'), 1600); story.cur = story.cur || { id: P.id, rail: '', gears: {}, hint: 0, hand: false, crate: 0 }; story.cur.gears = { ...placed }; app.save(); bNext.hidden = false; return; }
     if (first) {
       later(() => app.say(`p${num2(P.n)}.done`), 1700);
-      for (const w of WORDS_OF_PUZZLE[P.n] || []) later(() => app.earn(w), 3000);
+      for (const w of WORDS_OF_PUZZLE[P.n] || []) app.earn(w, 3000);
       story.done[P.id] = { rail: null, gears: { ...placed }, ribbon: null, shown: false }; story.cur = null;
     } else later(() => app.say('line.match'), 800);
     app.save(); bNext.hidden = false; bNext.classList.add('pulse');

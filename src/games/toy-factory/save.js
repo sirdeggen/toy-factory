@@ -4,6 +4,7 @@ import { PUZZLES, byId, boardOf } from './puzzles.js';
 import { parse, size } from './machine.js';
 import { analyse } from './gears.js';
 import { WORDS } from './lines.js';
+import { WORDS_OF_PUZZLE } from './story.js';
 
 export const SAVE_KEY = 'sparkle-toy-factory';
 export const VERSION = 2;
@@ -103,6 +104,8 @@ function cleanStory(raw) {
   s.choice = { spare: oneOf(c.spare, ['kept', 'gave']), chip: oneOf(c.chip, ['mended', 'sent']), seat: oneOf(c.seat, ['toy', 'none']), seatToy: cleanToy(c.seatToy) };
   if (s.choice.seat === 'toy' && !s.choice.seatToy) s.choice.seat = null;
   s.words = Array.isArray(r.words) ? [...new Set(r.words.filter((w) => WORDS.includes(w)))] : [];
+  // a word is written down with the puzzle that teaches it (older saves lost some when she pressed Next quickly)
+  for (const p of PUZZLES) if (s.done[p.id]) for (const w of WORDS_OF_PUZZLE[p.n] || []) if (!s.words.includes(w)) s.words.push(w);
   s.ended = r.ended === true && s.choice.seat !== null;
   const at = plain(r.at);
   if (at && SCENES.includes(at.scene)) {

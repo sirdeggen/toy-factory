@@ -60,11 +60,15 @@ export function createApp(root, { audio = null, onHome = () => {}, scenes, stora
   app.hearLine = (id) => { app.sayToken = (app.sayToken || 0) + 1; return app.say(id); };
 
   // ---- word seals
-  app.earn = (word) => {
+  // The word is written down at once (a quick Next must never lose it); only the toast and the sound wait.
+  app.earn = (word, delay = 0) => {
     if (!earnWord(app.S.story, word)) return false;
-    app.save(); app.sfx.cue('seal');
-    const t = h(doc, 'div', 'seal-toast', `<span>${word}</span>`);
-    host.append(t); setTimeout(() => t.remove(), 3200);
+    app.save();
+    setTimeout(() => {
+      app.sfx.cue('seal');
+      const t = h(doc, 'div', 'seal-toast', `<span>${word}</span>`);
+      host.append(t); setTimeout(() => t.remove(), 3200);
+    }, delay);
     return true;
   };
 

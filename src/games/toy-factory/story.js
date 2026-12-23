@@ -75,7 +75,11 @@ export function resumeTarget(story) {
   const night = Math.max(1, lastNightDone(story) || at.night || 1);
   if (at.scene === 'line' || at.scene === 'gear') return { scene: at.scene, puzzle: at.puzzle };
   if (at.scene === 'talk') return { scene: 'talk', key: at.key && talkExists(at.key) ? at.key : openKey(at.night || 1), beat: at.beat };
-  if (at.scene === 'choice') return { scene: 'choice', night, kind: at.key || 'spare' };
+  if (at.scene === 'choice') {
+    // a choice that is already made is never offered twice (she may have left during the pause after it)
+    const kind = at.key || 'spare';
+    return story.choice[kind] ? afterChoice(kind, story, night) : { scene: 'choice', night, kind };
+  }
   if (at.scene === 'rest' && !lastNightDone(story)) return { scene: 'talk', key: openKey(at.night || 1) };
   if (at.scene === 'chip') return { scene: 'chip', night: 4 };
   return { scene: at.scene, night };
