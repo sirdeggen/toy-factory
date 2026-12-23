@@ -32,7 +32,7 @@ export function plateSvg(W, H) {
   const midY = H / 2;
   const dots = Array.from({ length: Math.max(0, Math.floor((W - 160 * k) / 22)) }, (_, i) => `<circle cx="${(80 * k + i * 22).toFixed(1)}" cy="${midY}" r="2.2" fill="${C.goldHi}"/>`).join('');
   return `<defs>
-    <radialGradient id="gp-lacq" cx=".5" cy=".38" r=".85"><stop offset="0" stop-color="#2b202d"/><stop offset=".62" stop-color="#150f17"/><stop offset="1" stop-color="#09060a"/></radialGradient>
+    <radialGradient id="gp-lacq" cx=".5" cy=".38" r=".85"><stop offset="0" stop-color="#3a78b4"/><stop offset=".62" stop-color="#245089"/><stop offset="1" stop-color="#14305a"/></radialGradient>
     <linearGradient id="gp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b1c"/><stop offset=".6" stop-color="#14305a"/><stop offset="1" stop-color="#2a4f86"/></linearGradient>
     ${[['g', '#5CE6B0', '#0E7A6A'], ['v', '#B7A0FF', '#4A2F9A'], ['r', '#FF9CC8', '#9A2F6E']].map(([id, a, b]) => `<linearGradient id="gp-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></linearGradient>`).join('')}
     <linearGradient id="gp-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".42" stop-color="#fff" stop-opacity=".0"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset=".58" stop-color="#fff" stop-opacity=".0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>

@@ -241,14 +241,14 @@
 /* ================================================================ the Gearbox scene */
 .gearscene { display: flex; flex-wrap: wrap; align-content: flex-start; padding: var(--si-t) var(--si-r) var(--si-b) var(--si-l); }
 .gearscene .hudspace { flex: 0 0 100%; height: 92px; }
-.gearscene .plate { position: relative; flex: 1 1 0; min-width: 0; height: calc(100% - 88px - 62px); margin: 0 6px 0 12px; padding: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #1c1620, #0A070C 85%); }
+.gearscene .plate { position: relative; flex: 1 1 0; min-width: 0; height: calc(100% - 88px - var(--gsh, 82px)); margin: 0 6px 0 12px; padding: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #1c1620, #0A070C 85%); }
 .gearscene .svghost { position: absolute; inset: 0; }
 .gearscene .boardsvg { display: block; overflow: visible; }
 .peglayer { position: absolute; inset: 0; }
 .pegbtn { position: absolute; width: 64px; height: 64px; border-radius: 50%; touch-action: none; }
 .peglayer.ringing .pegbtn:not([aria-label*="tooth"])::after { content: ''; position: absolute; inset: 14px; border-radius: 50%; border: 3px solid var(--gold-hi); animation: caretglow 700ms ease-in-out infinite; }
 .pegbtn.hint::after { content: ''; position: absolute; inset: 8px; border-radius: 50%; border: 3px dotted var(--gold-hi); animation: ringpulse 1.2s ease-in-out infinite; }
-.gside { flex: 0 0 284px; height: calc(100% - 88px - 62px); display: flex; flex-direction: column; gap: 10px; margin-right: 12px; }
+.gside { flex: 0 0 284px; height: calc(100% - 88px - var(--gsh, 82px)); display: flex; flex-direction: column; gap: 10px; margin-right: 12px; }
 .goalcard { flex: none; padding: 26px 26px 22px; display: flex; flex-direction: column; gap: 8px; min-height: 110px; }
 .goalrow { display: grid; grid-template-columns: 22px 1fr; column-gap: 8px; align-items: center; font: 700 15px/1.15 Andika; }
 .goalrow .gname { font: 400 19px var(--display); color: var(--gold-hi); text-shadow: var(--txt-ink); }
@@ -273,7 +273,7 @@
 @keyframes wobble { 50% { opacity: .35; } }
 .ghint { position: absolute; right: 12px; bottom: 12px; z-index: 6; }
 @media (max-aspect-ratio: 1/1) {
-  .gearscene .plate { flex: 0 0 calc(100% - 24px); height: calc(100% - 88px - 62px - 340px); margin: 0 12px; }
+  .gearscene .plate { flex: 0 0 calc(100% - 24px); height: calc(100% - 88px - var(--gsh, 82px) - 340px); margin: 0 12px; }
   .gside { flex: 0 0 calc(100% - 24px); height: 330px; margin: 8px 12px 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 8px; }
   .gside .tray { grid-column: 1 / 3; grid-row: 1; flex-direction: row; min-height: 140px; } .gside .goalcard { grid-column: 1; grid-row: 2; align-self: stretch; } .gside .gbtns { grid-column: 2; grid-row: 2; align-self: end; justify-content: flex-end; }
 }
@@ -774,3 +774,9 @@
   .tile.stoppeg { --tw: 64px; --th: 76px; }
   .line .hudspace { height: 80px; }
 }
+
+/* the Gearbox scene: the line is in the banner on a wide screen, so the board and the tray use the whole height */
+@media (min-width: 900px) and (min-aspect-ratio: 11/10) { .gearscene:not(.stripon) { --gsh: 12px; } .gearscene:not(.stripon) .gstrip { display: none; } .gearscene:not(.stripon) .hud .banner { height: 78px; margin-top: 0; padding: 0 18px; box-shadow: inset 0 0 0 2px #1A141C, inset 0 0 0 3.6px var(--gold), inset 0 0 0 6px #1A141C, inset 0 0 0 7.6px var(--red), 0 4px 0 rgba(0, 0, 0, .45); } .gearscene:not(.stripon) .hud .banner.hasline .bwrap { display: none; } .gearscene:not(.stripon) .hud .banner.hasline .btext { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; height: 100%; max-height: 62px; overflow: hidden; font: 700 24px/1.02 Andika, sans-serif; white-space: normal; color: var(--cream); text-shadow: none; cursor: pointer; padding: 0; } }
+.gstrip { min-height: 64px; }
+.gside .tray { background: linear-gradient(180deg, #2f68a0, #1d4676 70%, #143358); box-shadow: inset 0 0 0 3px #0E0B0F, inset 0 0 0 5px var(--gold), inset 0 0 0 9px #0E0B0F, inset 0 0 0 12px var(--red), 0 4px 0 rgba(0, 0, 0, .45); border-radius: 18px; position: relative; padding: 22px 16px; }
+.trayslot .cnt { right: 6px; bottom: 6px; }

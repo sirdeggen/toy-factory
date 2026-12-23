@@ -71,7 +71,13 @@ export async function mountGear(app, params = {}) {
   const fly = h(doc, 'div', 'gfly'); fly.hidden = true;
   el.append(H.el, h(doc, 'div', 'hudspace'), plate, side, ln.el, fly);
   if (garden) goalCard.hidden = true;
-  app.setSink((line) => ln.set(line));
+  // as in the Line scene: on a wide screen the line is written in the banner and the board gets the strip's height
+  const fitLine = () => {
+    const wide = H.btext.offsetParent !== null && getComputedStyle(H.btext).display !== 'none';
+    const over = wide && H.btext.scrollHeight > H.btext.clientHeight + 3;
+    el.classList.toggle('stripon', over); if (wide || over) layoutAll();
+  };
+  app.setSink((line) => { ln.set(line); H.setLine(line); el.classList.remove('stripon'); if (line) requestAnimationFrame(fitLine); });
   const bd = backdrop(app, el, (g, W, Hh, layer) => paintInterior(g, W, Hh, layer, night === 6 ? 6 : night, {}), { live: { aurora: false, snow: 0 }, onSize: () => layoutAll() });
 
   // ---- geometry
@@ -96,7 +102,7 @@ export async function mountGear(app, params = {}) {
   let svg = null; const spinEls = new Map(); let ph = {}; let an = null;
   function gearGroup(peg, r, kind) {
     const [px, py] = posOf(peg); const R = r * geo.u; const tooth = Math.max(4, geo.u * 0.15);
-    const face = kind === 'crank' || kind === 'drum' ? 'g-lacq' : FACE[r];
+    const face = kind === 'crank' ? 'g-redl' : kind === 'drum' ? 'g-lacq' : FACE[r];
     let extra = '';
     if (kind === 'crank') extra = `<circle r="${R * 0.55}" fill="none" stroke="#E2B04A" stroke-width="2"/>${[0, 1, 2, 3].map((i) => `<path d="M0 0 L${(R * 0.48).toFixed(1)} -${(R * 0.1).toFixed(1)} L${(R * 0.48).toFixed(1)} ${(R * 0.1).toFixed(1)}Z" transform="rotate(${i * 90 + 20})" fill="#BFE0F0" stroke="#0E0B0F" stroke-width="1.4"/>`).join('')}<circle cx="${R * 0.8}" cy="0" r="${Math.max(5, R * 0.1)}" fill="url(#g-gold)" stroke="#0E0B0F" stroke-width="1.6"/>`;
     if (kind === 'drum') extra = `<circle r="${R * 0.6}" fill="none" stroke="#C23A34" stroke-width="${Math.max(4, R * 0.1)}"/><circle r="${R * 0.6}" fill="none" stroke="#0E0B0F" stroke-width="1"/>`;
@@ -120,7 +126,7 @@ export async function mountGear(app, params = {}) {
     return `<g class="arrow" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R.toFixed(1)} ${R.toFixed(1)} 0 0 ${cw ? 1 : 0} ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="#0E0B0F" stroke-width="7" stroke-linecap="round"/><path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R.toFixed(1)} ${R.toFixed(1)} 0 0 ${cw ? 1 : 0} ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/><path d="M${tipx.toFixed(1)} ${tipy.toFixed(1)} L${px1.toFixed(1)} ${py1.toFixed(1)} L${px2.toFixed(1)} ${py2.toFixed(1)}Z" fill="${col}" stroke="#0E0B0F" stroke-width="1.4"/></g>`;
   }
   function pegDots() {
-    return board.pegs.map(([x, y]) => { const [px, py] = geo.P(x, y); const id = `${x},${y}`; const used = id === board.driver.peg || placed[id] || (board.fixed || []).some((f) => f.peg === id); return used ? '' : `<g class="peg" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><circle r="11" fill="#0E0B0F" opacity=".55"/><circle r="10" fill="#0E0B0F"/><circle r="8.4" fill="url(#g-gold)" stroke="#9A6A1E" stroke-width="1.2"/><circle r="5.2" fill="none" stroke="#9A6A1E" stroke-width="1" opacity=".7"/><path d="M-3.6 1.8 L3.6 -1.8" stroke="#0E0B0F" stroke-width="2.4" stroke-linecap="round"/><path d="M-5.4 -4.6 A7.2 7.2 0 0 1 1 -7" stroke="#fff" stroke-width="1.8" fill="none" opacity=".75" stroke-linecap="round"/></g>`; }).join('');
+    return board.pegs.map(([x, y]) => { const [px, py] = geo.P(x, y); const id = `${x},${y}`; const used = id === board.driver.peg || placed[id] || (board.fixed || []).some((f) => f.peg === id); return used ? '' : `<g class="peg" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><circle r="15" fill="#0E0B0F" opacity=".5"/><circle r="13.4" fill="none" stroke="#F4EBD9" stroke-width="2.4" stroke-dasharray="2.6 3.2" stroke-linecap="round"/><circle r="11" fill="#0E0B0F" opacity=".55"/><circle r="10" fill="#0E0B0F"/><circle r="8.4" fill="url(#g-gold)" stroke="#9A6A1E" stroke-width="1.2"/><circle r="5.2" fill="none" stroke="#9A6A1E" stroke-width="1" opacity=".7"/><path d="M-3.6 1.8 L3.6 -1.8" stroke="#0E0B0F" stroke-width="2.4" stroke-linecap="round"/><path d="M-5.4 -4.6 A7.2 7.2 0 0 1 1 -7" stroke="#fff" stroke-width="1.8" fill="none" opacity=".75" stroke-linecap="round"/></g>`; }).join('');
   }
   function chainsSvg() {
     return (board.links || []).map(([a, b]) => { const [x1, y1] = posOf(a), [x2, y2] = posOf(b); const len = Math.hypot(x2 - x1, y2 - y1); const n = Math.max(2, Math.round(len / 14)); const ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
@@ -191,7 +197,7 @@ export async function mountGear(app, params = {}) {
     trayEl.replaceChildren(...[1, 2, 3].filter((r) => (board.tray[r] || 0) > 0).map((r) => {
       const left = garden ? 99 : (board.tray[r] || 0) - used[r];
       const b = h(doc, 'button', `trayslot${left <= 0 ? ' empty' : ''}${selected?.size === r && !selected.from ? ' sel' : ''}`, '', { type: 'button', 'data-size': String(r), 'aria-label': `${teethOf(r)} tooth gear, ${garden ? 'as many as you like' : `${left} left`}` });
-      const R = [24, 36, 48][r - 1]; b.innerHTML = `<svg width="${R * 2 + 14}" height="${R * 2 + 14}" viewBox="${-R - 7} ${-R - 7} ${R * 2 + 14} ${R * 2 + 14}">${gearSvg(teethOf(r), R, { face: FACE[r], tooth: 3.2 })}</svg>${garden ? '' : `<span class="cnt">${Math.max(0, left)}</span>`}`;
+      const R = [32, 46, 62][r - 1]; b.innerHTML = `<svg width="${R * 2 + 14}" height="${R * 2 + 14}" viewBox="${-R - 7} ${-R - 7} ${R * 2 + 14} ${R * 2 + 14}">${gearSvg(teethOf(r), R, { face: FACE[r], tooth: 3.2 })}</svg>${garden ? '' : `<span class="cnt">${Math.max(0, left)}</span>`}`;
       return b;
     }));
   }
