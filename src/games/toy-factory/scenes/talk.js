@@ -45,6 +45,8 @@ export async function mountTalk(app, params) {
       letterEl = h(doc, 'div', 'letter frame', `<div class="lhead">Dear Audrey</div><div class="lpic">${pic}</div><div class="lfrom"><span class="lface">${personSvg(child, 160, 'glad')}</span><span>${CAST[child].name}</span></div>`);
       kit.el.append(letterEl);
     }
+    // Audrey is never in the same pose twice running: she holds the letter, points at what the line is about, or just listens
+    if (kit.figs.querySelector('[data-who="audrey"]')) kit.setFigState('audrey', b.pic === 'letter' ? 'hold' : /\b(sleigh|belt|ice|shore|gear|there|look)\b/i.test(LINES[b.line]?.text || '') ? 'point' : 'idle');
     if (who && who !== 'narrator') kit.setFigState(who, 'glad');
     else if (b.who.includes('tott') && (LINES[b.line].name === 'Tott')) kit.setFigState('tott', 'glad');
     else if (b.who.includes('ylva') && LINES[b.line].name === 'Ylva') kit.setFigState('ylva', 'idle');
