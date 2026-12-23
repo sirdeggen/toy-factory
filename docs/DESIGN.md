@@ -281,6 +281,7 @@ Respellings for the voice: `Ylva` as `Ill-vah`, `Tott` as `Tot`, `tomte` as `tom
  "wall.say": {"who": "narrator", "name": "Ylva", "text": "Every pattern you wrote hangs here. Tap one to watch.", "on": "the Wall opens"},
  "wall.dup": {"who": "narrator", "name": "Ylva", "text": "That pattern already hangs here.", "on": "Hang on the wall is pressed for a pattern that is already on the Wall"},
  "sleigh.say": {"who": "narrator", "name": "Ylva", "text": "Every parcel you made is on the sleigh.", "on": "the Sleigh visit opens"},
+ "sleigh.hang": {"who": "narrator", "name": "Ylva", "text": "Tap a toy of yours, then a hook.", "on": "the Sleigh visit opens and her shelf has a toy"},
  "p01.teach": {"who": "narrator", "name": "Tott", "text": "Now I will do it by myself. Watch.", "on": "Teach Tott is pressed in puzzle 1"},
  "load.done": {"who": "narrator", "name": "Ylva", "text": "All aboard. Tott has tucked a blanket round them.", "on": "the last parcel is on the sleigh"},
  "end.spare": {"who": "mia", "name": "Mia", "text": "A shiny horse! Look how it shines!", "on": "after end.5 when the spare horse was given"},

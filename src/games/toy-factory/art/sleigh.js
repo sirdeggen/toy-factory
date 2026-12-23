@@ -25,18 +25,24 @@ export function parcelSvg(n, ribbon = 'r', toyText = 'Hr0-', { w = 88, h = 64, t
  * The sleigh: 1 unit = 1 px at width 260. parcels: array of { id, ribbon, night }, stacked by night front to back.
  * opts: { seat: toy|'empty'|null, extras: [{hook,toy}], spare: bool, chipped: bool }
  */
-export function sleighSvg(parcels = [], { seat = null, extras = [], spare = false, chipped = false, width = 520, lamp = true } = {}) {
-  const W = 330, H = 230; const stacks = [1, 2, 3, 4, 5, 6].map((n) => parcels.filter((p) => p.night === n));
+export function sleighSvg(parcels = [], { seat = null, extras = [], spare = false, chipped = false, width = 520, lamp = true, tight = false } = {}) {
+  const W = 330, H = 230; const vy = tight ? 14 : 0; const vh = tight ? 196 : H; const stacks = [1, 2, 3, 4, 5, 6].map((n) => parcels.filter((p) => p.night === n));
   let body = '';
   // runners
   body += `<path d="M20 196 H250 Q300 196 296 150" fill="none" stroke="${C.ink}" stroke-width="13" stroke-linecap="round"/><path d="M20 196 H250 Q300 196 296 150" fill="none" stroke="${C.red}" stroke-width="8" stroke-linecap="round"/><path d="M30 193 H246" stroke="${C.goldHi}" stroke-width="2" opacity=".8"/>`;
   body += `<rect x="86" y="170" width="8" height="26" fill="${C.ink}"/><rect x="206" y="170" width="8" height="26" fill="${C.ink}"/>`;
-  // back parcels (night 1 at the back, night 6 at the front)
-  const px = (i, k, count) => 52 + i * 38 + k * 22;
-  stacks.forEach((stack, i) => stack.forEach((p, k) => {
-    const x = 40 + i * 36 + (k % 2) * 6; const y = 152 - Math.floor(k / 1) * 0;
-    body += `<g transform="translate(${x + 30} ${y - (k % 2) * 4 - Math.floor(k / 2) * 18}) scale(.64)">${parcelSvg(p.num, p.ribbon, p.toy)}</g>`;
-  }));
+  // the load: a heap in the bed, the first parcel bottom left and the newest on top, each one with room to be seen
+  const ROWS = [7, 6, 4, 2];
+  const all = stacks.flat(); let at = 0; const rows = [];
+  for (const cap of ROWS) { if (at >= all.length) break; rows.push(all.slice(at, at + cap)); at += cap; }
+  const c0 = Math.max(1, Math.min(all.length, ROWS[0]));
+  const sc = Math.max(0.36, Math.min(0.54, 205 / (c0 * 84))); const pw = 88 * sc; const step = Math.min(pw * 1.15, 205 / c0);
+  for (let r = rows.length - 1; r >= 0; r -= 1) {
+    rows[r].forEach((p, k) => {
+      const x = 46 + pw / 2 + r * (step / 2) + k * step; const y = 142 - r * 64 * sc * 0.8;
+      body += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sc.toFixed(3)})">${parcelSvg(p.num, p.ribbon, p.toy)}</g>`;
+    });
+  }
   // sleigh body
   body += `<path d="M22 130 H250 Q282 134 276 166 L252 186 H44 Q26 176 22 130Z" fill="url(#g-lacq)" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/>`;
   body += `<path d="M30 144 H262" stroke="${C.gold}" stroke-width="3"/><path d="M30 140 H262" stroke="${C.ink}" stroke-width="1" opacity=".6"/>`;
@@ -51,7 +57,7 @@ export function sleighSvg(parcels = [], { seat = null, extras = [], spare = fals
   if (chipped) body += `<g transform="translate(176 114) scale(.4)">${toySvg({ k: 'H', c: 'b', d: 2, f: 1 }, 120, { chipped: true }).replace(/<svg[^>]*>|<\/svg>/g, '')}</g>`;
   // back hooks with extras
   body += [0, 1, 2, 3].map((i) => { const ex = extras.find((e) => e.hook === i); return `<g transform="translate(${44 + i * 20} 110)"><path d="M0 0 V14" stroke="${C.ink}" stroke-width="3"/><circle r="4" fill="url(#g-gold)" stroke="${C.ink}" stroke-width="1.6"/>${ex ? `<g transform="translate(-14 4) scale(.24)">${toySvg(ex.toy, 120).replace(/<svg[^>]*>|<\/svg>/g, '')}</g>` : ''}</g>`; }).join('');
-  return `<svg class="sleigh" viewBox="0 0 ${W} ${H}" width="${width}" height="${(width * H) / W}" overflow="visible" role="img" aria-label="The sleigh, with ${parcels.length} parcels">${body}</svg>`;
+  return `<svg class="sleigh" viewBox="0 ${vy} ${W} ${vh}" width="${width}" height="${(width * vh) / W}" overflow="visible" role="img" aria-label="The sleigh, with ${parcels.length} parcels">${body}</svg>`;
 }
 
 /** The parcels of the story so far, in order, ready for sleighSvg. */

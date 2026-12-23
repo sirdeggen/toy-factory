@@ -686,3 +686,31 @@
 /* the choice pictures keep the horse clear of the moon, which hangs at the right */
 .choice:not(.seat) .choicepic { right: 30%; }
 @media (max-aspect-ratio: 1/1) { .choice:not(.seat) .choicepic { right: 22%; } }
+
+/* ================================================================ round 3 */
+/* the sleigh visit: the sleigh is the hero, the parcels stand in a grid beside it, hooks and her toys have words */
+.tab.hook { --w: 76px; --h: 76px; flex-direction: column; gap: 0; padding: 4px 2px; font-size: 15px; } .tab.hook .hookico { width: 28px; height: 28px; } .tab.hook > svg:not(.hookico) { width: 38px; height: 38px; }
+.hlab { font: 400 18px/1 var(--display); color: var(--gold-hi); text-shadow: var(--txt-ink); }
+.sleighvisit .sleighhost.visit { left: 12px; right: auto; top: calc(150px + var(--si-t)); width: min(680px, calc(100% - 340px)); }
+.sleighvisit .hookbar { position: absolute; z-index: 9; left: 12px; bottom: calc(112px + var(--si-b)); width: min(680px, calc(100% - 340px)); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; padding: 8px 12px; background: rgba(14, 11, 15, .82); border: 2px solid var(--gold-lo); border-radius: 12px; }
+.sleighvisit .hookbar[hidden] { display: none; }
+.sleighvisit .hookbar .shelftray, .sleighvisit .hookbar .hooks { position: static; display: flex; flex-wrap: nowrap; gap: 8px; }
+.sleighvisit .hookbar .shelftray:empty { display: none; }
+.sleighvisit .visitstack { left: auto; right: 12px; top: calc(150px + var(--si-t)); bottom: calc(112px + var(--si-b)); width: 316px; align-items: center; justify-content: flex-start; }
+.sleighvisit .parcellist { display: grid; grid-template-columns: repeat(4, 64px); gap: 8px; justify-content: center; overflow: visible; }
+@media (max-aspect-ratio: 1/1) {
+  .sleighvisit .sleighhost.visit { left: 2%; width: 96%; top: calc(146px + var(--si-t)); }
+  .sleighvisit .hookbar { left: 12px; right: 12px; width: auto; bottom: calc(300px + var(--si-b)); }
+  .sleighvisit .visitstack { left: 12px; right: 12px; width: auto; top: auto; bottom: calc(112px + var(--si-b)); }
+  .sleighvisit .parcellist { grid-template-columns: repeat(10, 64px); }
+}
+@media (max-width: 600px) {
+  .tab.hook { --w: 64px; --h: 64px; }
+  .sleighvisit .sleighhost.visit { left: 1%; width: 98%; top: calc(132px + var(--si-t)); }
+  .sleighvisit .hookbar { bottom: calc(310px + var(--si-b)); padding: 6px 8px; }
+  .sleighvisit .parcellist { grid-template-columns: repeat(5, 64px); gap: 6px; }
+}
+.sleighvisit .visitfigs { top: auto; left: 170px; right: 340px; bottom: calc(80px + var(--si-b)); height: 175px; padding: 0; justify-content: space-evenly; gap: 0; }
+.sleighvisit .visitfigs .fig { width: 140px !important; height: 140px !important; margin: 0 !important; } .sleighvisit .visitfigs .fig.audrey { width: 175px !important; height: 175px !important; }
+.sleighvisit.hashooks .visitfigs { display: none; }
+@media (max-aspect-ratio: 1/1) { .sleighvisit .visitfigs { display: none; } }
