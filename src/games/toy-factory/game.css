@@ -603,3 +603,35 @@
 .letter { top: 120px; width: 270px; }
 @media (max-aspect-ratio: 1/1) { .letter { right: 6%; top: 130px; width: 250px; } .talkscene.letterbeat .fig { margin-right: 28% !important; } }
 @media (max-width: 560px) { .letter { width: 190px; padding: 22px 14px 14px; top: 108px; right: 4%; } .letter .lpic svg { width: 92px; height: 92px; } .letter .lface { width: 56px; height: 56px; } .letter .lface svg { width: 120px; height: 120px; margin: -26px 0 0 -32px; } .talkscene.letterbeat .fig { margin-right: 36% !important; } }
+
+/* the visit scenes: parcels are parcels, the wall has room for its words and names */
+.parcellist { flex-wrap: wrap; justify-content: center; overflow: visible; bottom: calc(150px + var(--si-b)); gap: 4px 6px; }
+.parcellist .pbtn svg { width: 54px; height: 54px; display: block; overflow: visible; }
+.wallframe { top: 150px !important; padding-top: 22px !important; }
+.seals { flex: none; }
+.strips { grid-auto-rows: 120px !important; overflow-y: auto !important; touch-action: pan-y; }
+.pstrip .ptag { white-space: normal !important; text-overflow: clip !important; font-size: 15px !important; line-height: 1.12; min-height: 36px; display: flex; align-items: center; }
+@media (max-aspect-ratio: 1/1) { .wallframe { top: 152px !important; } }
+/* the hub: the five things stand where the work is, at a size to love, and the three of them stand in front of the floor */
+.hubobjs { top: 168px; bottom: calc(262px + var(--si-b)); gap: 12px; }
+.hubobj { width: 214px; } .hubobj .pic svg { width: 212px; height: 178px; }
+.hubfigs { bottom: calc(10px + var(--si-b)) !important; height: 240px !important; }
+.hubfigs .fig { width: 200px !important; height: 200px !important; } .hubfigs .fig.audrey { width: 250px !important; height: 250px !important; }
+@media (max-aspect-ratio: 1/1) { .hubobjs { top: 190px; bottom: calc(300px + var(--si-b)); } .hubfigs .fig.audrey { width: 260px !important; height: 260px !important; } }
+@media (max-width: 600px) { .hubobj { width: 150px; } .hubobj .pic svg { width: 140px; height: 112px; } }
+/* resting: the three stand in front of the sleigh, not behind its runner */
+.restfigs { z-index: 9; }
+/* loading: a bigger sleigh */
+.load .sleighhost { width: min(640px, 58%); top: 150px; }
+/* mending: a plinth for the horse and Tott at the bench */
+.chipscene .chiphero::after { content: ''; position: absolute; left: 50%; bottom: 4%; width: min(420px, 60%); height: 30px; transform: translateX(-50%); border-radius: 10px; background: linear-gradient(180deg, var(--red-hi), var(--red) 50%, var(--red-lo)); border: 3px solid var(--ink); box-shadow: inset 0 0 0 2px var(--gold-lo), 0 10px 0 rgba(0, 0, 0, .4); z-index: -1; }
+.chipscene .chipfigs { position: absolute; left: 3%; bottom: calc(100px + var(--si-b)); width: 220px; height: 220px; z-index: 7; pointer-events: none; }
+.chipscene .chipfigs svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 6px 0 rgba(0,0,0,.3)); }
+.hubobj { width: 184px; } .hubobj .pic svg { width: 182px; height: 156px; } .hubobjs { gap: 8px; }
+@media (max-width: 600px) { .hubobj { width: 150px; } .hubobj .pic svg { width: 140px; height: 112px; } }
+.hub .loadstrip { top: auto; bottom: calc(14px + var(--si-b)); }
+.hub .hubobjs { top: 150px; bottom: calc(330px + var(--si-b)); }
+.hub .hubfigs { bottom: calc(76px + var(--si-b)) !important; }
+@media (max-aspect-ratio: 1/1) { .hub .hubobjs { top: 160px; bottom: calc(480px + var(--si-b)); } }
+@media (max-width: 600px) { .hub .hubobjs { top: 90px; bottom: calc(110px + var(--si-b)); } }
+@media (max-width: 600px) { .hub .hubfigs { display: none !important; } .hub .hubobjs { top: 96px; } }

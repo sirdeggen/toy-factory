@@ -3,9 +3,9 @@ import { h, centre } from '../ui/dom.js';
 import { tablet } from '../ui/tablet.js';
 import { talkKit } from '../ui/talkkit.js';
 import { toySvg } from '../art/svg.js';
-import { sleighSvg, loadedParcels } from '../art/sleigh.js';
+import { sleighSvg, loadedParcels, parcelSvg } from '../art/sleigh.js';
 
-import { PUZZLES, byId, crates } from '../puzzles.js';
+import { PUZZLES, byId, crates, parcelRow } from '../puzzles.js';
 import { parseToy } from '../art/toytext.js';
 import { WORDS } from '../lines.js';
 import { CHILD } from '../story.js';
@@ -29,7 +29,7 @@ export async function mountSleigh(app, params = {}) {
   }
   draw();
   const list = h(doc, 'div', 'parcellist');
-  PUZZLES.filter((p) => story.loaded.includes(p.id)).forEach((p, i) => { const b = tablet(doc, { label: `${p.n}`, kind: 'sm', name: `parcel:${i}`, aria: `Parcel: ${p.title}`, onPress: () => openCard(p) }); b.classList.add('pbtn'); list.append(b); });
+  PUZZLES.filter((p) => story.loaded.includes(p.id)).forEach((p, i) => { const b = tablet(doc, { label: '', kind: 'sm', name: `parcel:${i}`, aria: `Parcel: ${p.title}`, onPress: () => openCard(p) }); b.classList.add('pbtn'); b.insertAdjacentHTML('beforeend', `<svg viewBox="-60 -110 120 120" width="54" height="54" aria-hidden="true" overflow="visible">${parcelSvg(p.n, story.done[p.id]?.ribbon || 'r', parcelRow(p)[0], { tied: true })}</svg>`); list.append(b); });
   const hooks = h(doc, 'div', 'hooks'); [0, 1, 2, 3].forEach((i) => { const ex = S.sleigh.extras.find((e) => e.hook === i); const b = tablet(doc, { label: '', kind: 'sm', name: `hook:${i}`, aria: `Hook ${i + 1}${ex ? ', a toy hangs here' : ''}`, onPress: () => { if (placing) { S.sleigh.extras = S.sleigh.extras.filter((e) => e.hook !== i).concat([{ hook: i, toy: { ...placing } }]).slice(0, 4); app.save(); placing = null; app.sfx.cue('drop'); render(); } else if (ex) { S.sleigh.extras = S.sleigh.extras.filter((e) => e.hook !== i); app.save(); render(); } } }); b.insertAdjacentHTML('beforeend', ex ? toySvg(ex.toy, 44) : '<i class="hookdot"></i>'); hooks.append(b); });
   const tray = h(doc, 'div', 'shelftray');
   S.free.shelf.forEach((t, i) => { const b = tablet(doc, { label: '', kind: 'sm toytab', name: `shelf:${i}`, aria: 'A toy of mine', onPress: () => { placing = { ...t }; render(); } }); b.insertAdjacentHTML('beforeend', toySvg(t, 52)); tray.append(b); });

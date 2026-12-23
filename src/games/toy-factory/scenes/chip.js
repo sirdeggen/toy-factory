@@ -4,6 +4,7 @@ import { tablet } from '../ui/tablet.js';
 import { talkKit } from '../ui/talkkit.js';
 import { toySvg } from '../art/svg.js';
 import { tileEl } from '../ui/railview.js';
+import { tottSvg } from '../art/people.js';
 import { afterChoice } from '../story.js';
 
 export async function mountChip(app, params) {
@@ -20,6 +21,6 @@ export async function mountChip(app, params) {
   const press = (code) => (e) => { e.preventDefault(); if (code === 'c' && phase === 'chipped') { phase = 'wiped'; app.sfx.cue('cloth'); hero.classList.add('wipe'); setTimeout(() => hero.classList.remove('wipe'), 340); } else if (code === 'f' && phase === 'wiped') { phase = 'whole'; app.sfx.cue('flower'); done.hidden = false; app.say('chip.mended'); app.sfx.cue('match'); } else if (code === 'f' && phase === 'chipped') { app.say('chip.cloth'); app.sfx.cue('knock'); cloth.classList.remove('pulsering'); void cloth.offsetWidth; cloth.classList.add('pulsering'); return; } else return; draw(); };
   cloth.addEventListener('pointerdown', press('c')); flower.addEventListener('pointerdown', press('f'));
   async function finish() { if (app.busy) return; story.mendedDone = true; story.choice.chip = 'mended'; app.save(); await app.goDest(afterChoice('chip', { ...story, choice: { ...story.choice, chip: 'sent' } }, 4)); }
-  draw(); kit.el.append(strip, hero, chest, done); app.say('chip.hand'); app.setAt({ scene: 'chip', night: 4 });
+  draw(); const tott = h(doc, 'div', 'chipfigs', tottSvg(220, 'working')); kit.el.append(strip, tott, hero, chest, done); app.say('chip.hand'); app.setAt({ scene: 'chip', night: 4 });
   return { el: kit.el, state: () => ({ screen: 'chip', line: app.line?.id || null, busy: false, tile: null }), tile: (c) => { const b = chest.querySelector(`[data-tile="${c}"]`); const r = b?.getBoundingClientRect(); return r ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; }, destroy() { kit.destroy(); } };
 }

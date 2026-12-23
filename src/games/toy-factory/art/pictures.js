@@ -140,7 +140,7 @@ function prologue(n, g, W, H, layer, A) {
 const YARD_SKY = { 1: 'evening', 2: 'night', 3: 'deep', 4: 'aurora', 5: 'dawn', 6: 'noon' };
 function yard(g, W, H, layer, night, A) {
   const u = unit(W, H); const port = H > W;
-  const hy = land(g, W, H, A, layer, { sky: YARD_SKY[night], horizon: port ? 0.62 : 0.5, moon: [2, 3, 4].includes(night), moonX: W * (night === 3 ? 0.18 : 0.84), moonY: A * 0.17, seed: 30 + night, farLights: night === 6 ? 4 : 0 });
+  const hy = land(g, W, H, A, layer, { sky: YARD_SKY[night], horizon: port ? 0.62 : 0.5, moon: [2, 3, 4].includes(night), moonX: W * (night === 3 ? 0.18 : 0.84), moonY: Math.max(A * 0.17, 210), seed: 30 + night, farLights: night === 6 ? 4 : 0 });
   if (layer === 'back') return;
   nearPines(g, W, hy + 60 * u, u, 20 + night);
   // the workshop wall at the left with its lit windows and the door
