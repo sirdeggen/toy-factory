@@ -2,7 +2,7 @@
 //   1 the bench shop at dusk, 2 the stone cellar of the windmill, 3 the loft under the roof, 4 the sorting hall with its belt,
 //   5 the open tower in a gale, 6 the shelf room on Midwinter Eve.
 import { PAL as C } from './palette.js';
-import { rng, vgrad, rrect, lacquer, REDL, beads, glow, lantern, woodGrain, grain, gearShape, miniHorse, rosette, leaf, cScroll, TAU } from './paint.js';
+import { rng, vgrad, rrect, lacquer, REDL, beads, glow, woodGrain, miniHorse, rosette, leaf, cScroll, TAU } from './paint.js';
 
 const ink = C.ink;
 
@@ -151,7 +151,6 @@ export function eveShelves(g, lw, wb) {
   // a lit candle between them
   glow(g, x0 + sw / 2, y - 40, 36, '246,215,122', 0.5);
 }
-export { glow, lantern, grain, gearShape, leaf, cScroll };
 
 // ------------------------------------------------------------------------------------------------ the painted panels
 /** What each wainscot panel carries: rosemaling in brush strokes, a painted horse, a nesting doll. One mix per night. */

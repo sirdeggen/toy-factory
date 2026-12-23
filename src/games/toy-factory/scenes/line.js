@@ -79,8 +79,7 @@ export async function mountLine(app, params = {}) {
   const railbox = h(doc, 'div', 'railbox plank');
   const railin = h(doc, 'div', 'railin');
   const caretLayer = h(doc, 'div', 'caretlayer');
-  const pegs = h(doc, 'div', 'pegs');
-  railbox.append(railin, pegs);
+  railbox.append(railin);
   const lower = h(doc, 'div', 'lower');
   const chestEl = h(doc, 'div', 'chest plank');
   const shelfA = h(doc, 'div', 'shelf a'); const shelfB = h(doc, 'div', 'shelf b');
@@ -198,10 +197,6 @@ export async function mountLine(app, params = {}) {
     railEls = renderTree(doc, railin, rail.tree, { lookWord: lookName });
     railin.append(caretLayer);
     fitRail();
-    // pegs: one per budget slot; used pegs sink
-    const used = rail.size();
-    pegs.replaceChildren(...Array.from({ length: budget > 12 ? 24 : budget }, (_, i) => h(doc, 'i', `peg${i < used ? ' used' : ''}`)));
-    pegs.hidden = free;
     measureCarets();
     if (selected && selected.from) railEls.nodeEls && markLifted();
   }
