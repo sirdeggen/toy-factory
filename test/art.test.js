@@ -42,3 +42,28 @@ test('fonts, licences and the service worker paths exist', () => {
   const required = sw.slice(sw.indexOf('const REQUIRED'), sw.indexOf('];', sw.indexOf('const REQUIRED')));
   for (const m of required.matchAll(/'(\/[^']+)'/g)) { const path = m[1]; if (path === '/' || path === '/index.html') continue; assert.ok(existsSync(new URL(`../public${path}`, import.meta.url)), path); }
 });
+
+test('the sleigh shows every parcel as its own parcel, none on top of another and none outside the bed', () => {
+  for (const n of [1, 3, 6, 12, 19]) {
+    const parcels = Array.from({ length: n }, (_, i) => ({ id: `p${i}`, night: 1 + (i % 6), num: i + 1, ribbon: 'r', toy: 'Hr0-' }));
+    const svg = sleighSvg(parcels);
+    const spots = [...svg.matchAll(/<g transform="translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)"><g class="parcel">/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), s: Number(m[3]) }));
+    assert.equal(spots.length, n, `${n} parcels`);
+    assert.equal(new Set(spots.map((p) => `${p.x}|${p.y}`)).size, n, `${n} parcels all in different places`);
+    for (const p of spots) { assert.ok(p.x - 44 * p.s >= 20 && p.x + 44 * p.s <= 262, `x ${p.x} inside the bed`); assert.ok(p.y > 30 && p.y <= 150, `y ${p.y} above the hull`); }
+    // two parcels in the same row are never closer than a third of their width
+    for (const a of spots) for (const b of spots) if (a !== b && Math.abs(a.y - b.y) < 1) assert.ok(Math.abs(a.x - b.x) >= 88 * a.s * 0.9, 'parcels in a row do not hide each other');
+  }
+});
+test('an Order ghost of a black doll stays dark with a pale rim and shows its dots big, never a lavender egg', () => {
+  const ghost = toySvg({ k: 'D', c: 'k', d: 5, f: 1 }, 80, { ghost: true });
+  assert.ok(!ghost.includes('#A592BE'), 'black is not painted lavender');
+  assert.ok(ghost.includes('#1A1222'), 'a dark body');
+  const dots = [...ghost.matchAll(/<circle cx="[\d.]+" cy="[\d.]+" r="([\d.]+)" fill="#F4EBD9" stroke="#0E0B0F" stroke-width="2"/g)];
+  assert.equal(dots.length, 5);
+  for (const m of dots) assert.ok(Number(m[1]) >= 5, 'dots are at least 5 units wide');
+});
+test('a bare toy is raw pine: grain strokes and a brown mane', () => {
+  assert.ok(toySvg({ k: 'H', c: '.', d: 0, f: 0 }).includes('#7A5230'));
+  assert.ok(!toySvg({ k: 'H', c: 'r', d: 0, f: 0 }).includes('stroke="#7A5230"'));
+});

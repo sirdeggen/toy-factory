@@ -61,7 +61,7 @@ What did not work, concretely: the first screen is one house and a button; the s
 |---|---|---|
 | maestro (black, champagne gold, burgundy) | black, gold, red | Maestro is Art Deco: sunbursts, spotlights, elongated figures, velvet. Toy Factory is folk art: hand-brushed C-scroll flowers, symmetrical carved door-plates, round-cheeked painted figures, white and sky blue as strong as gold. No sunburst, no beams, no velvet. |
 | sparkle-pop-sky (aurora, pine silhouettes, lanterns) | aurora, pines | There the whole game is soft luminous gouache outdoors. Here about 85 percent of play is indoors in a lit workshop; aurora is crisp painted bands seen through windows and in the title and ending only, drawn flat with a black keyline, no glow haze, no bubbles. |
-| bakery (snowy evening, glossy) | snow, evening, gloss | Bakery is soft volumetric confectionery in pink and mint. Here the gloss is lacquer: hard specular bands on flat painted shapes with black outlines. Snow is blue-white and flat. |
+| bakery (snowy evening, glossy) | snow, evening, gloss | Bakery is soft volumetric confectionery in pink and mint. Here the gloss is lacquer: hard specular bands on flat painted shapes with black outlines. The ground outside is glazed ice, a deep blue lacquer with a white specular sweep and a drift of snow along its edge. |
 | juniper-greenhouse (dense floral ornament) | flowers, ornament | Morris pattern is dense, interlaced and full-bleed in indigo, madder and olive. Here ornament is sparse and symmetrical, confined to frames, tiles and toys; the big areas stay plain black lacquer or night sky. |
 
 ## 2. Story bible
@@ -977,6 +977,7 @@ window.__sparkleTest = {
   solution(i = 0) {},   // the open puzzle's stored solution i: program text, or a gear map
   button(name) {},      // begin continue new confirm-new keep-story freeplay grownups close home sound voice read hint play step fast stop undo clear hand teach next another gearbox back
                         // talk-next choice:<n> parcel:<i> sleigh rest-stay rest-next rest-free pause-rest pause-go hub:bench hub:line hub:garden hub:sleigh hub:wall
+                        // story (the hub's way back to the title and its Continue) skip (the prologue's Skip, a night opening's Start work) home (also on the title)
   tilePoint(code) {},   // chest tile centre: Pr Pb Pk d f n c rep if end
   slotPoint(i) {},      // rail caret i (0..railCount) or 'end'
   pegPoint(id) {},      // a gear peg "x,y"
@@ -1037,7 +1038,7 @@ Found while building and playing every night through real pointer input at 1024x
 - The line scene's controls are two rows (Undo, Clear, Fast, Step / Hand, one slot, Play); once a puzzle matches, Fast, Step and Hand give way so that Next (84 px) fits beside a smaller Play. In portrait they are one row.
 - Ribbons are chosen from a small spool (red, blue, gold) before a parcel is tied; tapping a tied parcel again does not change its colour.
 - The run scene of nights 2 and 5 always has Next; the night 4 chip choice comes right after puzzle 13 and before the loading table.
-- The gear plate is black lacquer with brass studs (it was navy in the first build; see the review notes below), so that gold, blue and red gears and the black crank and drum all read against it.
+- The gear plate is black lacquer with brass studs (it was navy in the first build; see the review notes below), so that gold, blue and red gears and the black crank and drum all read against it. (Round 2 changed this again: the plate is a blue lacquer ground; see the Round 2 notes at the end of this section.)
 - Layout is a CSS flex stack rather than fixed rectangles. `layout.js` keeps the squeeze arithmetic for the tests, and a throwaway Playwright check (not in `npm test`) walked every screen at 1024x768, 768x1024, 744x1133, 1133x744, 1366x1024 and 390x844 for scrolling, off-screen and overlapping controls. 844x390 (a phone held sideways) fits every screen except the Line and Gear scenes, whose controls do not fit in 390 px of height: those two scenes are not supported there.
 - Watching or replaying a solved puzzle (from the Wall, the sleigh, or Continue after a reload on a solved screen) is read-only: it loads her saved rail and never changes the story position or the puzzle she has open. Free play never moves the story either, so Continue always returns to the story. Every scene that was reached from somewhere carries a `ret` (scene and params) to go Back to.
 - The test hook gained `carets()`, `frames()`, `rodPoint()`, `swatchPoint()`, `parcelPoint()` and `point()`, because puzzles 7 to 19 need frames, beads and looks. It remains read-only.
@@ -1061,3 +1062,42 @@ Found while building and playing every night through real pointer input at 1024x
 **Known limits**
 - The voice only speaks when the computer voice has loaded or the system voice is allowed; the game never waits for it.
 - Gear Garden and Free Line are checked by the layout pass and by hand, not by `play.mjs`.
+
+**Round 2 review: what changed afterwards (two more critics, every finding reproduced first)**
+
+These notes supersede the layout and art lines of 6.9 items 1, 4, 6 to 9, 11, 15 and 17 and the gear plate colour above where they differ.
+
+*Rules, flow and data*
+- *Story button.* The hub has a **Story** tablet (`story`) that goes to the title, where Continue says where she will land; before this she could only leave the game from free play. The title has a **Home** tablet at its top left (the BIBLE asks for Home in the same corner everywhere).
+- *Skip.* The prologue has **Skip** and a night's opening has **Start work** (`skip`, from the second beat on, in the HUD). The prologue goes to night one's opening, an opening goes to its first puzzle, and the skipped beats still write down their words (`tomte`). Without it a child waited about eleven taps for her first brush; with it the first puzzle is three taps from Begin. The ending has no skip.
+- *Puzzle 1 by hand* paints once: a second colour replaces the first on the rail, so that blue, black and red leave `Pr` and not `Pb Pk Pr` (budget stays 3). Only puzzle 1; every other puzzle keeps every tile she lays.
+- *Puzzle 19* is no longer puzzle 8 again. The dolls want a flower as well, the budget is 6 and the solutions are `x3(Pb x3(d) f n)` and `E(Pb x3(d) f n)`; with the belt at one toy at a time the same job needs 7 (`E(?k=D(Pb x3(d) f|) n)`), so the gears are still what makes the loop short, but the line half now needs three ideas said together (loop, dabs, flower). `p19.intro` says so. A rail she saved before this change still hangs on the Wall as she wrote it.
+- *Lines:* `end.5` (Mia's thank-you) no longer claims dots and flowers "just like the card", which asked for a plain horse; `sleigh.hang` ("Tap a toy of yours, then a hook.") plays in the Sleigh visit when her shelf has a toy.
+- *Hit areas.* The first and last drop place of a Repeat, Until or If room sit 12 px inside it (a finger cannot find a border) and a room's hit area is 10 px wider on each side; the line strip is a 64 px high target (`.stext` fills it); the Gearbox and Line strips that were 44 px are 64.
+- *Sound and speech* stop while the page is hidden; the wind bed returns only if it was playing.
+
+*The Line scene (supersedes item 6)*
+- On a wide landscape screen (900 px and 1.1 : 1 or more) the spoken line is written in the **banner** (two lines of 24 px) and the strip is gone, so the window gets 70 px more. When a line would need three lines the strip comes back for as long as that line is up (`stripon`), so no line is ever cut. Portrait and phone keep the strip. The Gear scene does the same.
+- The window is laid out in units of its own height (`u = height / 308`): Tott 92u, Order card 70u with ghosts up to 66u, toys 116u, belt 30u. At 1024 x 768 the toys are about 125 px, the Order ghosts 70 px and Tott 100 px; in portrait toys reach 135 px. A 150 to 180 px toy is not reachable at 1024 x 768 with a rail, a chest and 64 px controls on the same screen; the rest of the height goes to them.
+- The rail is a track of plain **numbered notches** (one per tile of the budget) with no gold bar; the empty doll icons are gone. The chest centres its tiles and, when it has one shelf, carries a painted flower band. The controls are one row of 64 px tablets (Undo, Clear, Hand, and Fast and Step from puzzle 7) and a second row with the slot (Gearbox, Another crate, Teach Tott, Wall) beside Play and Next.
+- When Tott paints, a splash of the paint that went on blooms on the toy and his brush dips (`.splash`, `.dab`).
+- On a phone the chest tiles are 64 x 66 and flow in one wrap (frames and tiles together), the strip is as high as its text needs (three lines at most), and Play ends inside 844 px for the longest chest (puzzle 18).
+- Audrey in the window column is sized by the window (up to 270 px) and in portrait by its width.
+
+*The Gear scene (supersedes item 7)*: the plate is a **blue lacquer** ground (a red border, gold inlay, rosemaling corners and the framed aurora arch stay) so that the black drum, the red painted crank and the gold, blue and red gears all show; pegs have a dotted cream ring; the tray is a framed blue panel with gears half as big again (32, 46 and 62 units). The first Gear Garden has one 16-tooth gear already turning beside the crank.
+
+*Outdoors, the ending and the sleigh*
+- Every outdoor ground is **glazed ice** (`snowGround`, `iceFill` in `art/paint.js`): a vertical blue lacquer gradient, a white specular sweep and two glints, scratches, a keyline, and a drift of snow along its edge (the village seen from above stands on snow). Every figure stands on a soft shadow.
+- The prologue has the far village across the fjord, a moon with a halo, aurora, the signpost to **Isby** at the buried road, and the six lanterns on a carved red beam; Audrey is in every prologue picture but the village from above.
+- The sleigh is the hero. `sleighSvg` lays the parcels in a heap (rows of 7, 6, 4 and 2, first parcel bottom left, the newest on top, 19 distinct places); `tight` crops the empty sky. The **ending** pictures on the ice (`end1`, `end3`) draw the real sleigh with her parcels, the spare horse and her seat toy between Audrey and her friend, who stand at the two edges so that nothing covers its prow. The Sleigh visit centres it, puts the parcels in a grid beside it, and labels the four hooks (**Hook 1** to **Hook 4**, with a hook picture) under a **My toys** heading; they redraw when she hangs a toy. The rest scene keeps the three friends to the right of the sleigh.
+- The hub arranges its five objects as furniture (Wall, Gear Garden and Sleigh on the back wall; Toy Bench and Free Line in front) with the friends on the floor between them.
+- Word seals drop in the top centre, below the title bar (`top: 164px`, 100 px in a talk), never at the right over a button or a label.
+
+*Toys and people*
+- An Order ghost of a black toy is dark with a pale rim (a lavender body read as blue); ghost dots are big ink-ringed circles, the flower is 1.3 times larger, a doll ghost shows its face oval. A bare toy is raw pine with grain strokes and a brown mane (it read as a llama); a bare doll wears a red kerchief.
+- Audrey has two more poses: **hold** (she reads Mia's letter) and **point** (a line that is about the sleigh, the belt, the ice, the shore or a gear). Night 5's window is indigo and rose.
+
+*Looked at and left as it was*
+- Figures still stop at the waist behind the plaque and share one face; Ylva's body is still a black apron with mittens. Redrawing every figure with a torso and arms was left for another round; the two new poses are all that changed.
+- Pine boughs and a stack of crates in the foreground of the yards were drawn and taken out again: they sat under the buttons of the load and rest scenes and the boughs read as a chain, not as a branch.
+- The Wall keeps its dense grid; it shows every pattern without scrolling, which was judged more useful than larger cards.
