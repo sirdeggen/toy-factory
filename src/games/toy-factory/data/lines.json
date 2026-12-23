@@ -94,7 +94,7 @@
  "p17.done": {"who": "narrator", "name": "Tott", "text": "Every toy mended, none thrown away.", "on": "puzzle 17 matches for the first time"},
  "p18.intro": {"who": "narrator", "name": "Tott", "text": "Swap red and blue. Black stays. My pattern made everything red.", "on": "entering puzzle 18"},
  "p18.done": {"who": "narrator", "name": "Tott", "text": "Two questions can undo each other. Nesting keeps them apart.", "on": "puzzle 18 matches for the first time"},
- "p19.intro": {"who": "narrator", "name": "Tott", "text": "Blue dolls with three dots. Only the dolls need work.", "on": "entering puzzle 19"},
+ "p19.intro": {"who": "narrator", "name": "Tott", "text": "Blue dolls, three dots and a flower. Only dolls need work.", "on": "entering puzzle 19"},
  "p19.hint": {"who": "narrator", "name": "Tott", "text": "The belt could jump three toys at once.", "on": "the first time a run misses in puzzle 19 while the belt still moves one toy at a time, and with Hint rung 1 there"},
  "p19.done": {"who": "narrator", "name": "Tott", "text": "The belt jumped, the brush followed. The sleigh is full.", "on": "puzzle 19 matches for the first time"},
  "c6.end.1": {"who": "narrator", "name": "Ylva", "text": "The sleigh has one empty seat at the front.", "on": "after p19.done and load.done"},
