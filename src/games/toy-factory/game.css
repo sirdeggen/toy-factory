@@ -798,3 +798,12 @@
 @media (max-width: 600px) { .line .railbox { padding: 6px 8px 6px; min-height: 84px; } .line .railin { min-height: 70px; } .toplist { min-height: 70px; } }
 @media (max-width: 600px) { .tile, .tile.stoppeg { --th: 66px; } .tile .tico { width: 38px; height: 32px; } .line .chest { gap: 4px; padding: 5px 6px; } .line .controls { gap: 6px; } .line .lower { margin-bottom: 6px; } }
 @media (max-width: 600px) { .line .strip { padding: 2px 12px; } .line .strip .stext { padding: 0; min-height: 64px; } .line .strip { min-height: 64px; } .line .win { min-height: 96px; } }
+/* phones: a choice has a short plaque and two plain buttons, so that the picture keeps its room */
+@media (max-width: 600px) {
+  .choice .plaque { height: 150px; padding-top: 28px; } .choice .plaque .text { min-height: 0; font-size: 24px; flex: 1 1 60%; }
+  .choice .plaque .tab[data-btn=read2] { margin-left: 0; }
+  .choicetabs { bottom: calc(190px + var(--si-b)); gap: 10px; } .choicetabs .tab.wide-big, .choicetabs .tab.big { --h: 76px; --w: 340px; }
+  .choicepic { bottom: 380px; } .choice.seat .choicepic { bottom: 380px; }
+  .talkscene .fig n2, .talkscene.talk .figs { gap: 0; }
+  .talkscene.talk .fig.n2 { width: 150px; height: 150px; } .talkscene.talk .fig.audrey.n2 { width: 200px; height: 200px; } .talkscene.talk .figs { justify-content: space-between; padding: 0 6px; }
+}
