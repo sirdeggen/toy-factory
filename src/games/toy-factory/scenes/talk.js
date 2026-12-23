@@ -37,7 +37,7 @@ export async function mountTalk(app, params) {
     else if (b.who.includes('ylva') && LINES[b.line].name === 'Ylva') kit.setFigState('ylva', 'idle');
     app.say(b.line);
     app.prepare(beats.slice(idx + 1, idx + 9).map((x) => x.line));
-    if (b.word && !spoken.has(b.word)) { spoken.add(b.word); setTimeout(() => app.earn(b.word), 1800); }
+    if (b.word && !spoken.has(b.word)) { spoken.add(b.word); app.earn(b.word, 1800); }
     app.setAt({ scene: 'talk', key, beat: idx });
     kit.hud.setTitle(ending ? 'Midwinter Eve' : key === 'prologue' ? 'Kallby' : `Night ${night}`, '');
   }

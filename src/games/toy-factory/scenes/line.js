@@ -9,7 +9,7 @@ import { createRowView } from '../ui/rowview.js';
 import { swatchSvg, lookName, tileIcon, WORD } from '../art/tiles.js';
 
 import { paintInterior } from '../art/interiors.js';
-import { createRail, newNode, pickCaret, codeOf, listAt } from '../rail.js';
+import { createRail, newNode, pickCaret, pickInRoom, codeOf, listAt } from '../rail.js';
 import { run, row as parseRow, same, show, look } from '../machine.js';
 import { lineGuide, applyEdit, rung, firstDifferent } from '../hints.js';
 import { byId, boardOf } from '../puzzles.js';
@@ -366,13 +366,8 @@ export async function mountLine(app, params = {}) {
   /** The nearest drop place of the innermost room under the point, at any distance (null when no room is under it). */
   function roomCaret(points, x, y) {
     if (!railEls) return null;
-    let best = null, area = Infinity;
-    for (const [k, e] of railEls.listEls) {
-      if (k === '[]') continue;
-      const r = e.getBoundingClientRect();
-      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && r.width * r.height < area) { area = r.width * r.height; best = k; }
-    }
-    return best ? pickCaret(points.filter((c) => key(c.path) === best), x, y, 1e9) : null;
+    const rooms = [...railEls.listEls].filter(([k]) => k !== '[]').map(([k, e]) => { const r = e.getBoundingClientRect(); return { key: k, left: r.left, top: r.top, right: r.right, bottom: r.bottom }; });
+    return pickInRoom(rooms, points, x, y);
   }
   const insideOwn = (c, d) => { const own = [...d.path, d.index]; return c.path.length > own.length && own.every((v, i) => c.path[i] === v); };
   function endDrag(e, cancel) {

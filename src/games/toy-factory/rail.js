@@ -54,6 +54,19 @@ export function pickCaret(points, x, y, max = 56) {
   return best;
 }
 
+/**
+ * The drop place of the innermost room under the point, at any distance. `rooms` is [{ key, left, top, right, bottom }]
+ * with key the JSON of the room's path; `points` are drop places with a path array. Null when no room is under it.
+ */
+export function pickInRoom(rooms, points, x, y) {
+  let best = null, area = Infinity;
+  for (const r of rooms) {
+    const a = (r.right - r.left) * (r.bottom - r.top);
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && a < area) { area = a; best = r.key; }
+  }
+  return best === null ? null : pickCaret(points.filter((c) => JSON.stringify(c.path) === best), x, y, 1e9);
+}
+
 export function createRail({ budget = 10, text = '' } = {}) {
   let tree = text ? parse(text) : [];
   const undo = [];
