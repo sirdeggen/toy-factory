@@ -1,0 +1,47 @@
+/* the yard: loading the sleigh and the choices */
+
+/* a phone upright: the strip may take three lines, so the sleigh stands below it */
+@media (max-width: 600px) and (orientation: portrait) {
+  .load .sleighhost { top: calc(204px + var(--si-t)); }
+}
+
+@media (orientation: landscape) and (max-height: 430px) {
+  /* ---- loading: the line on top, the parcels in a block at the left, the ribbons under them, the sleigh at the right */
+  .load .loadstrip { top: calc(4px + var(--si-t)); left: var(--edge); right: var(--hudw); min-height: 60px; }
+  .load .loadstrip .stext { min-height: 56px; font-size: 22px; }
+  .load .loadfigs { display: none; }
+  .load .ptable { left: var(--edge); bottom: auto; top: calc(70px + var(--si-t)); width: 232px; min-height: 0; padding: 10px; gap: 6px; justify-content: center; }
+  .load .pbox { width: 100px; height: 100px; } .load .pbox svg { width: 100%; height: 100%; margin-top: 0; }
+  .load .spool { left: calc(var(--edge) + 4px); right: auto; bottom: calc(4px + var(--si-b)); gap: 8px; }
+  .load .spool .tab { --w: 56px; --h: 56px; }
+  .load .sleighhost { left: calc(var(--edge) + 244px); right: var(--hudw); top: calc(72px + var(--si-t)); width: auto; }
+  .load .loadnext { right: var(--hudw); bottom: calc(4px + var(--si-b)); --h: 56px; --w: 120px; }
+
+  /* ---- mending the chipped horse: the line on top, beside the HUD column */
+  .chipscene .loadstrip { top: calc(4px + var(--si-t)); left: var(--edge); right: var(--hudw); min-height: 60px; }
+  .chipscene .loadstrip .stext { min-height: 56px; font-size: 22px; }
+
+  /* ---- a choice: the picture in the middle, the tablets in a column at the right, the words along the foot */
+  .choice .plaque { left: var(--edge); right: var(--hudw); bottom: calc(4px + var(--si-b)); height: 84px; padding: 12px 14px 6px 22px; }
+  .choice .plaque .text { font-size: 22px; min-height: 56px; }
+  .choice .plaque .name { left: 20px; top: -14px; font-size: 18px; padding: 3px 14px 2px; }
+  .choice .figs { display: none; }
+  .choice .choicepic { left: var(--edge); right: calc(var(--hudw) + 330px); top: calc(6px + var(--si-t)); bottom: calc(96px + var(--si-b)); }
+  .choice.seat .choicepic { right: calc(var(--hudw) + 380px); }
+  .choice .choicetabs { left: auto; right: var(--hudw); width: 322px; top: calc(6px + var(--si-t)); bottom: calc(96px + var(--si-b)); flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: stretch; gap: 8px; padding: 0; }
+  .choice.seat .choicetabs { width: 372px; }
+  .choice .choicetabs .tab.wide-big { --w: 100%; --h: 70px; flex-direction: row; gap: 10px; font-size: 17px; } .choice .choicetabs .tab.wide-big .ico { width: 30px; height: 30px; }
+  .choice .seatshelf { max-width: none; gap: 4px; justify-content: flex-start; align-content: flex-start; }
+  .choice .seatshelf .shelflabel { flex: 0 0 100%; font-size: 15px; }
+  .choice .toytab { --w: 56px; --h: 56px; } .choice .toytab svg { width: 44px; height: 44px; }
+  .choice .choicetabs2 { flex-wrap: nowrap; gap: 8px; } .choice .choicetabs2 .tab.wide-big { --w: 182px; --h: 64px; flex-direction: column; gap: 0; font-size: 15px; }
+}
+
+/* the pause card and the parcel card: their two buttons wrap instead of leaving the card */
+.pauseplaque .btnrow, .parcelcard .btnrow { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.pauseplaque .btnrow .tab.row, .parcelcard .btnrow .tab.row { --w: min(200px, calc(50vw - 40px)); }
+@media (orientation: landscape) and (max-height: 430px) {
+  .pauseplaque { bottom: calc(4px + var(--si-b)); padding: 18px 20px 12px; gap: 6px; } .pauseplaque p { font-size: 20px; }
+  .pauseplaque .btnrow .tab.row { --h: 56px; }
+  .parcelcard { padding: 20px 24px 12px; gap: 4px; } .parcelcard .trow svg { width: 56px; height: auto; }
+}
