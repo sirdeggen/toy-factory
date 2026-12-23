@@ -252,6 +252,9 @@ export async function mountLine(app, params = {}) {
   function useByHand(code) {
     if (busy()) return;
     if (!HAND_CODES.includes(code)) return selectTile(code);
+    // the first toy is painted once: a second colour covers the first one, and the rail writes down only the one that stayed
+    const lastTile = rail.tree[rail.tree.length - 1];
+    if (P?.n === 1 && /^P[rbk]$/.test(code) && lastTile && lastTile.t === 'paint') { rail.remove([], rail.tree.length - 1); replayByHand(); }
     if (rail.size() >= budget) { bounce(); app.say('rail.full2'); app.sfx.cue('knock'); return; }
     const node = newNode(code);
     const r = run([node], liveRow, { p0: liveP, step: step() });
@@ -385,7 +388,7 @@ export async function mountLine(app, params = {}) {
   /** The nearest drop place of the innermost room under the point, at any distance (null when no room is under it). */
   function roomCaret(points, x, y) {
     if (!railEls) return null;
-    const rooms = [...railEls.listEls].filter(([k]) => k !== '[]').map(([k, e]) => { const r = e.getBoundingClientRect(); return { key: k, left: r.left, top: r.top, right: r.right, bottom: r.bottom }; });
+    const rooms = [...railEls.listEls].filter(([k]) => k !== '[]').map(([k, e]) => { const r = e.getBoundingClientRect(); return { key: k, left: r.left - 10, top: r.top - 6, right: r.right + 10, bottom: r.bottom + 6 }; });
     return pickInRoom(rooms, points, x, y);
   }
   const insideOwn = (c, d) => { const own = [...d.path, d.index]; return c.path.length > own.length && own.every((v, i) => c.path[i] === v); };

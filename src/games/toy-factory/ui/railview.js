@@ -69,6 +69,8 @@ export function caretPoints(tree, listEls) {
     if (kids.length === 0) { x = r.left + Math.min(r.width / 2, 40); }
     else if (c.index < kids.length) { const k = kids[c.index].getBoundingClientRect(); x = k.left - 4; y = k.top + k.height / 2; hh = k.height; }
     else { const k = kids[kids.length - 1].getBoundingClientRect(); x = k.right + 4; y = k.top + k.height / 2; hh = k.height; }
+    // a finger cannot find a border: the first and last drop places of a room sit inside it
+    if (c.path.length) x = Math.min(Math.max(x, r.left + 12), r.right - 12);
     out.push({ path: c.path, index: c.index, x, y, h: hh });
   }
   return out;
