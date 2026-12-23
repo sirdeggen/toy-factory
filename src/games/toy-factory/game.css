@@ -309,10 +309,11 @@
 .titlescene .friends { position: absolute; left: 12px; bottom: 118px; width: 330px; height: 230px; pointer-events: none; z-index: 4; }
 .titlescene .friends .f { position: absolute; bottom: 0; filter: drop-shadow(0 6px 0 rgba(0,0,0,.3)); }
 .titlescene .friends .audrey { left: 0; } .titlescene .friends .tott { left: 150px; bottom: 0; }
+.titlescene .tophome { position: absolute; z-index: 10; left: calc(12px + var(--si-l)); top: calc(12px + var(--si-t)); }
 .titlescene .toprow { position: absolute; z-index: 10; right: calc(12px + var(--si-r)); top: calc(12px + var(--si-t)); display: flex; gap: 10px; }
 .titlebtns { position: absolute; z-index: 10; left: 0; right: 0; bottom: calc(18px + var(--si-b)); display: flex; justify-content: center; align-items: flex-end; gap: 14px; flex-wrap: wrap; padding: 0 12px; }
 .titlebtns .tab.primary { --w: 300px; } .titlebtns .tab.primary .lab { display: flex; flex-direction: column; align-items: center; gap: 1px; } .titlebtns .tab.row { --w: 190px; --h: 64px; }
-.overlay { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(0,0,0,.55); }
+.overlay { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(8,6,16,.78); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
 .confirmcard { width: min(560px, calc(100% - 24px)); padding: 36px 34px 30px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .confirmcard .storybook { position: relative; width: 200px; height: 170px; display: grid; place-items: center; }
 .confirmcard .storybook svg { filter: drop-shadow(0 4px 0 rgba(0,0,0,.4)); }

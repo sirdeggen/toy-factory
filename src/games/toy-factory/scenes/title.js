@@ -22,6 +22,7 @@ export async function mountTitle(app, params = {}) {
   const voice = tablet(doc, { label: 'Voice', icon: 'voice', name: 'voice', onPress: () => { app.toggle('voice'); sync(); } });
   const book = tablet(doc, { label: 'Grown-ups', icon: 'book', name: 'grownups', onPress: () => openNote() });
   sync(); top.append(book, voice, sound);
+  const home = tablet(doc, { label: 'Home', icon: 'home', name: 'home', onPress: () => { app.sfx.cue('tock'); app.onHome(); } }); home.classList.add('tophome');
   // the sign that carries the name
   const sign = h(doc, 'div', 'sign frame', `<span class="rose">${rose()}</span><h1>Toy Factory</h1><span class="rose">${rose()}</span>`);
   let pressTimer = 0;
@@ -33,7 +34,7 @@ export async function mountTitle(app, params = {}) {
     ? [tablet(doc, { label: 'New game', icon: 'free', kind: 'row', name: 'new', onPress: () => openConfirm() }), tablet(doc, { label: 'Continue', sub: label(), icon: 'next', kind: 'primary', name: 'continue', onPress: () => cont() }), tablet(doc, { label: 'Free play', icon: 'bench', kind: 'row', name: 'freeplay', onPress: () => app.go('hub') })]
     : [tablet(doc, { label: 'Begin', icon: 'next', kind: 'primary', name: 'begin', onPress: () => start() }), tablet(doc, { label: 'Free play', icon: 'bench', kind: 'row', name: 'freeplay', onPress: () => app.go('hub') })];
   row.append(...begin);
-  el.append(sign, friends, top, row);
+  el.append(sign, friends, home, top, row);
   function label() { return continueLabel(S.story); }
   async function start() { if (app.busy) return; app.sfx.cue('tock'); app.ambient.sync(); app.reset(); app.S.story.started = true; app.S.story.at = { scene: 'talk', night: 1, beat: 0, puzzle: null, key: 'prologue' }; app.save(); await app.go('talk', { key: 'prologue' }); }
   async function cont() { if (app.busy) return; app.sfx.cue('tock'); app.ambient.sync(); await app.resume(); }
