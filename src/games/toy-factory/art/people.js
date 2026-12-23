@@ -48,23 +48,43 @@ export function tottSvg(size = 200, state = 'idle') {
 }
 
 // -------------------------------------------------------------------------------------------- Audrey
+// A girl of five or six in a folk dress: red bodice and skirt, a white apron painted with a flower, blue sleeves and cap,
+// round open eyes, a golden ponytail with a red ribbon, mittens with a thumb.
+const gMitten = (x, y, col, rot = 0, flip = 1) => `<g transform="rotate(${rot} ${x} ${y})"><ellipse cx="${x + 9 * flip}" cy="${y - 3}" rx="5.5" ry="8" transform="rotate(${28 * flip} ${x + 9 * flip} ${y - 3})" fill="${col}" stroke="${ink}" stroke-width="2.2"/><ellipse cx="${x}" cy="${y}" rx="12.5" ry="11.5" fill="${col}" stroke="${ink}" stroke-width="2.4"/><path d="M${x - 11} ${y + 5} H${x + 8}" stroke="${C.skyLo}" stroke-width="3.4"/><ellipse cx="${x - 3}" cy="${y - 4}" rx="4" ry="2.4" fill="#fff" opacity=".5"/></g>`;
+const bigEyes = (cx, cy, d, state) => {
+  if (state === 'glad') return [-d, d].map((o) => `<path d="M${cx + o - 5.5} ${cy + 2} q5.5 -8 11 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('');
+  const look = state === 'thinking' ? [2.2, -2] : [0, 0.4];
+  return [-d, d].map((o) => `<g class="eye"><ellipse cx="${cx + o}" cy="${cy}" rx="6" ry="7" fill="#fff" stroke="${ink}" stroke-width="1.8"/><circle cx="${cx + o + look[0]}" cy="${cy + look[1]}" r="4.2" fill="#3A2A2E"/><circle cx="${cx + o + look[0]}" cy="${cy + look[1]}" r="2.3" fill="${ink}"/><circle cx="${cx + o + look[0] - 1.5}" cy="${cy + look[1] - 2}" r="1.5" fill="#fff"/></g>`).join('')
+    + [-d, d].map((o) => `<path d="M${cx + o - 7} ${cy - 11} q7 -5 14 0" stroke="#B88A3E" stroke-width="2.4" fill="none" stroke-linecap="round"/>`).join('');
+};
 export function audreySvg(size = 200, state = 'idle') {
   const up = state === 'glad';
   const arms = up
-    ? `${sleeve(66, 146, 46, 112, C.skyLo, 16)}${sleeve(134, 146, 154, 112, C.skyLo, 16)}${mitten(44, 106, C.cream, -20)}${mitten(156, 106, C.cream, 20)}`
-    : state === 'thinking' ? `${mitten(60, 168, C.cream)}${sleeve(140, 152, 118, 138, C.skyLo, 16)}${mitten(116, 136, C.cream)}` : `${mitten(60, 168, C.cream)}${mitten(140, 168, C.cream)}`;
-  return wrap(`${shadow(50)}<path d="M138 70 C170 76 176 120 156 150 C150 128 148 100 132 90Z" fill="${CAST.audrey.hair}" stroke="${ink}" stroke-width="3"/>
-  <g class="torso"><path d="M54 190 C50 146 64 122 100 122 C136 122 150 146 146 190Z" fill="${C.skyLo}" stroke="${ink}" stroke-width="3"/>
-  <path d="M66 190 C66 156 76 140 100 140 C124 140 134 156 134 190Z" fill="url(#g-lacq)" stroke="${C.gold}" stroke-width="2.4"/>
-  <path d="M72 182 H128" stroke="${C.gold}" stroke-width="2"/>${[84, 100, 116].map((x) => `<circle cx="${x}" cy="168" r="2.2" fill="${C.cream}"/>`).join('')}${boots()}${arms}</g>
-  <g class="head" transform="rotate(${state === 'thinking' ? 6 : 0} 100 120)"><path d="M66 96 C60 56 140 56 134 96 C128 80 76 80 66 96Z" fill="${CAST.audrey.hair}" stroke="${ink}" stroke-width="3"/>
-  ${faceSvg(100, 100, 66, 70)}
+    ? `${sleeve(66, 148, 46, 114, C.skyLo, 16)}${sleeve(134, 148, 154, 114, C.skyLo, 16)}${gMitten(44, 108, C.cream, -20, -1)}${gMitten(156, 108, C.cream, 20, 1)}`
+    : state === 'thinking' ? `${gMitten(60, 170, C.cream, 0, -1)}${sleeve(138, 152, 118, 138, C.skyLo, 16)}${gMitten(114, 134, C.cream, -10, -1)}` : `${gMitten(60, 170, C.cream, 0, -1)}${gMitten(140, 170, C.cream, 0, 1)}`;
+  const gold = CAST.audrey.hair;
+  const tail = `<g class="tail"><path d="M134 66 C176 62 190 112 168 158 C164 170 152 176 146 166 C158 140 156 108 136 94Z" fill="${gold}" stroke="${ink}" stroke-width="3"/><path d="M150 84 C168 94 172 124 160 154 M144 94 C156 108 156 130 150 150" stroke="#C99A36" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M158 76 C170 82 176 96 174 108" stroke="#fff" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/></g>`;
+  const ribbon = `<g class="ribbon" transform="translate(8 2) rotate(-8 134 82)"><path d="M134 80 C124 66 120 82 134 82 C148 82 146 66 134 80Z" fill="${C.redHi}" stroke="${ink}" stroke-width="2.2"/><path d="M134 82 q-6 14 -2 22 M134 82 q8 12 6 20" stroke="${ink}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M134 82 q-6 14 -2 22 M134 82 q8 12 6 20" stroke="${C.redHi}" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="134" cy="81" r="3.6" fill="${C.red}" stroke="${ink}" stroke-width="1.8"/></g>`;
+  const dress = `<g class="torso">
+  <path d="M50 190 C46 156 62 126 100 126 C138 126 154 156 150 190Z" fill="url(#g-redl)" stroke="${ink}" stroke-width="3"/>
+  <path d="M56 184 H144" stroke="${C.gold}" stroke-width="4"/><path d="M58 178 H142" stroke="${ink}" stroke-width="1.4" stroke-dasharray="1 7" stroke-linecap="round"/>
+  <path d="M78 190 C76 164 82 142 100 140 C118 142 124 164 122 190Z" fill="url(#g-cream)" stroke="${ink}" stroke-width="2.6"/>
+  <g transform="translate(100 164)"><g stroke="${ink}" stroke-width="1.2">${cScroll(-9, 4, 7, 0, 4, C.sky)}${cScroll(9, 4, 7, 180, 4, C.sky)}</g><circle r="5" fill="${C.redHi}" stroke="${ink}" stroke-width="1.4"/><circle r="1.8" fill="${C.goldHi}"/>${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="${(Math.cos(a * Math.PI / 180) * 8.4).toFixed(1)}" cy="${(Math.sin(a * Math.PI / 180) * 8.4).toFixed(1)}" rx="3.6" ry="2.4" transform="rotate(${a} ${(Math.cos(a * Math.PI / 180) * 8.4).toFixed(1)} ${(Math.sin(a * Math.PI / 180) * 8.4).toFixed(1)})" fill="${C.cream}" stroke="${ink}" stroke-width="1"/>`).join('')}</g>
+  <path d="M70 128 C80 140 120 140 130 128" stroke="${C.gold}" stroke-width="3" fill="none"/><path d="M76 134 L84 146 M124 134 L116 146" stroke="${C.goldHi}" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M62 176 C80 172 90 182 98 178" stroke="rgba(255,255,255,.14)" stroke-width="5" fill="none" stroke-linecap="round"/>${boots()}${arms}</g>`;
+  const mouth = state === 'glad' ? `<path d="M90 114 q10 14 20 0 q-10 5 -20 0Z" fill="${C.red}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/><path d="M95 118 q5 4 10 0" stroke="#E9807A" stroke-width="2" fill="none"/>`
+    : state === 'thinking' ? `<path d="M94 116 q6 3 12 -1" stroke="${C.red}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
+      : `<path d="M91 114 q9 9 18 0" stroke="${C.red}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  return wrap(`${shadow(50)}${tail}${dress}
+  <g class="head" transform="rotate(${state === 'thinking' ? 5 : 0} 100 120)"><path d="M64 100 C54 56 146 56 136 100 C132 82 70 82 64 100Z" fill="${gold}" stroke="${ink}" stroke-width="3"/>
+  ${faceSvg(100, 102, 68, 70)}
   <path d="M62 78 C58 36 82 22 100 22 C118 22 142 36 138 78 C126 62 74 62 62 78Z" fill="url(#g-b)" stroke="${ink}" stroke-width="3"/>
   ${[76, 90, 104, 118, 130].map((x, i) => `<circle cx="${x}" cy="${46 + (i % 2) * 4}" r="3.2" fill="${C.cream}"/>`).join('')}
   <rect x="60" y="72" width="80" height="9" rx="4.5" fill="url(#g-cream)" stroke="${ink}" stroke-width="2.4"/>
-  <path d="M67 84 C76 78 88 86 100 90 C112 86 124 78 133 84 C132 92 124 90 118 91 C110 93 90 93 82 91 C76 90 68 92 67 84Z" fill="${CAST.audrey.hair}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/>
-  ${eyesSvg(100, 100, 15, state)}<path d="M81 96 l-4 -3 M119 96 l4 -3" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>${smile(100, 118, state === 'glad' ? 9 : 7, state === 'glad')}
-  <path d="M70 34 C76 28 86 24 94 24" stroke="#fff" stroke-width="4" fill="none" opacity=".35" stroke-linecap="round"/></g>`, size, `audrey ${state}`);
+  <path d="M66 86 C76 76 88 84 100 90 C112 84 124 76 134 86 C132 94 124 90 118 91 C110 93 90 93 82 91 C76 90 68 94 66 86Z" fill="${gold}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M78 84 C84 80 90 84 94 88 M122 84 C116 80 110 84 106 88" stroke="#fff" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round"/>
+  ${bigEyes(100, 103, 15, state)}${mouth}
+  <path d="M70 34 C76 28 86 24 94 24" stroke="#fff" stroke-width="4" fill="none" opacity=".35" stroke-linecap="round"/>${ribbon}</g>`, size, `audrey ${state}`);
 }
 
 // ---------------------------------------------------------------------------------------------- Ylva
