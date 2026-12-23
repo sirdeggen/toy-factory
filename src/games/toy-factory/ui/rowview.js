@@ -32,12 +32,16 @@ export function createRowView(app, { order = true, editable = false } = {}) {
     /** Lay out for a window of this size. */
     size(W, Hh) {
       u = clamp((Hh - 10) / 292, 0.55, 1.35);
-      cell = Math.max(36, Math.min(104 * Math.max(1, u * 0.95), (W - 48) / Math.max(1, count)));
+      // Audrey has a column of her own on the right, outside the row, the order card and the belt's toys
+      const A = W >= 560 ? Math.round(clamp(Math.min(Hh * 0.8, W * 0.2), 130, 250)) : 0;
+      const col = A ? Math.round(A * 0.66 + 10) : 0;
+      const Wr = W - col;
+      cell = Math.max(36, Math.min(104 * Math.max(1, u * 0.95), (Wr - 48) / Math.max(1, count)));
       const toy = Math.min(cell, 100 * u);
       el.style.setProperty('--u', u.toFixed(3)); el.style.setProperty('--cell', `${cell.toFixed(1)}px`); el.style.setProperty('--toy', `${toy.toFixed(1)}px`);
-      const A = Math.round(clamp(Hh * 0.62, 150, 250)); aud.style.setProperty('--aud', `${A}px`); aud.style.top = `${Math.max(6, 160 * u + toy - 4 + 34 * u - A)}px`;
-      el.style.setProperty('--ghost', `${Math.min(cell * 0.78, 56 * u).toFixed(1)}px`); el.style.setProperty('--rowl', `${((W - count * cell) / 2).toFixed(1)}px`); el.style.setProperty('--rown', String(count));
-      ord.classList.toggle('tight', (W - count * cell) / 2 < 92);
+      aud.hidden = !A; aud.style.setProperty('--aud', `${A}px`); el.style.setProperty('--col', `${col}px`);
+      el.style.setProperty('--ghost', `${Math.min(cell * 0.78, 56 * u).toFixed(1)}px`); el.style.setProperty('--rowl', `${((Wr - count * cell) / 2).toFixed(1)}px`); el.style.setProperty('--rown', String(count));
+      ord.classList.toggle('tight', (Wr - count * cell) / 2 < 92);
       view.setP(p, false);
     },
     setCount(n) {

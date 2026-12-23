@@ -14,7 +14,7 @@ const ICON = {
   end: `<path d="M26 4 C40 4 46 22 45 36 C44 46 36 48 26 48 C16 48 8 46 7 36 C6 22 12 4 26 4Z" fill="url(#g-redl)" stroke="${C.ink}" stroke-width="2"/><path d="M15 19 C15 10 37 10 37 19 C37 28 15 28 15 19Z" fill="${C.skin}" stroke="${C.ink}" stroke-width="1.6"/><path d="M12 33 C18 30 34 30 40 33 C42 43 34 46 26 46 C18 46 10 43 12 33Z" fill="${C.cream}" stroke="${C.gold}" stroke-width="1.4"/><path d="M46 46 V8" stroke="${C.ink}" stroke-width="3"/><path d="M46 8 L58 13 L46 19Z" fill="${C.goldHi}" stroke="${C.ink}" stroke-width="1.6"/>`,
   stop: `<rect x="24" y="6" width="12" height="30" rx="3" fill="url(#g-gold)" stroke="${C.ink}" stroke-width="2"/><ellipse cx="30" cy="40" rx="15" ry="6" fill="url(#g-gold)" stroke="${C.ink}" stroke-width="2"/><ellipse cx="30" cy="39" rx="7" ry="2.4" fill="${C.ink}"/>`,
 };
-export const WORD = { Pr: 'Red', Pb: 'Blue', Pk: 'Black', d: 'Dab', f: 'Flower', n: 'Next', c: 'Cloth', rep: 'Repeat', if: 'Look', end: 'Until the end', stop: 'Stop' };
+export const WORD = { Pr: 'Red', Pb: 'Blue', Pk: 'Black', d: 'Dab', f: 'Flower', n: 'Next', c: 'Cloth', rep: 'Repeat', if: 'Look', end: 'Until end', stop: 'Stop' };
 export const SPOKEN = { Pr: 'Red paint', Pb: 'Blue paint', Pk: 'Black paint', d: 'Dab', f: 'Flower', n: 'Next', c: 'Cloth', rep: 'Repeat', if: 'Look', end: 'Until the end', stop: 'Stop peg' };
 export const tileIcon = (code, size = 1) => `<svg class="tico" viewBox="0 0 60 52" width="${60 * size}" height="${52 * size}" aria-hidden="true">${ICON[code] || ''}</svg>`;
 export const miniDoll = () => `<svg class="tico" viewBox="0 0 60 52" aria-hidden="true">${ICON.rep}</svg>`;

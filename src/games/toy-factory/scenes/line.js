@@ -167,6 +167,7 @@ export async function mountLine(app, params = {}) {
     const box = railbox.clientWidth - 28; if (box <= 0) return;
     railin.style.transform = ''; railin.style.width = '';
     const free = railin.firstElementChild; if (!free) { railbox.style.removeProperty('--rh'); return; }
+    free.querySelectorAll(':scope > .gslot').forEach((g) => g.remove());
     const nat = free.scrollWidth, natH = free.scrollHeight;
     let k = Math.min(1, box / Math.max(1, nat));
     const phone = innerWidth < 600; const room = (el.clientHeight || 700) - (phone ? 80 : 92) - (phone ? 150 : 160) - (ln.el.offsetHeight || 46) - (lower.offsetHeight || 170) - 28 - (phone ? 30 : 60);
@@ -179,6 +180,19 @@ export async function mountLine(app, params = {}) {
     railin.style.width = k < 1 ? `${100 / k}%` : '';
     railin.style.height = `${natH * k}px`;
     railin.dataset.k = String(k);
+    drawGhosts(free, box / k);
+  }
+  // the empty places of the rail: faint doll shapes with a number, so an empty rail is a target and not a void
+  function drawGhosts(list, room) {
+    if (free) return;
+    const kids = [...list.children].filter((c) => !c.classList.contains('gslot'));
+    const end = kids.length ? Math.max(...kids.map((c) => c.offsetLeft + c.offsetWidth)) : 0;
+    const used = rail.size(); const remaining = free ? 6 : budget - used;
+    const tw = (railin.querySelector('.tile')?.offsetWidth || chestEl.querySelector('.tile')?.offsetWidth || 72) + 8;
+    const n = Math.max(0, Math.min(remaining, Math.floor((room - end - (end ? 8 : 0) + 8) / tw), 12));
+    const th = railin.querySelector('.tile')?.offsetHeight || 88;
+    for (let i = 0; i < n; i += 1) list.append(h(doc, 'div', 'gslot', `<svg viewBox="0 0 60 80" aria-hidden="true"><ellipse cx="30" cy="52" rx="22" ry="25"/><circle cx="30" cy="22" r="14"/><path d="M12 48 Q30 58 48 48"/></svg><b>${used + i + 1}</b>`, { 'aria-hidden': 'true' }));
+    list.querySelectorAll(':scope > .gslot').forEach((g) => { g.style.height = `${th}px`; g.style.width = `${tw - 8}px`; });
   }
   function drawRail() {
     railEls = renderTree(doc, railin, rail.tree, { lookWord: lookName });
