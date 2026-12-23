@@ -1,0 +1,29 @@
+/* the sleigh and the wall */
+.pstrip .ptag { overflow: visible; min-height: 44px; }
+.sleighvisit .hookbar .shelftray.scroller { overflow-x: auto; }
+@media (min-aspect-ratio: 1/1) { .sleighvisit .visitstack { top: calc(164px + var(--si-t)); } }
+
+@media (orientation: landscape) and (max-height: 430px) {
+  /* a phone on its side: Back and the other place stand in a column beside the HUD column, the line along the top */
+  .visitbar { left: auto; right: calc(var(--hudw) + 2px); top: calc(4px + var(--si-t)); bottom: auto; flex-direction: column; justify-content: flex-start; gap: 4px; width: 78px; }
+  .visitbar .tab.big { --w: 76px; --h: 56px; flex-direction: column; gap: 0; font-size: 15px; padding: 2px; } .visitbar .tab.big .ico { width: 22px; height: 22px; }
+  :is(.sleighvisit, .wallvisit) .loadstrip { top: calc(4px + var(--si-t)); left: var(--edge); right: calc(var(--hudw) + 86px); min-height: 60px; }
+  :is(.sleighvisit, .wallvisit) .loadstrip .stext { min-height: 56px; font-size: 22px; }
+  :is(.sleighvisit, .wallvisit) .visitfigs { display: none; }
+
+  /* ---- the sleigh: the strip, then the sleigh and its parcels, then the hooks and her toys along the foot */
+  .sleighvisit .sleighhost.visit, .sleighvisit.hashooks .sleighhost.visit { left: var(--edge); right: auto; top: calc(72px + var(--si-t)); width: calc((100vw - var(--hudw) - var(--edge) - 86px) * 0.46); }
+  .sleighvisit .visitstack { left: auto; right: calc(var(--hudw) + 86px); top: calc(70px + var(--si-t)); bottom: calc(96px + var(--si-b)); width: calc((100vw - var(--hudw) - var(--edge) - 86px) * 0.54 - 12px); align-items: stretch; justify-content: flex-start; }
+  .sleighvisit .parcellist { display: grid; grid-template-columns: repeat(auto-fill, 56px); grid-auto-rows: 56px; gap: 4px; justify-content: center; align-content: start; overflow-y: auto; overflow-x: hidden; flex: 1; min-height: 0; touch-action: pan-y; }
+  .sleighvisit .parcellist .tab { --w: 56px; --h: 56px; } .sleighvisit .parcellist .pbtn svg { width: 44px; height: 44px; }
+  .sleighvisit .hookbar { left: var(--edge); right: calc(var(--hudw) + 86px); width: auto; top: auto; bottom: calc(4px + var(--si-b)); height: 86px; flex-direction: row; align-items: flex-end; padding: 2px 8px 4px; gap: 10px; }
+  .sleighvisit .hgroup { flex-direction: column; align-items: stretch; } .sleighvisit .hgroup .hlab { width: auto; font-size: 15px; }
+  .sleighvisit .hookbar .hooks { gap: 4px; } .sleighvisit .tab.hook { --w: 62px; --h: 56px; flex-direction: column; font-size: 15px; } .sleighvisit .tab.hook .hookico { width: 22px; height: 22px; } .sleighvisit .tab.hook > svg:not(.hookico) { width: 30px; height: 30px; }
+  .sleighvisit .hookbar .shelftray { gap: 4px; } .sleighvisit .hookbar .shelftray .toytab { --w: 56px; --h: 56px; } .sleighvisit .hookbar .shelftray .toytab svg { width: 44px; height: 44px; }
+
+  /* ---- the wall: the word seals in a row that scrolls, the patterns in a grid that scrolls */
+  .wallvisit .wallframe { top: calc(70px + var(--si-t)) !important; left: var(--edge); right: calc(var(--hudw) + 86px); bottom: calc(4px + var(--si-b)); padding: 20px 14px 10px !important; gap: 6px; }
+  .wallvisit .seals { flex: none; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; min-height: 60px; padding: 2px 2px 4px; touch-action: pan-x; } .wallvisit .seal { flex: none; min-width: 64px; height: 56px; }
+  .wallvisit .strips { flex: 1; min-height: 0; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important; grid-auto-rows: 104px !important; overflow-y: auto !important; overflow-x: hidden; touch-action: pan-y; gap: 6px !important; }
+  .wallvisit .pstrip { touch-action: pan-y; }
+}

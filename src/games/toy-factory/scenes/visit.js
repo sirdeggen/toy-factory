@@ -11,6 +11,7 @@ import { WORDS } from '../lines.js';
 import { CHILD } from '../story.js';
 import { CAST } from '../../../cast.js';
 import { stripSvg, gearStripSvg } from '../art/strips.js';
+import { markScroller } from '../ui/scroll.js';
 
 const num2 = (n) => String(n).padStart(2, '0');
 
@@ -28,8 +29,9 @@ export async function mountSleigh(app, params = {}) {
     const svg = host.querySelector('svg');
   }
   draw();
-  const list = h(doc, 'div', 'parcellist');
-  PUZZLES.filter((p) => story.loaded.includes(p.id)).forEach((p, i) => { const b = tablet(doc, { label: '', kind: 'sm', name: `parcel:${i}`, aria: `Parcel: ${p.title}`, onPress: () => openCard(p) }); b.classList.add('pbtn'); b.insertAdjacentHTML('beforeend', `<svg viewBox="-60 -110 120 120" width="54" height="54" aria-hidden="true" overflow="visible">${parcelSvg(p.n, story.done[p.id]?.ribbon || 'r', parcelRow(p)[0], { tied: true })}</svg>`); list.append(b); });
+  // the parcels may be more than fit beside the sleigh: the list scrolls (and says so), so each is opened by a click
+  const list = h(doc, 'div', 'parcellist tapscroll'); markScroller(list);
+  PUZZLES.filter((p) => story.loaded.includes(p.id)).forEach((p, i) => { const b = tablet(doc, { label: '', kind: 'sm', name: `parcel:${i}`, aria: `Parcel: ${p.title}` }); b.addEventListener('click', () => openCard(p)); b.classList.add('pbtn'); b.insertAdjacentHTML('beforeend', `<svg viewBox="-60 -110 120 120" width="54" height="54" aria-hidden="true" overflow="visible">${parcelSvg(p.n, story.done[p.id]?.ribbon || 'r', parcelRow(p)[0], { tied: true })}</svg>`); list.append(b); });
   const hooks = h(doc, 'div', 'hooks');
   const HOOK = '<svg class="hookico" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 V13 Q16 24 9 24 Q4 24 4 19" fill="none" stroke="#0E0B0F" stroke-width="7" stroke-linecap="round"/><path d="M16 3 V13 Q16 24 9 24 Q4 24 4 19" fill="none" stroke="#F6D77A" stroke-width="3.6" stroke-linecap="round"/><circle cx="16" cy="4" r="3" fill="#F6D77A" stroke="#0E0B0F" stroke-width="1.6"/></svg>';
   function drawHooks() {
@@ -45,8 +47,9 @@ export async function mountSleigh(app, params = {}) {
     });
   }
   drawHooks();
-  const tray = h(doc, 'div', 'shelftray');
-  S.free.shelf.forEach((t, i) => { const b = tablet(doc, { label: '', kind: 'sm toytab', name: `shelf:${i}`, aria: 'A toy of mine', onPress: () => { placing = { ...t }; render(); } }); b.insertAdjacentHTML('beforeend', toySvg(t, 52)); tray.append(b); });
+  // her toys may be more than fit: the tray scrolls (and says so), so each toy is chosen by a click, not by touching down
+  const tray = h(doc, 'div', 'shelftray tapscroll'); markScroller(tray);
+  S.free.shelf.forEach((t, i) => { const b = tablet(doc, { label: '', kind: 'sm toytab', name: `shelf:${i}`, aria: 'A toy of mine' }); b.addEventListener('click', () => { placing = { ...t }; render(); }); b.insertAdjacentHTML('beforeend', toySvg(t, 52)); tray.append(b); });
   const back = tablet(doc, { label: 'Back', icon: 'back', kind: 'big', name: 'back', onPress: () => { const r = params.ret || { scene: 'rest', params: { night: params.night || app.night(), ending: params.ending, noPause: true } }; app.go(r.scene, r.params); } });
   const wall = tablet(doc, { label: 'Wall', icon: 'wall', kind: 'big', name: 'hub:wall', onPress: () => app.go('wall', { ret: params.ret, night: params.night, ending: params.ending }) });
   const bar = h(doc, 'div', 'visitbar'); bar.append(back, wall);
@@ -73,7 +76,7 @@ export async function mountSleigh(app, params = {}) {
 export async function mountWall(app, params = {}) {
   const { doc, S } = app; const story = S.story;
   const kit = talkKit(app, { pic: 'hub', night: 6, title: 'The Wall', noPlaque: true, cls: 'wallvisit' });
-  const frame = h(doc, 'div', 'wallframe frame'); const seals = h(doc, 'div', 'seals'); const grid = h(doc, 'div', 'strips');
+  const frame = h(doc, 'div', 'wallframe frame'); const seals = h(doc, 'div', 'seals'); const grid = h(doc, 'div', 'strips'); markScroller(seals); markScroller(grid);
   const strip = h(doc, 'div', 'loadstrip plank', '<span class="sname">Ylva</span><button class="stext" type="button"></button>');
   strip.querySelector('.stext').addEventListener('pointerdown', (e) => { e.preventDefault(); app.readAgain(); });
   app.setSink((l) => { strip.querySelector('.sname').textContent = l?.name || ''; strip.querySelector('.stext').textContent = l?.text || ''; });
