@@ -7,7 +7,7 @@ Midwinter in Kallby, a village under the pines. The road across the frozen fjord
 ## How to play
 
 - **The pattern machine.** Tott does exactly what the carved tiles on the rail say, toy after toy. First by hand, then written down as tiles: Paint, Dab, Flower, Next, then Repeat (a nesting doll), Look (a lamp that asks a question), Cloth and Until the end. A toy that matches the Order card gets a gold ring; one that does not shows chalk marks for what is missing.
-- **The gearbox.** Put gears on the brass pegs so that a drum or a brush wheel turns the right way at the right speed. Touching gears turn opposite ways, a middle gear only turns the direction round, an odd ring jams, and a chain makes speeds multiply.
+- **The gearbox.** Put gears on the brass pegs so that a drum or a brush wheel turns the right way at the right speed. Touching gears turn opposite ways, a middle gear only turns the direction round, an odd ring jams, and a chain joins two gears so that they turn together, which lets two stages multiply.
 - **Six nights, 19 puzzles.** Order, Turning, Again, Either-or, Quick and slow, Mending. Each night ends by wrapping parcels and setting them on the sleigh. Nothing is scored, timed or lost; every state can be undone.
 - **What she builds.** The sleigh (every parcel), the Pattern Wall (every program she wrote, replayable, and the words she has learned) and a shelf of her own toys.
 - **Free play from the start.** The Toy Bench, the Free Line and (after night two) the Gear Garden.
