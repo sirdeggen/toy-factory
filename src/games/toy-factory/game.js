@@ -3,6 +3,7 @@ import './shapes/scroll.css';
 import './shapes/hud.css';
 import './shapes/line.css';
 import './shapes/gear.css';
+import './shapes/hub.css';
 import { createApp } from './app.js';
 import { SCENES } from './scenes/index.js';
 import { installHook } from './test-hook.js';

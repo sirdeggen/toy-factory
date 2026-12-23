@@ -6,6 +6,7 @@ import { toySvg, gearSvg, turntableSvg, benchPropsSvg } from '../art/svg.js';
 import { sleighSvg, loadedParcels } from '../art/sleigh.js';
 import { tottSvg } from '../art/people.js';
 import { cleanToy } from '../save.js';
+import { markScroller } from '../ui/scroll.js';
 
 const objSvg = {
   bench: () => `<svg viewBox="0 0 240 200"><path d="M20 120 H220 V140 H20Z" fill="url(#g-redl)" stroke="#0E0B0F" stroke-width="4"/><path d="M36 140 V190 M204 140 V190" stroke="#0E0B0F" stroke-width="12"/><path d="M36 140 V190 M204 140 V190" stroke="#8E1B1F" stroke-width="6"/><rect x="60" y="100" width="120" height="20" rx="6" fill="url(#g-lacq)" stroke="#0E0B0F" stroke-width="3"/><g transform="translate(60 -10) scale(.95)">${toySvg({ k: 'H', c: 'b', d: 3, f: 1 }, 120).replace(/<svg[^>]*>|<\/svg>/g, '')}</g><circle cx="196" cy="108" r="12" fill="url(#g-gold)" stroke="#0E0B0F" stroke-width="3"/></svg>`,
@@ -42,7 +43,7 @@ export async function mountBench(app, params = {}) {
   const undo = []; let removed = null; let removedTimer = 0;
   const kit = talkKit(app, { pic: 'hub', night: 6, title: 'Toy Bench', noPlaque: true, cls: 'bench' });
   const stage = h(doc, 'div', 'lathe frame'); const swing = h(doc, 'div', 'swing'); stage.append(h(doc, 'div', 'spotcone'), h(doc, 'div', 'turntable', turntableSvg()), swing, h(doc, 'div', 'benchprops', benchPropsSvg()));
-  const ctl = h(doc, 'div', 'benchctl frame'); const shelfEl = h(doc, 'div', 'shelfstrip');
+  const ctl = h(doc, 'div', 'benchctl frame'); const shelfEl = h(doc, 'div', 'shelfstrip'); markScroller(shelfEl);
   const strip = h(doc, 'div', 'loadstrip plank', '<span class="sname">Tott</span><button class="stext" type="button"></button>');
   strip.querySelector('.stext').addEventListener('pointerdown', (e) => { e.preventDefault(); app.readAgain(); });
   app.setSink((l) => { strip.querySelector('.sname').textContent = l?.name || ''; strip.querySelector('.stext').textContent = l?.text || ''; });
@@ -78,7 +79,7 @@ export async function mountBench(app, params = {}) {
     kindTabs.forEach((b, i) => b.classList.toggle('on', KINDS[i][0] === toy.k)); colTabs.forEach((b, i) => b.classList.toggle('on', COLS[i][0] === toy.c)); motifTabs.forEach((b, i) => b.classList.toggle('on', i === toy.m)); flower.classList.toggle('on', !!toy.f);
     put.querySelector('.lab').textContent = S.free.shelf.length >= 12 ? 'Shelf is full' : 'Put on my shelf'; put.setAttribute('aria-label', put.querySelector('.lab').textContent);
     bRemove.hidden = sel < 0; bUndo.classList.toggle('off', !undo.length);
-    shelfEl.replaceChildren(...Array.from({ length: 12 }, (_, i) => { const t = S.free.shelf[i]; const b = h(doc, 'button', `slot${t ? '' : ' empty'}${sel === i ? ' sel' : ''}`, t ? toySvg(t, 56) : '', { type: 'button', 'aria-label': t ? `Shelf toy ${i + 1}` : 'Empty place', 'data-slot': String(i) }); if (t) b.addEventListener('pointerdown', (e) => { e.preventDefault(); sel = sel === i ? -1 : i; if (sel >= 0) { toy = { ...t }; S.free.bench = { ...toy }; } render(); }); return b; }));
+    shelfEl.replaceChildren(...Array.from({ length: 12 }, (_, i) => { const t = S.free.shelf[i]; const b = h(doc, 'button', `slot${t ? '' : ' empty'}${sel === i ? ' sel' : ''}`, t ? toySvg(t, 56) : '', { type: 'button', 'aria-label': t ? `Shelf toy ${i + 1}` : 'Empty place', 'data-slot': String(i) }); if (t) b.addEventListener('click', () => { sel = sel === i ? -1 : i; if (sel >= 0) { toy = { ...t }; S.free.bench = { ...toy }; } render(); }); return b; }));
     if (removed) { const b = tablet(doc, { label: 'Put back', icon: 'undo', kind: 'sm', name: 'putback', onPress: () => { if (removed) { S.free.shelf.splice(removed.at, 0, removed.toy); removed = null; app.save(); render(); } } }); shelfEl.append(b); }
   }
   kit.el.append(strip, stage, ctl, shelfEl);

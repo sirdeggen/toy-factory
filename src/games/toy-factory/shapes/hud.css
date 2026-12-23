@@ -7,10 +7,10 @@
   :root { --hudw: calc(70px + var(--si-r)); --edge: calc(8px + var(--si-l)); }
 
   /* the HUD is one column at the right edge: Home, then Hint, Read again, Voice, Sound */
-  .line .hud, .gearscene .hud, .bench .hud, .hub .hud { top: calc(4px + var(--si-t)); bottom: calc(4px + var(--si-b)); left: auto; right: calc(6px + var(--si-r)); width: 56px; flex-direction: column; align-items: stretch; gap: 4px; }
-  .line .hud .banner, .gearscene .hud .banner, .bench .hud .banner, .hub .hud .banner { display: none; }
-  .line .hud .right, .gearscene .hud .right, .bench .hud .right, .hub .hud .right { flex-direction: column; margin: 0; gap: 4px; }
+  :is(.line, .gearscene, .bench, .hub, .load, .choice, .sleighvisit, .wallvisit, .chipscene) .hud { top: calc(4px + var(--si-t)); bottom: calc(4px + var(--si-b)); left: auto; right: calc(6px + var(--si-r)); width: 56px; flex-direction: column; align-items: stretch; gap: 4px; }
+  :is(.line, .gearscene, .bench, .hub, .load, .choice, .sleighvisit, .wallvisit, .chipscene) .hud .banner { display: none; }
+  :is(.line, .gearscene, .bench, .hub, .load, .choice, .sleighvisit, .wallvisit, .chipscene) .hud .right { flex-direction: column; margin: 0; gap: 4px; }
   .tab { min-width: 56px; min-height: 56px; }
-  .line .hud .tab, .gearscene .hud .tab, .bench .hud .tab, .hub .hud .tab { --w: 56px; --h: 56px; padding: 2px 0 2px; font-size: 15px; }
-  .line .hud .tab .ico, .gearscene .hud .tab .ico, .bench .hud .tab .ico, .hub .hud .tab .ico { width: 22px; height: 22px; }
+  :is(.line, .gearscene, .bench, .hub, .load, .choice, .sleighvisit, .wallvisit, .chipscene) .hud .tab { --w: 56px; --h: 56px; padding: 2px 0 2px; font-size: 15px; }
+  :is(.line, .gearscene, .bench, .hub, .load, .choice, .sleighvisit, .wallvisit, .chipscene) .hud .tab .ico { width: 22px; height: 22px; }
 }
