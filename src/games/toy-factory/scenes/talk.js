@@ -3,7 +3,8 @@ import { h } from '../ui/dom.js';
 import { talkKit } from '../ui/talkkit.js';
 import { beatsOf, afterTalk } from '../story.js';
 import { LINES } from '../lines.js';
-import { toySvg } from '../art/svg.js';
+import { toySvg, gearSvg } from '../art/svg.js';
+import { personSvg } from '../art/people.js';
 
 import { CAST } from '../../../cast.js';
 
@@ -25,11 +26,12 @@ export async function mountTalk(app, params) {
     kit.setPic(picKey, night);
     letterEl?.remove(); letterEl = null; kit.el.classList.toggle('letterbeat', b.pic === 'letter');
     const who = LINES[b.line]?.who;
-    const cast = b.pic === 'letter' ? [b.who[0]] : b.who;
-    kit.setFigures(key === 'prologue' || !cast.length ? cast : ['audrey', ...cast.filter((x) => x !== 'audrey')], 'idle');
+    const cast = b.pic === 'letter' ? [] : b.who;
+    kit.setFigures(b.pic === 'letter' ? ['audrey'] : key === 'prologue' || !cast.length ? cast : ['audrey', ...cast.filter((x) => x !== 'audrey')], 'idle');
     if (b.pic === 'letter') {
       const child = b.who[0]; const req = REQUEST[child];
-      letterEl = h(doc, 'div', 'letter frame', `<div class="lhead">Dear Audrey</div><div class="lpic">${req ? toySvg(req, 120, {}) : child === 'bella' ? '<span class="gearpic"></span>' : '<span class="windowpic"></span>'}</div><div class="lfrom">${CAST[child].name}</div>`);
+      const pic = req ? toySvg(req, 120, {}) : child === 'bella' ? `<svg viewBox="-58 -58 116 116" width="120" height="120">${gearSvg(16, 46, { face: 'g-b', label: false })}</svg>` : toySvg({ k: 'H', c: 'b', d: 2, f: 1 }, 120, { chipped: true });
+      letterEl = h(doc, 'div', 'letter frame', `<div class="lhead">Dear Audrey</div><div class="lpic">${pic}</div><div class="lfrom"><span class="lface">${personSvg(child, 160, 'glad')}</span><span>${CAST[child].name}</span></div>`);
       kit.el.append(letterEl);
     }
     if (who && who !== 'narrator') kit.setFigState(who, 'glad');

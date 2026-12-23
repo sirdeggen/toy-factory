@@ -6,7 +6,7 @@ import { hud } from './hud.js';
 import { paintPicture, LIVE_OF } from '../art/pictures.js';
 import { figureSvg } from '../art/people.js';
 
-export const plaqueHeight = () => (innerHeight > innerWidth ? 274 : 176);
+export const plaqueHeight = () => (innerHeight > innerWidth ? 214 : 176);
 
 /**
  * opts: { pic, night, title, sub, hint, read }. Returns { el, setPic, setFigures, setLine, plaque, next, speaker, hud }.

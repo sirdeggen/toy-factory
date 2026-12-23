@@ -216,8 +216,8 @@ export function paintPicture(key, g, W, H, layer, { A = H, night = 1 } = {}) {
   g.save();
   if (key === 'title') title(g, W, H, layer);
   else if (/^pr[1-5]$/.test(key)) prologue(Number(key[2]), g, W, H, layer, A);
-  else if (/^open[1-6]$/.test(key)) paintInterior(g, W, H, layer, Number(key[4]), { props: true, lamp: false });
-  else if (key === 'letter') paintInterior(g, W, H, layer, night, { props: true, lamp: false });
+  else if (/^open[1-6]$/.test(key)) paintInterior(g, W, H, layer, Number(key[4]), { props: true, lamp: false, place: true });
+  else if (key === 'letter') paintInterior(g, W, H, layer, night, { props: true, lamp: false, place: true });
   else if (/^yard[1-6]$/.test(key)) yard(g, W, H, layer, Number(key[4]), A);
   else if (/^end[1-5]$/.test(key)) ending(Number(key[3]), g, W, H, layer, A);
   else if (key === 'hub') hub(g, W, H, layer, night, A);
@@ -228,6 +228,7 @@ export function paintPicture(key, g, W, H, layer, { A = H, night = 1 } = {}) {
 export const LIVE_OF = (key) => {
   if (key === 'title') return { aurora: true, snow: 40, top: 360, alphaK: 1 };
   if (key === 'open4' || key === 'open6' || key === 'yard4' || key === 'yard6' || key === 'end1' || key === 'end2') return { aurora: true, snow: key.startsWith('yard') ? 30 : 0, top: 360 };
+  if (key === 'open5') return { aurora: false, snow: 110 };
   if (/^(open1|open3|yard[1235]|pr[13])$/.test(key)) return { aurora: false, snow: 36 };
   return null;
 };

@@ -582,3 +582,24 @@
   .scene.titlescene .friends { right: 0; bottom: 206px; width: 420px; height: 300px; transform: scale(.62); transform-origin: right bottom; }
   .scene.titlescene .friends .tott { left: 230px; }
 }
+
+/* the opening scenes: the people are big enough to love and stand on the floor of their place */
+.talkscene.talk .figs { bottom: calc(206px + var(--si-b)); top: 80px; }
+.talkscene.talk .fig { width: 310px; height: 310px; } .talkscene.talk .fig.audrey { width: 350px; height: 350px; }
+.talkscene.talk .fig.n3 { width: 260px !important; height: 260px !important; } .talkscene.talk .fig.n3.audrey { width: 290px !important; height: 290px !important; }
+.seal-toast.low { top: auto; bottom: calc(214px + var(--si-b)); right: calc(28px + var(--si-r)); }
+@media (max-aspect-ratio: 1/1) {
+  .talkscene .plaque { height: 214px; padding-top: 30px; } .talkscene .plaque .text { min-height: 100px; }
+  .talkscene .figs { bottom: calc(240px + var(--si-b)); }
+  .talkscene.talk .figs { bottom: calc(240px + var(--si-b)); }
+  .seal-toast.low { bottom: calc(256px + var(--si-b)); }
+}
+@media (max-width: 560px) { .talkscene.talk .fig { width: 190px; height: 190px; } .talkscene.talk .fig.audrey { width: 230px; height: 230px; } }
+
+.letter .lfrom { display: flex; align-items: center; gap: 10px; }
+.letter .lface { width: 76px; height: 76px; border-radius: 50%; overflow: hidden; border: 3px solid var(--ink); box-shadow: 0 0 0 3px var(--gold), 0 3px 0 3px rgba(0, 0, 0, .3); background: radial-gradient(circle at 50% 30%, #3a2a3e, #1A141C); flex: none; display: block; }
+.letter .lface svg { display: block; width: 160px; height: 160px; margin: -34px 0 0 -42px; }
+.talkscene.letterbeat .fig { margin-right: 38% !important; }
+.letter { top: 120px; width: 270px; }
+@media (max-aspect-ratio: 1/1) { .letter { right: 6%; top: 130px; width: 250px; } .talkscene.letterbeat .fig { margin-right: 28% !important; } }
+@media (max-width: 560px) { .letter { width: 190px; padding: 22px 14px 14px; top: 108px; right: 4%; } .letter .lpic svg { width: 92px; height: 92px; } .letter .lface { width: 56px; height: 56px; } .letter .lface svg { width: 120px; height: 120px; margin: -26px 0 0 -32px; } .talkscene.letterbeat .fig { margin-right: 36% !important; } }
