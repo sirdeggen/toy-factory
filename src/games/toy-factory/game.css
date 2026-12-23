@@ -558,3 +558,13 @@
   .chest .shelf { gap: 4px; } .chest .tile, .chest.two .tile { --tw: 64px; --th: 72px; } .chest .tile .tico { width: 36px; height: 31px; }
   .line .railbox { padding: 8px 8px 20px; } .line .railbox::before { top: 6px; }
 }
+
+/* the gear plate: its frame is painted into the lacquer, so the box around it is plain */
+.gearscene .plate { background: none !important; border: 0; box-shadow: none; overflow: visible; }
+.gearscene .plate::before, .gearscene .plate::after { display: none !important; }
+.gfigs { position: absolute; left: 20px; right: 20px; bottom: 16px; height: var(--fs, 150px); pointer-events: none; z-index: 1; }
+.gfigs .gf { position: absolute; bottom: 0; } .gf-tott { left: 0; } .gf-aud { right: 0; }
+.gearscene .bghost { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.gfigs .gf { width: var(--fs, 150px); height: var(--fs, 150px); display: block; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .4)); }
+.gfigs .gf svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.gearscene .svghost { z-index: 2; pointer-events: none; }

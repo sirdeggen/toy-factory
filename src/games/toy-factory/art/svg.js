@@ -172,7 +172,7 @@ export function gearSvg(teeth, r, { spin = 0, label = true, face = 'g-redl', inl
     for (const [da, rr] of [[-0.62, ri], [-0.42, ro], [0.42, ro], [0.62, ri]]) pts.push([Math.cos(a + da * d * 2) * rr, Math.sin(a + da * d * 2) * rr]);
   }
   const path = 'M' + pts.map((p) => p.map((v) => v.toFixed(2)).join(' ')).join('L') + 'Z';
-  const hub = R * 0.26; const spokes = [];
+  const hub = R * 0.33; const spokes = [];
   for (let i = 0; i < 6; i += 1) {
     const a0 = (i / 6) * Math.PI * 2 + 0.18, a1 = ((i + 1) / 6) * Math.PI * 2 - 0.18; const r0 = hub + 3, r1 = R * 0.72;
     spokes.push(`M${Math.cos(a0) * r0} ${Math.sin(a0) * r0}L${Math.cos(a0 + 0.05) * r1} ${Math.sin(a0 + 0.05) * r1}A${r1} ${r1} 0 0 1 ${Math.cos(a1 - 0.05) * r1} ${Math.sin(a1 - 0.05) * r1}L${Math.cos(a1) * r0} ${Math.sin(a1) * r0}A${r0} ${r0} 0 0 0 ${Math.cos(a0) * r0} ${Math.sin(a0) * r0}Z`);
