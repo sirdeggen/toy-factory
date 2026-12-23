@@ -74,7 +74,7 @@ export async function mountLine(app, params = {}) {
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); return t; };
 
   // ---- DOM
-  const el = h(doc, 'div', `scene line night${night}${free ? ' free' : ''}`);
+  const el = h(doc, 'div', `scene line night${night}${free ? ' free' : ''}${P && P.crates.length > 1 ? ' crated' : ''}`);
   const H = hud(app, { title: free ? 'Free Line' : `Night ${P.ch}`, sub: free ? '' : P.title, hint: !free && !replay, onHint: () => pressHint(), back: free ? () => { const r = params.ret || { scene: 'hub', params: {} }; app.go(r.scene, r.params); } : null });
   const win = h(doc, 'div', 'win');
   const rowv = createRowView(app, { order: !free, editable: free });
@@ -102,7 +102,7 @@ export async function mountLine(app, params = {}) {
     const over = wide && H.btext.scrollHeight > H.btext.clientHeight + 3;
     el.classList.toggle('stripon', over); if (wide || over) layoutAll();
   };
-  app.setSink((line) => { ln.set(line); H.setLine(line); el.classList.remove('stripon'); if (line) requestAnimationFrame(fitLine); });
+  app.setSink((line) => { ln.set(line); H.setLine(line); el.classList.remove('stripon'); if (line) requestAnimationFrame(fitLine); requestAnimationFrame(() => { capRail(); });});
 
   // the chest
   const tileCodes = chest.filter((c) => !['rep', 'if', 'end'].includes(c));
@@ -158,9 +158,18 @@ export async function mountLine(app, params = {}) {
   function layoutAll() {
     const W = win.clientWidth, Hh = win.clientHeight;
     el.style.setProperty('--chestcols', String(chestGrid(chest.length + (hasStop ? 1 : 0), innerHeight - 8).cols));
+    capRail();
     if (W) rowv.size(W, Hh, sizeOpts(W));
     fitRail();
     measureCarets();
+    placeHint();
+  }
+  // on a phone on its side the rail box may be as tall as leaves the window its 110 px: the strip and the tools come first
+  function capRail() {
+    if (!isCompact(innerWidth, innerHeight)) { el.style.removeProperty('--railmax'); return; }
+    const used = (ln.el.offsetHeight || 60) + (controls.offsetHeight || 56) + 8 + 5 * 3 + 110;
+    const max = Math.max(66, Math.round(innerHeight - used));
+    if (el.style.getPropertyValue('--railmax') !== `${max}px`) el.style.setProperty('--railmax', `${max}px`);
   }
   function renderRow(opts = {}) {
     rowv.setRow(liveRow, { want: opts.compare ? crateWant() : null, rings: opts.rings || false, animate: opts.animate || [] });
@@ -262,6 +271,7 @@ export async function mountLine(app, params = {}) {
     bPlay.hidden = free ? false : false;
     bStep.classList.toggle('off', false);
     controls.classList.toggle('has-next', !bNext.hidden);
+    capRail();
   }
 
   // -------------------------------------------------------------------------------- placing tiles by hand or drag
@@ -650,7 +660,7 @@ export async function mountLine(app, params = {}) {
     hintPanel.hidden = false;
     const solText = g.solution;
     hintPanel.append(h(doc, 'div', 'hp-title', 'Show me: the finished rail'));
-    const body = h(doc, 'div', 'hp-body'); hintPanel.append(body);
+    const body = h(doc, 'div', 'hp-body', '', { inert: '', 'aria-hidden': 'true' }); hintPanel.append(body); // a picture of the finished rail: nothing in it is a control
     const preview = createRail({ budget: 99, text: rail.text() });
     const tagged = new Map(); let k = 0;
     for (const e of g.edits) { k += 1; if (e.type === 'insert') { const nn = JSON.parse(JSON.stringify(e.node)); nn._n = k; preview.insert(e.path, e.index, nn, { force: true }); } else { applyEdit(preview, e); } }
@@ -660,8 +670,22 @@ export async function mountLine(app, params = {}) {
     const nodes = []; const collect = (list) => list.forEach((n) => { nodes.push(n); if (n.body) collect(n.body); if (n.yes) { collect(n.yes); collect(n.no); } }); collect(preview.tree);
     const rr = renderTree(doc, body, preview.tree, { lookWord: lookName });
     rr.nodeEls.forEach((e2, n) => { e2.classList.add('ghostt'); if (n._n) e2.insertAdjacentHTML('beforeend', `<b class="gnum">${n._n}</b>`); });
-    const doit = tablet(doc, { label: 'Show me', aria: 'Do it for me', icon: 'hand', kind: 'row', name: 'doit', w: 150, onPress: () => doItForMe() }); hintPanel.append(doit);
+    const doit = tablet(doc, { label: 'Show me', aria: 'Do it for me', icon: 'hand', name: 'doit', onPress: () => doItForMe() }); hintPanel.append(doit);
+    placeHint(body);
     let n = 0; for (const e of g.edits) { n += 1; if (e.type !== 'insert' && n <= 9) ghostFor(e, n); }
+  }
+  // the panel is the window's size and place; the picture in it is scaled down (never up) to fit what is left of it
+  function placeHint(body = hintPanel.querySelector('.hp-body')) {
+    if (hintPanel.hidden || !body) return;
+    const r = win.getBoundingClientRect(), e = el.getBoundingClientRect();
+    hintPanel.style.left = `${r.left - e.left}px`; hintPanel.style.top = `${r.top - e.top}px`; hintPanel.style.width = `${r.width}px`; hintPanel.style.height = `${r.height}px`;
+    const pic = body.firstElementChild; if (!pic) return;
+    body.style.removeProperty('--k'); pic.style.transform = '';
+    const title = hintPanel.querySelector('.hp-title'); const doit = hintPanel.querySelector('.tab');
+    const availW = r.width - 24 - (doit ? doit.offsetWidth + 10 : 0) - 18, availH = r.height - 16 - (title ? title.offsetHeight + 2 : 0) - 16;
+    const w = pic.scrollWidth || pic.offsetWidth || 1, hh = pic.scrollHeight || pic.offsetHeight || 1;
+    const k = Math.max(0.3, Math.min(1, availW / w, availH / hh));
+    pic.style.transform = `scale(${k})`; body.style.width = `${w * k + 18}px`; body.style.height = `${hh * k + 16}px`;
   }
   async function doItForMe() {
     if (busy()) return;

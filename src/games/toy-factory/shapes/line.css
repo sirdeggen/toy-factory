@@ -1,3 +1,14 @@
+/* the third hint: a picture of the finished rail, shown over the window and nowhere else (line.js sizes it to the window
+   and scales the picture to fit), so that it never covers a tile, a rod or a tool. The picture is inert; Show me is the one
+   control in it, 64 px. The crate tabs stay on top of it. */
+.hintpanel { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); gap: 2px 10px; align-items: start; padding: 6px 12px 8px; max-height: none; right: auto; }
+.hintpanel .hp-title { grid-column: 1; grid-row: 1; font-size: 18px; }
+.hintpanel .hp-body { grid-column: 1; grid-row: 2; overflow: visible; padding: 12px 14px 4px 4px; transform: none; }
+.hintpanel .hp-body > * { transform-origin: left top; }
+.hintpanel .tab { grid-column: 2; grid-row: 1 / span 2; align-self: end; margin: 0; --w: 72px; --h: 72px; flex-direction: column; font-size: 15px; }
+.crate-tabs { z-index: 35; }
+.line.crated .hintpanel { padding-right: 84px; }
+
 /* the HUD of a phone is 76 px high above 560 px wide, so the window starts lower there */
 @media (min-width: 561px) and (max-width: 600px) { .line .hudspace, .gearscene .hudspace { height: 92px; } }
 
@@ -14,9 +25,9 @@
   .line { --chestw: calc(var(--chestcols, 2) * 60px + 8px); display: grid; grid-template-columns: minmax(0, 1fr) var(--chestw); grid-template-rows: auto minmax(0, 1fr) auto auto; column-gap: 8px; row-gap: 5px; padding: calc(4px + var(--si-t)) var(--hudw) calc(4px + var(--si-b)) var(--edge); }
   .line .hudspace { display: none; }
   .line .strip { grid-column: 1; grid-row: 1; margin: 0; min-height: 56px; padding: 0 12px; }
-  .line .strip .stext { min-height: 56px; font-size: 22px; padding: 0; }
-  .line .win { grid-column: 1; grid-row: 2; margin: 0; min-height: 0; }
-  .line .railbox { grid-column: 1; grid-row: 3; margin: 0; min-height: 0; max-height: 116px; padding: 6px 8px; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; }
+  .line .strip .stext { min-height: 56px; font-size: 20px; line-height: 1.06; padding: 0; } .line .strip .sname { font-size: 16px; padding-right: 8px; }
+  .line .win { grid-column: 1; grid-row: 2; margin: 0; min-height: 110px; }
+  .line .railbox { grid-column: 1; grid-row: 3; margin: 0; min-height: 0; max-height: var(--railmax, 116px); padding: 6px 8px; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; }
   /* a loop is one line high here: its head (doll, bead rod, count) stands beside its room, and a full room wraps */
   .line .railin .ftile { flex-direction: row; align-items: center; gap: 6px; padding: 4px 6px; max-width: 100%; }
   .line .railin .ftile.if { align-items: flex-start; }

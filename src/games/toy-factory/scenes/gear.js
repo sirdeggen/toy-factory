@@ -259,7 +259,7 @@ export async function mountGear(app, params = {}) {
     if (!P || solved) return; hint = Math.min(3, hint + 1); app.say(`hint.${hint}`); app.sfx.cue('hint'); showHint(); if (story.cur?.id === P.id) story.cur.hint = hint; app.save();
   }
   let hintEdits = [];
-  function clearHint() { hintEdits = []; svg?.querySelectorAll('.hintg').forEach((n) => n.remove()); pegLayer.querySelectorAll('.hint').forEach((n) => n.classList.remove('hint')); hintInfo.replaceChildren(); }
+  function clearHint() { hintEdits = []; ln.el.querySelectorAll('.instrip').forEach((n) => n.remove()); svg?.querySelectorAll('.hintg').forEach((n) => n.remove()); pegLayer.querySelectorAll('.hint').forEach((n) => n.classList.remove('hint')); hintInfo.replaceChildren(); }
   function showHint() {
     clearHint(); if (!hint || !svg) return;
     const sol = P.kind === 'both' ? [P.gearSolution] : P.solutions;
@@ -271,7 +271,9 @@ export async function mountGear(app, params = {}) {
     board.goals.forEach((gl) => ring(gl.peg)); ring(first.peg, first.type === 'remove');
     const ghost = (e, n) => { const [px, py] = posOf(e.peg); if (e.type === 'add') layer.insertAdjacentHTML('beforeend', `<g class="hintg" opacity=".55" transform="translate(${px} ${py})">${gearSvg(teethOf(e.r), e.r * geo.u, { face: FACE[e.r], tooth: Math.max(4, geo.u * 0.15) })}<circle r="13" cx="${e.r * geo.u * 0.6}" cy="${-e.r * geo.u * 0.6}" fill="#F6D77A" stroke="#0E0B0F" stroke-width="2"/><text x="${e.r * geo.u * 0.6}" y="${-e.r * geo.u * 0.6 + 5}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="14" fill="#0E0B0F">${n}</text></g>`); else ring(e.peg, true); };
     if (hint === 2) { ghost(first, 1); showTapHint(first); }
-    if (hint >= 3) { hintEdits.forEach((e, i) => ghost(e, i + 1)); hintInfo.replaceChildren(tablet(doc, { label: 'Show me', aria: 'Do it for me', icon: 'hand', kind: 'row', name: 'doit', w: 150, onPress: () => doItForMe() })); }
+    if (hint >= 3) { hintEdits.forEach((e, i) => ghost(e, i + 1)); { // Show me stands in the line's strip when there is one (it never covers a peg there), else in the corner of the plate
+      const doit = tablet(doc, { label: 'Show me', aria: 'Do it for me', icon: 'hand', kind: 'row', name: 'doit', w: 150, onPress: () => doItForMe() });
+      if (ln.el.offsetParent !== null) { doit.classList.add('instrip'); ln.el.append(doit); hintInfo.replaceChildren(); } else hintInfo.replaceChildren(doit); } }
 
   }
   function showTapHint(e) { const b = pegLayer.querySelector(`[data-peg="${e.peg}"]`); b?.classList.add('hint'); b?.setAttribute('data-hintedit', e.type); }

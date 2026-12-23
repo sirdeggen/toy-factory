@@ -6,6 +6,9 @@
 .gearscene .pan:not(.panning) { overflow: visible; }
 
 
+/* Show me in the line's strip */
+.gstrip .tab.instrip { --h: 56px; flex: none; margin-left: auto; }
+
 /* a phone upright: the board gets the height the tray and the goal give up */
 @media (max-width: 600px) and (orientation: portrait) {
   .gearscene { --gsh: 90px; --gsidh: 262px; } /* = GEAR.phoneStrip and GEAR.phoneSide in layout.js */
