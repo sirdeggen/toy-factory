@@ -20,7 +20,7 @@
   .bench { --shelfw: 190px; --ctlw: 282px; }
   .bench .lathe.frame { position: absolute; left: var(--edge); right: calc(var(--hudw) + var(--shelfw) + var(--ctlw) + 16px); top: calc(4px + var(--si-t)); bottom: calc(4px + var(--si-b)); width: auto; height: auto; }
   .bench .lathe .swing svg { width: min(100%, 220px); } .bench .lathe .benchprops { display: none; }
-  .bench .benchctl.frame { position: absolute; left: auto; right: calc(var(--hudw) + var(--shelfw) + 8px); top: calc(4px + var(--si-t)); bottom: calc(4px + var(--si-b)); width: var(--ctlw); padding: 14px 6px 6px; gap: 3px; align-items: center; justify-content: space-between; display: flex; flex-direction: column; }
+  .bench .benchctl.frame { position: absolute; left: auto; right: calc(var(--hudw) + var(--shelfw) + 8px); top: calc(4px + var(--si-t)); bottom: calc(4px + var(--si-b)); width: var(--ctlw); padding: 12px 6px 4px; gap: 2px; align-items: center; justify-content: space-between; display: flex; flex-direction: column; }
   .bench .benchctl .crow { gap: 4px; justify-content: center; flex-wrap: nowrap; }
   .bench .lathe.frame { box-shadow: none; border: 0; background: none; } .bench .lathe.frame::before, .bench .lathe.frame::after { display: none; }
   .bench .benchctl .tab, .bench .benchctl .tab.sm, .bench .benchctl .tab.col, .bench .benchctl .crow.motifs .tab { --w: 62px; --h: 56px; padding: 2px 0; font-size: 15px; }

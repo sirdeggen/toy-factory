@@ -208,7 +208,7 @@ export async function mountLine(app, params = {}) {
     if (wrap) {
       railbox.classList.add('wrapmode'); railin.dataset.k = '1';
       // as tall as the tiles need, but the window keeps 180 px; beyond that the rail box scrolls
-      if (!isCompact(innerWidth, innerHeight)) { const rest = (el.clientHeight || 700) - (phone ? 80 : 92) - 180 - (ln.el.offsetParent ? ln.el.offsetHeight + 6 : 0) - (lower.offsetHeight || 170) - 30; railbox.style.maxHeight = `${Math.max(110, rest)}px`; } else railbox.style.maxHeight = '';
+      if (!isCompact(innerWidth, innerHeight)) { const padY = (parseFloat(getComputedStyle(el).paddingTop) || 0) + (parseFloat(getComputedStyle(el).paddingBottom) || 0); const rest = (el.clientHeight || 700) - padY - (phone ? 80 : 92) - 180 - (ln.el.offsetParent ? ln.el.offsetHeight + 6 : 0) - (lower.offsetHeight || 170) - 30; railbox.style.maxHeight = `${Math.max(110, rest)}px`; } else railbox.style.maxHeight = '';
       drawGhosts(free, box); return;
     }
     railbox.style.maxHeight = '';

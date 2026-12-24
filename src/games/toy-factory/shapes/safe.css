@@ -1,0 +1,4 @@
+/* the safe area of a notched phone: a thing that is fixed to the top or to the sides of the window adds the inset */
+.loadstrip { left: calc(12px + var(--si-l)); right: calc(12px + var(--si-r)); }
+.titlescene .sign { margin-top: var(--si-t); }
+@media (max-width: 600px) { .hub .hubobjs, .wallframe { margin-top: var(--si-t); } }

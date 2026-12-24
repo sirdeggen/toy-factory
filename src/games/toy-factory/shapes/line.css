@@ -55,3 +55,15 @@
   .line .crate-tabs .tab { --w: 56px; --h: 56px; }
   .line .rowtools { top: -4px; right: 2px; gap: 6px; } .line .rowtools .tab { --w: 56px; --h: 56px; }
 }
+
+/* a phone upright, with the notch's insets there is a little less than 760 px: the window and Play give up a little */
+@media (max-width: 600px) and (orientation: portrait) {
+  .line .win { min-height: 104px; }
+  .line .controls .tab.primary, .line .controls .crow1 .tab, .line .controls .tab.big { --h: 60px; min-height: 60px; }
+  .line .lower { margin-bottom: 2px; margin-top: 4px; }
+  .line .railbox { min-height: 76px; } .line .railin, .toplist { min-height: 62px; }
+  .line .strip .stext { font-size: 22px; }
+  .line.free .win { min-height: 148px; }
+}
+
+@media (max-width: 560px) and (orientation: portrait) { .line .hudspace { height: 76px; } }

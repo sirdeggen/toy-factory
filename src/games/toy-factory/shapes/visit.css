@@ -27,3 +27,9 @@
   .wallvisit .strips { flex: 1; min-height: 0; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important; grid-auto-rows: 104px !important; overflow-y: auto !important; overflow-x: hidden; touch-action: pan-y; gap: 6px !important; }
   .wallvisit .pstrip { touch-action: pan-y; }
 }
+
+/* a phone upright: the parcels may be more than fit under the hooks, so the list scrolls (and says so) */
+@media (max-width: 600px) and (orientation: portrait) {
+  .sleighvisit .visitstack { max-height: calc(100% - 470px - var(--si-t) - 112px - var(--si-b)); }
+  .sleighvisit .parcellist { overflow-y: auto; overflow-x: hidden; max-height: 100%; touch-action: pan-y; }
+}
