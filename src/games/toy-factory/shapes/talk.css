@@ -1,0 +1,36 @@
+/* the talks, the running line and the rest, on a phone on its side: the HUD is the column at the right edge, the words
+   run along a low plaque, and the people stand tall above it instead of behind it */
+@media (orientation: landscape) and (max-height: 430px) {
+  .talkscene .figs { left: var(--edge) !important; right: var(--hudw) !important; top: calc(6px + var(--si-t)) !important; bottom: calc(98px + var(--si-b)) !important; padding: 0 !important; gap: 0 !important; justify-content: space-around !important; }
+  .talkscene .fig, .talkscene.talk .fig { width: 200px !important; height: 200px !important; margin: 0 !important; }
+  .talkscene .fig.audrey, .talkscene.talk .fig.audrey { width: 235px !important; height: 235px !important; }
+  .talkscene .fig.n3, .talkscene.talk .fig.n3 { width: 160px !important; height: 160px !important; } .talkscene .fig.n3.audrey, .talkscene.talk .fig.n3.audrey { width: 190px !important; height: 190px !important; }
+  .talkscene.prologue .figs { justify-content: flex-start !important; padding-left: 30px !important; }
+  .talkscene.prologue .fig.audrey { width: 235px !important; height: 235px !important; }
+  .talkscene.letterbeat .fig { margin-right: 36% !important; }
+  .talkscene .plaque { left: var(--edge); right: var(--hudw); bottom: calc(4px + var(--si-b)); height: 92px; padding: 14px 12px 8px 22px; gap: 8px; }
+  .talkscene .plaque .text { font-size: 22px; line-height: 1.12; min-height: 60px; }
+  .talkscene .plaque .name { left: 20px; top: -14px; font-size: 17px; padding: 3px 14px 2px; }
+  .talkscene .plaque .tab[data-btn=read2] { --w: 56px; --h: 56px; padding: 2px 0; font-size: 15px; } .talkscene .plaque .tab[data-btn=read2] .ico { width: 22px; height: 22px; }
+  .talkscene .plaque .tab.primary { --w: 104px; --h: 56px; flex-direction: row; gap: 6px; padding: 2px 8px; font-size: 20px; min-width: 56px; } .talkscene .plaque .tab.primary .ico { width: 26px; height: 26px; }
+  .letter { right: calc(var(--hudw) + 14px); top: calc(8px + var(--si-t)); width: 214px; padding: 20px 14px 10px; transform: rotate(2deg); }
+  .letter .lhead { font-size: 18px; } .letter .lpic svg { width: 80px; height: 80px; } .letter .lface { width: 48px; height: 48px; } .letter .lface svg { width: 100px; height: 100px; margin: -22px 0 0 -26px; } .letter .lfrom { font-size: 18px; }
+  .sleighhero { bottom: calc(98px + var(--si-b)); width: min(380px, 50%); }
+  .talkscene.sleighbeat .figs { padding: 0 !important; }
+  .talkscene.sleighbeat .fig, .talkscene.talk.sleighbeat .fig { width: 170px !important; height: 170px !important; } .talkscene.sleighbeat .fig.audrey, .talkscene.talk.sleighbeat .fig.audrey { width: 200px !important; height: 200px !important; }
+
+  /* ---- the running line: the belt is above the plaque, the friends stand on it */
+  .run .runbelt { bottom: calc(100px + var(--si-b)); left: var(--edge); right: var(--hudw); height: 44px; }
+  .run .runfigs { bottom: calc(110px + var(--si-b)) !important; }
+  .run .rtoy { width: 70px; height: 70px; bottom: 30px; }
+
+  /* ---- resting: the line along the top, the sleigh at the left, the three choices in a column at the right */
+  .rest .loadstrip { top: calc(4px + var(--si-t)); left: var(--edge); right: var(--hudw); min-height: 60px; }
+  .rest .loadstrip .stext { min-height: 56px; font-size: 22px; }
+  .rest .sleighhost.big { left: var(--edge); right: auto; top: calc(72px + var(--si-t)); width: min(340px, calc(100vw - var(--hudw) - var(--edge) - 280px)); }
+  .rest .resttabs { left: auto; right: var(--hudw); width: 262px; top: calc(70px + var(--si-t)); bottom: calc(4px + var(--si-b)); flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: stretch; gap: 8px; padding: 0; }
+  .rest .tab.rest { --w: 100%; --h: 64px; font-size: 18px; }
+  .rest .restfigs { left: var(--edge) !important; right: auto !important; width: calc(100vw - var(--hudw) - var(--edge) - 280px) !important; bottom: calc(4px + var(--si-b)) !important; height: 130px !important; justify-content: space-around !important; padding: 0 !important; gap: 0 !important; }
+  .rest .restfigs .fig, .rest .restfigs .fig.audrey { width: 120px !important; height: 120px !important; }
+  .rest .pauseplaque { bottom: calc(4px + var(--si-b)); }
+}

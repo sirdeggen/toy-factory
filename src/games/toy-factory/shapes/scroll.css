@@ -7,6 +7,5 @@
 }
 
 
-/* a scroller of taps: its buttons pass a drag on to the scroller, and act on a click */
-.scroller.tapscroll { touch-action: pan-x pan-y; }
-.scroller.tapscroll button, .scroller.tapscroll .tab { touch-action: pan-x pan-y; }
+/* a scroller is moved by its own drag (ui/scroll.js), because src/guards.js stops the browser's panning: nothing in it asks for it */
+.scroller, .scroller * { touch-action: none !important; }

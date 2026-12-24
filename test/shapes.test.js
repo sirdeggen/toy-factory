@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SHAPES, SHAPE_INSETS, isCompact, minHit, chestGrid, hudColumnHeight, HUD_MAX } from '../src/games/toy-factory/layout.js';
 import { PUZZLES, chestOf } from '../src/games/toy-factory/puzzles.js';
-import { edges } from '../src/games/toy-factory/ui/scroll.js';
+import { edges, dragTo } from '../src/games/toy-factory/ui/scroll.js';
 
 const NONE = { top: 0, right: 0, bottom: 0, left: 0 };
 const insetsOf = (w, h) => (SHAPE_INSETS[w] && (w === 390 || w === 844) ? SHAPE_INSETS[w] : NONE);
@@ -37,4 +37,11 @@ test('the HUD column of a phone on its side holds every button, with and without
     const room = h - (ins.top || 0) - (ins.bottom || 0);
     assert.ok(hudColumnHeight(HUD_MAX) <= room, `${w}x${h}: five buttons need ${hudColumnHeight(HUD_MAX)} px of ${room}`);
   }
+});
+
+test('a drag moves a scroller the way the finger goes, and never past its ends', () => {
+  const room = { maxX: 300, maxY: 200 }; const start = { left: 100, top: 50 };
+  assert.deepEqual(dragTo(start, { x: 200, y: 200 }, { x: 150, y: 120 }, room), { left: 150, top: 130 });
+  assert.deepEqual(dragTo(start, { x: 200, y: 200 }, { x: 600, y: 900 }, room), { left: 0, top: 0 });
+  assert.deepEqual(dragTo(start, { x: 200, y: 200 }, { x: -600, y: -900 }, room), { left: 300, top: 200 });
 });

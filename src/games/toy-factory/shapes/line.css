@@ -22,7 +22,7 @@
 
 @media (orientation: landscape) and (max-height: 430px) {
   /* ---- the Line scene: strip, window, rail and tools in the main column; the chest in a column of its own */
-  .line { --chestw: calc(var(--chestcols, 2) * 60px + 8px); display: grid; grid-template-columns: minmax(0, 1fr) var(--chestw); grid-template-rows: auto minmax(0, 1fr) auto auto; column-gap: 8px; row-gap: 5px; padding: calc(4px + var(--si-t)) var(--hudw) calc(4px + var(--si-b)) var(--edge); }
+  .line { --chestw: calc(var(--chestcols, 2) * 60px + 8px); display: grid; grid-template-columns: minmax(0, 1fr) var(--chestw); grid-template-rows: auto minmax(0, 1fr) auto auto; column-gap: 8px; row-gap: 4px; padding: calc(4px + var(--si-t)) var(--hudw) calc(4px + var(--si-b)) var(--edge); }
   .line .hudspace { display: none; }
   .line .strip { grid-column: 1; grid-row: 1; margin: 0; min-height: 56px; padding: 0 12px; }
   .line .strip .stext { min-height: 56px; font-size: 20px; line-height: 1.06; padding: 0; } .line .strip .sname { font-size: 16px; padding-right: 8px; }
@@ -51,7 +51,8 @@
   .line .crow2 > [data-btn=play], .line .crow2 > [data-btn=next] { order: 9; margin-left: auto; }
   .line .controls.has-next [data-btn=play] { --w: 56px; --h: 56px; min-width: 56px; }
   .line .controls .tab[data-btn=next] { --w: 104px; }
-  .line .crate-tabs { flex-direction: column; right: 4px; top: 6px; gap: 6px; }
+  .line .crate-tabs { flex-direction: row; right: 4px; top: 6px; gap: 6px; }
+  .line.crated .hintpanel { padding-right: 140px; }
   .line .crate-tabs .tab { --w: 56px; --h: 56px; }
   .line .rowtools { top: -4px; right: 2px; gap: 6px; } .line .rowtools .tab { --w: 56px; --h: 56px; }
 }
@@ -63,7 +64,7 @@
   .line .lower { margin-bottom: 2px; margin-top: 4px; }
   .line .railbox { min-height: 76px; } .line .railin, .toplist { min-height: 62px; }
   .line .strip .stext { font-size: 22px; }
-  .line.free .win { min-height: 148px; }
+  .line.free .win { min-height: 132px; }
 }
 
 @media (max-width: 560px) and (orientation: portrait) { .line .hudspace { height: 76px; } }

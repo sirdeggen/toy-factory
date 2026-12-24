@@ -5,8 +5,9 @@ import { tablet } from './tablet.js';
 import { hud } from './hud.js';
 import { paintPicture, LIVE_OF } from '../art/pictures.js';
 import { figureSvg } from '../art/people.js';
+import { isCompact } from '../layout.js';
 
-export const plaqueHeight = () => (innerWidth < 560 ? 274 : innerHeight > innerWidth ? 214 : 176);
+export const plaqueHeight = () => (isCompact(innerWidth, innerHeight) ? 92 : innerWidth < 560 ? 274 : innerHeight > innerWidth ? 214 : 176);
 
 /**
  * opts: { pic, night, title, sub, hint, read }. Returns { el, setPic, setFigures, setLine, plaque, next, speaker, hud }.

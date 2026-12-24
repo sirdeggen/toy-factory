@@ -40,6 +40,8 @@ export function createRowView(app, { order = true, editable = false } = {}) {
       // a phone on its side gives the window what is left over, so it may be a good deal smaller
       const side = typeof innerWidth === 'number' && isCompact(innerWidth, innerHeight);
       u = clamp((Hh - 8) / 308, side || (typeof innerWidth === 'number' && innerWidth <= 600) ? 0.3 : 0.38, 1.7);
+      // a row she edits keeps toys of the finger size: what the stack needs is then 202 u + 51 px, and u gives way to that
+      if (editable && typeof innerWidth === 'number') u = clamp(Math.min(u, (Hh - 51) / 202), 0.3, 1.7);
       // Audrey has a column of her own on the right, outside the row, the order card and the belt's toys
       const tall = typeof innerHeight === 'number' && innerHeight > innerWidth;
       const A = W >= 560 && !side ? Math.round(clamp(tall ? Math.min(Hh * 0.55, W * 0.3) : Math.min(Hh * 0.8, W * 0.2), 130, 270)) : 0;

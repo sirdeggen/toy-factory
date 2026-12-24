@@ -80,7 +80,7 @@ export async function mountWall(app, params = {}) {
   const strip = h(doc, 'div', 'loadstrip plank', '<span class="sname">Ylva</span><button class="stext" type="button"></button>');
   strip.querySelector('.stext').addEventListener('pointerdown', (e) => { e.preventDefault(); app.readAgain(); });
   app.setSink((l) => { strip.querySelector('.sname').textContent = l?.name || ''; strip.querySelector('.stext').textContent = l?.text || ''; });
-  WORDS.filter((w) => story.words.includes(w)).forEach((w) => { const b = h(doc, 'button', 'seal', `<span>${w}</span>`, { type: 'button', 'aria-label': `Word: ${w}`, 'data-seal': w }); b.addEventListener('pointerdown', (e) => { e.preventDefault(); app.sayText({ id: `w.${w}`, ...LINES[`w.${w}`] }); }); seals.append(b); });
+  WORDS.filter((w) => story.words.includes(w)).forEach((w) => { const b = h(doc, 'button', 'seal', `<span>${w}</span>`, { type: 'button', 'aria-label': `Word: ${w}`, 'data-seal': w }); b.addEventListener('click', () => { app.sayText({ id: `w.${w}`, ...LINES[`w.${w}`] }); }); seals.append(b); });
   PUZZLES.filter((p) => story.done[p.id]).forEach((p) => {
     const d = story.done[p.id]; const b = h(doc, 'button', 'pstrip', '', { type: 'button', 'aria-label': `Pattern: ${p.title}`, 'data-pattern': p.id });
     const art = h(doc, 'div', 'pat'); art.innerHTML = p.kind === 'gear' ? gearStripSvg(p.id, d.gears) : stripSvg(d.rail || p.solutions[0]);

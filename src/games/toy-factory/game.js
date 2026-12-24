@@ -7,6 +7,7 @@ import './shapes/hub.css';
 import './shapes/yard.css';
 import './shapes/visit.css';
 import './shapes/title.css';
+import './shapes/talk.css';
 import './shapes/safe.css';
 import { createApp } from './app.js';
 import { SCENES } from './scenes/index.js';

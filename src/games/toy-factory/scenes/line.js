@@ -154,7 +154,7 @@ export async function mountLine(app, params = {}) {
     app.save();
   }
   // on a phone the crate tabs (puzzle 17) stand in a column of their own at the right of the row
-  const sizeOpts = (W) => ({ reserve: (W < 560 || isCompact(innerWidth, innerHeight)) && P && P.crates.length > 1 ? 76 : 0 });
+  const sizeOpts = (W) => ({ reserve: P && P.crates.length > 1 ? (isCompact(innerWidth, innerHeight) ? 130 : W < 560 ? 76 : 0) : 0 });
   function layoutAll() {
     const W = win.clientWidth, Hh = win.clientHeight;
     el.style.setProperty('--chestcols', String(chestGrid(chest.length + (hasStop ? 1 : 0), innerHeight - 8).cols));
@@ -168,7 +168,7 @@ export async function mountLine(app, params = {}) {
   function capRail() {
     if (!isCompact(innerWidth, innerHeight)) { el.style.removeProperty('--railmax'); return; }
     const used = (ln.el.offsetHeight || 60) + (controls.offsetHeight || 56) + 8 + 5 * 3 + 110;
-    const max = Math.max(66, Math.round(innerHeight - used));
+    const max = Math.max(62, Math.round(innerHeight - used));
     if (el.style.getPropertyValue('--railmax') !== `${max}px`) el.style.setProperty('--railmax', `${max}px`);
   }
   function renderRow(opts = {}) {
@@ -191,9 +191,9 @@ export async function mountLine(app, params = {}) {
   function fitRail() {
     const box = railbox.clientWidth - 28; if (box <= 0) return;
     railin.style.transform = ''; railin.style.width = ''; railin.style.height = ''; railbox.classList.remove('wrapmode');
-    const free = railin.firstElementChild; if (!free) { railbox.style.removeProperty('--rh'); return; }
-    free.querySelectorAll(':scope > .gslot').forEach((g) => g.remove());
-    const nat = free.scrollWidth, natH = free.scrollHeight;
+    const lst = railin.firstElementChild; if (!lst) { railbox.style.removeProperty('--rh'); return; }
+    lst.querySelectorAll(':scope > .gslot').forEach((g) => g.remove());
+    const nat = lst.scrollWidth, natH = lst.scrollHeight;
     let k = Math.min(1, box / Math.max(1, nat));
     const phone = innerWidth < 600; const room = (el.clientHeight || 700) - (phone ? 80 : 92) - (phone ? 150 : 160) - (ln.el.offsetParent ? ln.el.offsetHeight : 0) - (lower.offsetHeight || 170) - 28 - (phone ? 30 : 60);
     // prefer a 200 px window; give it up (down to 160 px) only to keep the tiles at 88 percent or more
@@ -203,20 +203,20 @@ export async function mountLine(app, params = {}) {
     k = clamp(k, rail.tree.some((n) => n.body || n.yes) ? 0.5 : 0.84, 1);
     // never below the finger size: where one scaled line does not allow that, the rail wraps instead
     const tileW = Math.min(railin.querySelector('.tile')?.offsetWidth || 76, railin.querySelector('.rod') ? 66 : 999); const kMin = Math.min(1, minHit(innerWidth, innerHeight) / tileW);
-    const wrap = isCompact(innerWidth, innerHeight) || kw < Math.max(kMin, rail.tree.some((n) => n.body || n.yes) ? 0 : 0.84);
+    const wrap = free || isCompact(innerWidth, innerHeight) || kw < Math.max(kMin, rail.tree.some((n) => n.body || n.yes) ? 0 : 0.84);
     if (!wrap) k = Math.max(k, kMin);
     if (wrap) {
       railbox.classList.add('wrapmode'); railin.dataset.k = '1';
       // as tall as the tiles need, but the window keeps 180 px; beyond that the rail box scrolls
-      if (!isCompact(innerWidth, innerHeight)) { const padY = (parseFloat(getComputedStyle(el).paddingTop) || 0) + (parseFloat(getComputedStyle(el).paddingBottom) || 0); const rest = (el.clientHeight || 700) - padY - (phone ? 80 : 92) - 180 - (ln.el.offsetParent ? ln.el.offsetHeight + 6 : 0) - (lower.offsetHeight || 170) - 30; railbox.style.maxHeight = `${Math.max(110, rest)}px`; } else railbox.style.maxHeight = '';
-      drawGhosts(free, box); return;
+      if (!isCompact(innerWidth, innerHeight)) { const padY = (parseFloat(getComputedStyle(el).paddingTop) || 0) + (parseFloat(getComputedStyle(el).paddingBottom) || 0); const rest = (el.clientHeight || 700) - padY - (phone ? 80 : 92) - (free ? 136 : 180) - (ln.el.offsetParent ? ln.el.offsetHeight + 6 : 0) - (lower.offsetHeight || 170) - 30; railbox.style.maxHeight = `${Math.max(76, rest)}px`; } else railbox.style.maxHeight = '';
+      drawGhosts(lst, box); return;
     }
     railbox.style.maxHeight = '';
     railin.style.transformOrigin = 'left top'; railin.style.transform = k < 1 ? `scale(${k})` : '';
     railin.style.width = k < 1 ? `${100 / k}%` : '';
     railin.style.height = `${natH * k}px`;
     railin.dataset.k = String(k);
-    drawGhosts(free, box / k);
+    drawGhosts(lst, box / k);
   }
   // the empty places of the rail: faint doll shapes with a number, so an empty rail is a target and not a void
   function drawGhosts(list, room) {
