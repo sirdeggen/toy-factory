@@ -58,6 +58,11 @@ export function chestGrid(n, availH, { tw = 56, th = 60, gap = 4, pad = 6 } = {}
   return { cols, rows, w: cols * tw + (cols - 1) * gap + 2 * pad };
 }
 
+/** The HUD of a phone on its side is one column of n buttons: its height with 4 px gaps and 4 px edges (insets included). */
+export const hudColumnHeight = (n, hit = 56, gap = 4, edge = 4) => 2 * edge + n * hit + (n - 1) * gap;
+/** The most buttons any scene puts in the HUD: Home, Hint or Back or Story, Read again, Voice, Sound. */
+export const HUD_MAX = 5;
+
 // ---------------------------------------------------------------------------------------------- the gear board
 /** The pegs of the Gear Garden: a lattice of four, and a row of pegs between them along the top and the bottom edge. */
 export function gardenPegs() {

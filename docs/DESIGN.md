@@ -461,7 +461,7 @@ After 25 seconds without a pointer event on a puzzle screen, Tott does a small i
 ### 3.8 Layout and fit rules
 
 - Safe areas: all fixed controls use `env(safe-area-inset-*)`. The scene is drawn into the full viewport (`100dvh`) and never scrolls the page.
-- Targets: 64 px minimum, 84 px for the main action; neighbouring targets keep 8 px apart.
+- Targets: 60 px minimum (56 px on a phone on its side), 84 px for the main action where there is room (section 12); neighbouring targets keep 8 px apart where there is room and never overlap.
 - Home is the first tablet in the same top-left corner on every screen (72 px), calling `onHome`.
 - Text never sits on art: lines appear in a **speech plaque** (a carved plate with its own solid face) docked at the bottom of a talk scene, or as a one-line strip under the title banner in puzzle scenes (the strip has a solid lacquer face and is never over a face or a toy).
 - The row of toys scales to fit: cell width = min(104, (width - 2 x 24) / count); at 390 px wide a 10-toy row uses 36 px cells; toys remain readable but the rail uses two lines. Below 600 px wide the chest becomes two rows and the title banner shortens (portrait phone layout in 6.9).
@@ -1103,3 +1103,14 @@ These notes supersede the layout and art lines of 6.9 items 1, 4, 6 to 9, 11, 15
 - Figures still stop at the waist behind the plaque and share one face; Ylva's body is still a black apron with mittens. Redrawing every figure with a torso and arms was left for another round; the two new poses are all that changed.
 - Pine boughs and a stack of crates in the foreground of the yards were drawn and taken out again: they sat under the buttons of the load and rest scenes and the boughs read as a chain, not as a branch.
 - The Wall keeps its dense grid; it shows every pattern without scrolling, which was judged more useful than larger cards.
+
+## 12. Every window shape
+
+Controls and words belong to the window, only the painted picture belongs to the picture. At 1024x768, 768x1024, 1180x820, 1440x900, 1920x1080, 2560x1080, 600x1400, 390x844, 844x390 and 667x375 (with the insets of a notched phone as well) every interactive thing is whole, visible, 60 px or more (56 px on a phone on its side), not covered by another control and clear of the words, on every screen of the game: the title and its two cards, the talks, the Line and Gearbox scenes of all 19 puzzles (new, with a hint, solved, with the look popover, with the finished rail of hint 3), the Free Line and the Gear Garden, the run, the three choices, loading, resting (and its pause card), the sleigh (and a parcel's card), the Wall, mending, the workshop and the Toy Bench.
+
+- `layout.js` holds the geometry as pure functions, tested over all ten shapes in `test/shapes.test.js` and `test/gear-shapes.test.js`: `isCompact` and `minHit` (a window is compact when it is wider than tall and 430 px or less high), `chestGrid` (the chest of a phone on its side stands in as few columns as its height allows), `gearScale`, `gearPlate`, `pegButton` and `minPegDistance` (a peg is a round button of the finger size that never touches the next one: the board's unit grows until it is so, the margins around the pegs give way first, and a board that still does not fit lies in a pan that scrolls).
+- The compact layouts are in `src/games/toy-factory/shapes/*.css`, one file per family of scenes, behind `@media (orientation: landscape) and (max-height: 430px)`, which is the same test as `isCompact`. The HUD there is one column at the right edge (Home first), the line (the strip) runs along the top, and nothing of the picture is needed to reach a control.
+- A rail never scales its tiles below the finger size: where one scaled line cannot hold it, it wraps, and the box scrolls when a loop makes it tall. The bead rod's hit area is 64 px and stays inside its frame's head.
+- Whatever can only be reached by scrolling lives in a marked scroller (`ui/scroll.js`: the edge that has more beyond it fades). Its buttons act on a click, so that a drag scrolls and chooses nothing.
+- Hint 3 is a picture of the finished rail over the window only (scaled to fit, inert) with one control, Show me; it never covers a tile, a rod or a tool.
+- Not in `npm test`, but part of the check: a throwaway Playwright walk (kept out of the repository) opened every screen above at the ten shapes through its own app instance, listed every element with a pointer listener, and failed on a control that is off the window, under 56/60 px, covered, over another control, under words, or a word that is cut or off the window.

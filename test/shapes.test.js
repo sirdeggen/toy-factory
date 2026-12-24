@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SHAPES, SHAPE_INSETS, isCompact, minHit, chestGrid } from '../src/games/toy-factory/layout.js';
+import { SHAPES, SHAPE_INSETS, isCompact, minHit, chestGrid, hudColumnHeight, HUD_MAX } from '../src/games/toy-factory/layout.js';
 import { PUZZLES, chestOf } from '../src/games/toy-factory/puzzles.js';
 import { edges } from '../src/games/toy-factory/ui/scroll.js';
 
@@ -30,4 +30,11 @@ test('a scroller says which edges have more beyond them', () => {
   assert.deepEqual(edges({ scrollTop: 0, scrollLeft: 0, clientHeight: 100, clientWidth: 100, scrollHeight: 100, scrollWidth: 100 }), { up: false, down: false, left: false, right: false });
   assert.deepEqual(edges({ scrollTop: 0, scrollLeft: 0, clientHeight: 100, clientWidth: 100, scrollHeight: 300, scrollWidth: 100 }), { up: false, down: true, left: false, right: false });
   assert.deepEqual(edges({ scrollTop: 200, scrollLeft: 30, clientHeight: 100, clientWidth: 100, scrollHeight: 300, scrollWidth: 200 }), { up: true, down: false, left: true, right: true });
+});
+
+test('the HUD column of a phone on its side holds every button, with and without the insets of a notch', () => {
+  for (const [w, h] of SHAPES.filter(([a, b]) => isCompact(a, b))) for (const ins of [NONE, insetsOf(w, h)]) {
+    const room = h - (ins.top || 0) - (ins.bottom || 0);
+    assert.ok(hudColumnHeight(HUD_MAX) <= room, `${w}x${h}: five buttons need ${hudColumnHeight(HUD_MAX)} px of ${room}`);
+  }
 });
